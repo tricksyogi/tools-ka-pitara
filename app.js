@@ -1,5 +1,7 @@
 /* Tools Ka Pitara — static, client-side. All processing in the browser.
-   No server. Login is local-only. Free limit: 3 downloads/day (localStorage, IST midnight reset). */
+   Login / favourites / recents / download count sync through Supabase
+   (supabase/client.js) when configured and reachable; localStorage is the
+   offline fallback. Free limit: 3 downloads/day (IST midnight reset). */
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const {PDFDocument, PDFPage, rgb, degrees, StandardFonts} = PDFLib;
@@ -7,17 +9,17 @@ pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/p
 
 /* ---------- i18n ---------- */
 const I18N={
-en:{tagline:'All tools, one pitara — free, fast, private',login:'Login',freeline:'3 free downloads every day. Resets at midnight. After 3, login or get Pro.',hero:'All your PDF and photo work, in one place — without uploading',herosub:'Your files never leave your device. Merge, compress, OCR, form photos — all in your browser.',start:'See tools ↓',extnote:'Free manual install, no Web Store fee. Same login, same 3 free/day.',mostused:'Most used',pdftools:'PDF Tools',phototools:'Photo Tools',indiaspecial:'Exam & India Special',moretools:'More Tools',drop:'Tap to choose a file, or drop it here'},
-hi:{tagline:'सब टूल्स, एक पिटारा — फ्री, तेज़, प्राइवेट',login:'लॉगिन',freeline:'रोज़ 3 फ्री डाउनलोड। रात 12 बजे रीसेट। 3 के बाद लॉगिन या Pro लें।',hero:'PDF और फोटो के सारे काम, एक जगह — बिना अपलोड के',herosub:'फाइलें आपके डिवाइस से कभी बाहर नहीं जातीं। Merge, compress, OCR, form photo — सब ब्राउज़र में।',start:'टूल्स देखो ↓',extnote:'फ्री मैनुअल इंस्टॉल, कोई Web Store फीस नहीं।',mostused:'सबसे ज़्यादा इस्तेमाल होने वाले',pdftools:'PDF टूल्स',phototools:'फोटो टूल्स',indiaspecial:'एग्ज़ाम और इंडिया स्पेशल',moretools:'और टूल्स',drop:'फाइल चुनने के लिए टैप करें, या यहाँ छोड़ें'},
-hing:{tagline:'Sab tools, ek pitara — free, fast, private',login:'Login',freeline:'Roz 3 free download. Raat 12 baje reset. 3 ke baad login ya Pro lo.',hero:'PDF aur Photo ke saare kaam, ek jagah — bina upload ke',herosub:'Files aapke device se kabhi bahar nahi jaati. Merge, compress, OCR, form photo — sab browser me.',start:'Tools dekho ↓',extnote:'Free manual install, no Web Store fee.',mostused:'Sabse zyada use hone wale',pdftools:'PDF Tools',phototools:'Photo Tools',indiaspecial:'Exam & India Special',moretools:'More Tools',drop:'Tap to choose a file, or drop it here'},
-ur:{tagline:'سب ٹولز، ایک پٹارا — مفت، تیز، پرائیویٹ',login:'لاگ ان',freeline:'روز 3 مفت ڈاؤن لوڈ۔ رات 12 بجے ری سیٹ۔ 3 کے بعد لاگ ان یا Pro لیں۔',hero:'PDF اور فوٹو کے سارے کام، ایک جگہ — بغیر اپ لوڈ کے',herosub:'فائلیں آپ کے ڈیوائس سے کبھی باہر نہیں جاتیں۔ Merge, compress, OCR, form photo — سب براؤزر میں۔',start:'ٹولز دیکھیں ↓',extnote:'مفت مینوئل انسٹال، کوئی Web Store فیس نہیں۔',mostused:'سب سے زیادہ استعمال ہونے والے',pdftools:'PDF ٹولز',phototools:'فوٹو ٹولز',indiaspecial:'امتحان اور انڈیا اسپیشل',moretools:'مزید ٹولز',drop:'فائل منتخب کرنے کے لیے ٹیپ کریں'},
-pa:{tagline:'ਸਭ ਟੂਲ, ਇੱਕ ਪਿਟਾਰਾ — ਫ੍ਰੀ, ਤੇਜ਼, ਪ੍ਰਾਈਵੇਟ',login:'ਲੌਗਿਨ',freeline:'ਰੋਜ਼ 3 ਮੁਫ਼ਤ ਡਾਊਨਲੋਡ। ਰਾਤ 12 ਵਜੇ ਰੀਸੈਟ। 3 ਤੋਂ ਬਾਅਦ ਲੌਗਿਨ ਜਾਂ Pro ਲਓ।',hero:'PDF ਅਤੇ ਫੋਟੋ ਦੇ ਸਾਰੇ ਕੰਮ, ਇੱਕ ਜਗ੍ਹਾ — ਬਿਨਾਂ ਅਪਲੋਡ ਦੇ',herosub:'ਫਾਈਲਾਂ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਤੋਂ ਕਦੇ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦੀਆਂ। Merge, compress, OCR, form photo — ਸਭ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ।',start:'ਟੂਲ ਵੇਖੋ ↓',extnote:'ਫ੍ਰੀ ਮੈਨੂਅਲ ਇੰਸਟਾਲ, ਕੋਈ Web Store ਫੀਸ ਨਹੀਂ।',mostused:'ਸਭ ਤੋਂ ਵੱਧ ਵਰਤੇ ਜਾਣ ਵਾਲੇ',pdftools:'PDF ਟੂਲ',phototools:'ਫੋਟੋ ਟੂਲ',indiaspecial:'ਇਮਤਿਹਾਨ ਅਤੇ ਇੰਡੀਆ ਸਪੈਸ਼ਲ',moretools:'ਹੋਰ ਟੂਲ',drop:'ਫਾਈਲ ਚੁਣਨ ਲਈ ਟੈਪ ਕਰੋ'},
+en:{tagline:'All tools, one pitara — free, fast, private',login:'Login',freeline:'3 free downloads every day. Resets at midnight.',hero:'All your PDF and photo work, in one place — without uploading',herosub:'Your files never leave your device. Merge, compress, OCR, form photos — all in your browser.',start:'See tools ↓',extnote:'Free manual install, no Web Store fee.',mostused:'Most used',pdftools:'PDF Tools',phototools:'Photo Tools',indiaspecial:'Exam & India Special',moretools:'More Tools',drop:'Tap to choose a file, or drop it here'},
+hi:{tagline:'सब टूल्स, एक पिटारा — फ्री, तेज़, प्राइवेट',login:'लॉगिन',freeline:'रोज़ 3 फ्री डाउनलोड। रात 12 बजे रीसेट।',hero:'PDF और फोटो के सारे काम, एक जगह — बिना अपलोड के',herosub:'फाइलें आपके डिवाइस से कभी बाहर नहीं जातीं। Merge, compress, OCR, form photo — सब ब्राउज़र में।',start:'टूल्स देखो ↓',extnote:'फ्री मैनुअल इंस्टॉल, कोई Web Store फीस नहीं।',mostused:'सबसे ज़्यादा इस्तेमाल होने वाले',pdftools:'PDF टूल्स',phototools:'फोटो टूल्स',indiaspecial:'एग्ज़ाम और इंडिया स्पेशल',moretools:'और टूल्स',drop:'फाइल चुनने के लिए टैप करें, या यहाँ छोड़ें'},
+hing:{tagline:'Sab tools, ek pitara — free, fast, private',login:'Login',freeline:'Roz 3 free download. Raat 12 baje reset.',hero:'PDF aur Photo ke saare kaam, ek jagah — bina upload ke',herosub:'Files aapke device se kabhi bahar nahi jaati. Merge, compress, OCR, form photo — sab browser me.',start:'Tools dekho ↓',extnote:'Free manual install, no Web Store fee.',mostused:'Sabse zyada use hone wale',pdftools:'PDF Tools',phototools:'Photo Tools',indiaspecial:'Exam & India Special',moretools:'More Tools',drop:'Tap to choose a file, or drop it here'},
+ur:{tagline:'سب ٹولز، ایک پٹارا — مفت، تیز، پرائیویٹ',login:'لاگ ان',freeline:'روز 3 مفت ڈاؤن لوڈ۔ رات 12 بجے ری سیٹ۔',hero:'PDF اور فوٹو کے سارے کام، ایک جگہ — بغیر اپ لوڈ کے',herosub:'فائلیں آپ کے ڈیوائس سے کبھی باہر نہیں جاتیں۔ Merge, compress, OCR, form photo — سب براؤزر میں۔',start:'ٹولز دیکھیں ↓',extnote:'مفت مینوئل انسٹال، کوئی Web Store فیس نہیں۔',mostused:'سب سے زیادہ استعمال ہونے والے',pdftools:'PDF ٹولز',phototools:'فوٹو ٹولز',indiaspecial:'امتحان اور انڈیا اسپیشل',moretools:'مزید ٹولز',drop:'فائل منتخب کرنے کے لیے ٹیپ کریں'},
+pa:{tagline:'ਸਭ ਟੂਲ, ਇੱਕ ਪਿਟਾਰਾ — ਫ੍ਰੀ, ਤੇਜ਼, ਪ੍ਰਾਈਵੇਟ',login:'ਲੌਗਿਨ',freeline:'ਰੋਜ਼ 3 ਮੁਫ਼ਤ ਡਾਊਨਲੋਡ। ਰਾਤ 12 ਵਜੇ ਰੀਸੈਟ।',hero:'PDF ਅਤੇ ਫੋਟੋ ਦੇ ਸਾਰੇ ਕੰਮ, ਇੱਕ ਜਗ੍ਹਾ — ਬਿਨਾਂ ਅਪਲੋਡ ਦੇ',herosub:'ਫਾਈਲਾਂ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਤੋਂ ਕਦੇ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦੀਆਂ। Merge, compress, OCR, form photo — ਸਭ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ।',start:'ਟੂਲ ਵੇਖੋ ↓',extnote:'ਫ੍ਰੀ ਮੈਨੂਅਲ ਇੰਸਟਾਲ, ਕੋਈ Web Store ਫੀਸ ਨਹੀਂ।',mostused:'ਸਭ ਤੋਂ ਵੱਧ ਵਰਤੇ ਜਾਣ ਵਾਲੇ',pdftools:'PDF ਟੂਲ',phototools:'ਫੋਟੋ ਟੂਲ',indiaspecial:'ਇਮਤਿਹਾਨ ਅਤੇ ਇੰਡੀਆ ਸਪੈਸ਼ਲ',moretools:'ਹੋਰ ਟੂਲ',drop:'ਫਾਈਲ ਚੁਣਨ ਲਈ ਟੈਪ ਕਰੋ'},
 };
-const FREELINE={en:n=>n+' free downloads every day. Resets at midnight. After '+n+', login or get Pro.',
-hi:n=>'रोज़ '+n+' फ्री डाउनलोड। रात 12 बजे रीसेट। '+n+' के बाद लॉगिन या Pro लें।',
-hing:n=>'Roz '+n+' free download. Raat 12 baje reset. '+n+' ke baad login ya Pro lo.',
-ur:n=>'روز '+n+' مفت ڈاؤن لوڈ۔ رات 12 بجے ری سیٹ۔ '+n+' کے بعد لاگ ان یا Pro لیں۔',
-pa:n=>'ਰੋਜ਼ '+n+' ਮੁਫ਼ਤ ਡਾਊਨਲੋਡ। ਰਾਤ 12 ਵਜੇ ਰੀਸੈਟ। '+n+' ਤੋਂ ਬਾਅਦ ਲੌਗਿਨ ਜਾਂ Pro ਲਓ।'};
+const FREELINE={en:n=>n+' free downloads every day. Resets at midnight.',
+hi:n=>'रोज़ '+n+' फ्री डाउनलोड। रात 12 बजे रीसेट।',
+hing:n=>'Roz '+n+' free download. Raat 12 baje reset.',
+ur:n=>'روز '+n+' مفت ڈاؤن لوڈ۔ رات 12 بجے ری سیٹ۔',
+pa:n=>'ਰੋਜ਼ '+n+' ਮੁਫ਼ਤ ਡਾਊਨਲੋਡ। ਰਾਤ 12 ਵਜੇ ਰੀਸੈਟ।'};
 function freelineText(l){return (FREELINE[l]||FREELINE.en)(CONFIG.freePerDay||3);}
 function applyLang(l){const d=I18N[l]||I18N.en;const htmlLang={en:'en',hi:'hi',hing:'en',ur:'ur',pa:'pa'}[l]||'en';document.documentElement.lang=htmlLang;document.documentElement.dir=l==='ur'?'rtl':'ltr';$$('[data-i18n]').forEach(e=>{const k=e.dataset.i18n;if(d[k])e.textContent=d[k];});
   const fl=document.querySelector('[data-i18n=freeline]');if(fl)fl.textContent=freelineText(l);
@@ -42,6 +44,34 @@ async function loadConfig(){
 }
 function planPrice(p){const v=CONFIG.plans&&CONFIG.plans[p]&&CONFIG.plans[p].price;return (v===null||v===undefined||v==='')?'Coming soon':'₹'+v;}
 
+/* ---------- Supabase session (v2.5 wiring) ----------
+   sbUser = Supabase Auth user when logged in; sbFreeLeft = downloads left
+   today from the DB (null = unknown / offline, use the local counter).
+   Every DB call is wrapped so a failure (schema not exposed, offline)
+   falls back to the local behaviour instead of breaking the tools. */
+let sbUser=null, sbFreeLeft=null, sbReady=false;
+function sbActive(){return sbReady && !!sbUser && typeof enabled==='function' && enabled();}
+async function initSbSession(){
+  try{
+    if(typeof initSupabase!=='function')return;
+    if(!initSupabase())return; // supabase-js missing or keys empty
+    const u=await sbCurrentUser();
+    if(!u)return;
+    // Probe FIRST, then set sbUser+sbReady together: a user whose session
+    // exists but whose schema is not exposed must not feed the DB paths.
+    if(typeof sbOk==='function' && !(await sbOk())){ sbReady=false; return; } // pitara schema not exposed yet -> local mode
+    sbUser=u;
+    sbReady=true;
+    try{const f=await sbGetFavourites(u.id);f.forEach(id=>favs.add(id));localStorage.setItem('tkp-fav',JSON.stringify([...favs]));}catch(e){}
+    try{const r=await sbGetRecents(u.id,6);if(r.length){recents=r;localStorage.setItem('tkp-recent',JSON.stringify(recents));}}catch(e){}
+    try{sbFreeLeft=await sbDownloadsLeftToday(u.id,CONFIG.freePerDay||3);}catch(e){}
+    try{const p=await sbGetProfile(u.id);if(p&&p.name)saveProfile({...getProfile(),name:p.name,profession:p.profession||getProfile().profession,plan:p.plan||getProfile().plan});}catch(e){}
+  }catch(e){/* offline / not configured -> local mode */}
+}
+function syncLocalFree(usedToday){
+  try{localStorage.setItem('tkp-free',JSON.stringify({day:istToday(),used:usedToday}));}catch(e){}
+}
+
 /* ---------- analytics (THIS DEVICE ONLY — static site has no server) ----------
    Every tool open / download / favourite is counted in localStorage. The Admin
    page reads these same keys. Real cross-user analytics need the server build. */
@@ -52,17 +82,28 @@ function track(ev,toolId){
     a.region=a.region||{tz:Intl.DateTimeFormat().resolvedOptions().timeZone,lang:navigator.language};
     a.updated=new Date().toISOString();
     localStorage.setItem('tkp-analytics',JSON.stringify(a));}catch(e){}
+  /* Supabase: same event in pitara.tool_events (fire-and-forget; RLS allows
+     anonymous inserts, failures are silent so tools never break). */
+  try{if(sbReady&&typeof sbLogTool==='function'&&toolId)sbLogTool(sbUser?sbUser.id:null,toolId,ev).catch(()=>{});}catch(e){}
 }
 
 /* ---------- free counter: N/day (from config), IST midnight reset ---------- */
 function istToday(){return new Date(Date.now()+ (330+new Date().getTimezoneOffset())*60000).toISOString().slice(0,10);}
-function freeLeft(){const s=JSON.parse(localStorage.getItem('tkp-free')||'{}');const n=CONFIG.freePerDay||3;if(s.day!==istToday())return n;return Math.max(0,n-(s.used||0));}
+function freeLeft(){if(sbReady&&sbFreeLeft!==null)return Math.max(0,sbFreeLeft);const s=JSON.parse(localStorage.getItem('tkp-free')||'{}');const n=CONFIG.freePerDay||3;if(s.day!==istToday())return n;return Math.max(0,n-(s.used||0));}
 function useFree(){const s=JSON.parse(localStorage.getItem('tkp-free')||'{}');const day=istToday();const used=(s.day===day?s.used||0:0)+1;localStorage.setItem('tkp-free',JSON.stringify({day,used}));renderFree();}
 function renderFree(){$('#freeCount').textContent=freeLeft();const fl=document.querySelector('[data-i18n=freeline]');if(fl)fl.textContent=freelineText(localStorage.getItem('tkp-lang')||'en');
   const n=CONFIG.freePerDay||3;
   const ff=$('#footerFree');if(ff)ff.textContent='Tools Ka Pitara — free '+n+' downloads/day. Files never leave your device. Made for daily use in India.';
   const en=document.querySelector('[data-i18n=extnote]');if(en)en.textContent=en.textContent.replace(/\b3\b/,String(n));}
-function canDownload(){if(freeLeft()>0)return true;const u=JSON.parse(localStorage.getItem('tkp-user')||'null');if(u)return true;alert('Aaj ke '+ (CONFIG.freePerDay||3) +' free download khatam. Login karo ya Pro lo. (Static version me login sirf is device par hai.)');return false;}
+/* Pro exists only once the owner actually prices it (config.json). Until
+   then the limit message must not sell a product that does not exist. */
+function proAvailable(){const p=CONFIG.plans||{};return [p.proMonthly&&p.proMonthly.price,p.proYearly&&p.proYearly.price].some(v=>v!==null&&v!==undefined&&v!=='');}
+function limitMsg(){return 'Aaj ke '+(CONFIG.freePerDay||3)+' free download khatam. '+(proAvailable()?'Pro lo ya kal phir try karo.':'Kal phir try karo.');}
+/* The free limit applies to EVERYONE on the free plan — logged in or not.
+   (v2.5 bug: any logged-in user bypassed it entirely, so the limit was
+   anonymous-only.) A verified Pro plan is the only bypass, and only the
+   DB may grant it (see schema.sql protect_plan trigger). */
+function canDownload(){if(freeLeft()>0)return true;alert(limitMsg());return false;}
 
 /* ---------- state ---------- */
 let files=[], currentTool=null, resultBlob=null, resultName='output', resultText='';
@@ -104,7 +145,8 @@ const TOOLS=[
 {id:'resume',ic:'💼',cat:'india',name:'Resume — RoastMyResume',desc:'Opens roastmyresume.site (new tab)'},
 ];
 function card(t){const d=document.createElement('div');d.className='tool-card';d.innerHTML=`<span class="fav" data-fav="${t.id}">${favs.has(t.id)?'★':'☆'}</span><div class="ic">${t.ic}</div><h3>${t.name}</h3><p>${t.desc}</p>`;d.onclick=e=>{if(e.target.dataset.fav){toggleFav(t.id);return;}openTool(t.id);};return d;}
-function toggleFav(id){const adding=!favs.has(id);favs.has(id)?favs.delete(id):favs.add(id);if(adding)track('fav',id);localStorage.setItem('tkp-fav',JSON.stringify([...favs]));renderGrids();}
+function toggleFav(id){const adding=!favs.has(id);favs.has(id)?favs.delete(id):favs.add(id);if(adding)track('fav',id);localStorage.setItem('tkp-fav',JSON.stringify([...favs]));renderGrids();
+  if(sbActive()){sbToggleFavourite(sbUser.id,id,adding).catch(()=>{});}}
 function renderGrids(){
   const put=(el,list)=>{const n=$(el);n.innerHTML='';list.forEach(t=>n.appendChild(card(t)));};
   put('#mostUsed',TOOLS.filter(t=>t.most));
@@ -122,6 +164,7 @@ function openTool(id){
   if(id==='resume'){window.open('https://roastmyresume.site','_blank');return;}
   currentTool=TOOLS.find(t=>t.id===id);files=[];resultBlob=null;resultText='';track('open',id);
   recents=[id,...recents.filter(x=>x!==id)].slice(0,6);localStorage.setItem('tkp-recent',JSON.stringify(recents));renderGrids();
+  if(sbActive()){sbLogRecent(sbUser.id,id).catch(()=>{});}
   showView('workbench');$('#result').classList.add('hidden');$('#fileList').innerHTML='';
   $('#wbTitle').textContent=currentTool.ic+' '+currentTool.name;$('#wbDesc').textContent=currentTool.desc;
   const note=$('#wbNote');note.classList.add('hidden');note.textContent='';
@@ -167,11 +210,34 @@ function setResult(blob,name,text,imgUrl){
   const im=$('#resultImg');if(imgUrl){im.classList.remove('hidden');im.src=imgUrl;}else im.classList.add('hidden');
   $('#dlNote').textContent='Download uses 1 free (today: '+freeLeft()+' left).';
 }
-function downloadResult(){
+async function downloadResult(){
   if(!resultBlob)return;
-  if(!canDownload())return;
-  track('download',currentTool&&currentTool.id);useFree();
-  const a=document.createElement('a');a.href=URL.createObjectURL(resultBlob);a.download=resultName;a.click();
+  const btn=$('#downloadBtn');if(btn)btn.disabled=true; // in-flight guard: no double-click double-download
+  try{
+    /* Supabase users: the download count lives in the DB (pitara.usage_daily),
+       so the 3/day limit follows the user across devices. The DB call throws
+       'free daily limit reached' on the 4th free download. Any OTHER DB error
+       FAILS CLOSED for Supabase users (block + try again) — it must NOT fall
+       through to the local counter, or a Supabase blip hands out free
+       downloads. Local mode (sbReady false) uses the local counter, which
+       enforces the same 3/day cap. */
+    if(sbActive()){
+      try{
+        const left=await sbCountDownload(sbUser.id,CONFIG.freePerDay||3);
+        sbFreeLeft=left;syncLocalFree((CONFIG.freePerDay||3)-left);renderFree();
+        track('download',currentTool&&currentTool.id);
+        const a=document.createElement('a');a.href=URL.createObjectURL(resultBlob);a.download=resultName;a.click();
+        return;
+      }catch(e){
+        if(/free daily limit/i.test(e.message||'')){alert(limitMsg());return;}
+        alert('Download count save nahi ho paya — dobara try karo. (Download block kar diya gaya hai, free download waste nahi hua.)');
+        return;
+      }
+    }
+    if(!canDownload())return;
+    track('download',currentTool&&currentTool.id);useFree();
+    const a=document.createElement('a');a.href=URL.createObjectURL(resultBlob);a.download=resultName;a.click();
+  }finally{if(btn)btn.disabled=false;}
 }
 function progress(p,t){$('#progress').classList.remove('hidden');$('#barFill').style.width=(p*100)+'%';$('#progText').textContent=t||'';}
 function doneProgress(){$('#progress').classList.add('hidden');}
@@ -552,14 +618,114 @@ function setLoginTheme(t){
   localStorage.setItem('tkp-login-theme',t);
   $$('#loginPanel [data-login-theme]').forEach(b=>b.classList.toggle('active',b.dataset.loginTheme===t));
 }
-/* ---------- login (LOCAL ONLY — static build has no server) ---------- */
-function showLogin(){setLoginTheme(localStorage.getItem('tkp-login-theme')||'tilt');$('#loginPanel').classList.remove('hidden');}
-function doLogin(){
-  const name=$('#loginName').value.trim(),email=$('#loginEmail').value.trim(),phone=$('#loginPhone').value.trim();
+/* ---------- login (Supabase Auth when configured, local fallback) ----------
+   Supabase Auth stores the password — the site never sees or stores it.
+   Login and Create-account are SEPARATE modes: Login signs in only (a
+   mistyped email must NOT silently mint a brand-new empty account), and
+   Create-account signs up only (an existing email errors, it does not log
+   in). Auth failure NEVER creates a local login: the local fallback runs
+   only when Supabase is genuinely unreachable (network error) or not
+   configured at all, and says so explicitly. */
+function isNetworkError(e){const m=String((e&&e.message)||e||'');return /failed to fetch|networkerror|network request failed|load failed/i.test(m);}
+function showLogin(){
+  setLoginTheme(localStorage.getItem('tkp-login-theme')||'tilt');
+  const lo=$('#logoutBtn');if(lo)lo.classList.toggle('hidden',!(sbUser||JSON.parse(localStorage.getItem('tkp-user')||'null')));
+  /* Mode-aware login copy: never promise cross-device sync in local mode. */
+  const note=$('#loginSyncNote');
+  if(note)note.textContent=sbReady
+    ?'Login is powered by Supabase — your account, favourites and free-download count sync across devices. Files still never leave your device.'
+    :'Login is saved on this device for now — sync across devices turns on soon, once the database setting is enabled. Files still never leave your device.';
+  $('#loginPanel').classList.remove('hidden');
+}
+async function doLogin(mode){
+  mode=mode||'login'; // 'login' = sign in only; 'signup' = create account only
+  const name=$('#loginName').value.trim(),email=$('#loginEmail').value.trim(),phone=$('#loginPhone').value.trim(),pass=($('#loginPass')||{}).value||'';
   if(!name||!email){$('#loginMsg').textContent='Name aur email bharo.';return;}
-  localStorage.setItem('tkp-user',JSON.stringify({name,email,phone,at:new Date().toISOString()}));
-  $('#loginMsg').textContent='Welcome, '+name+'! Login saved on THIS device only. (Static version: no server, no owner user-list.)';
-  $('#loginBtn').innerHTML='👤 '+name.split(' ')[0];
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){$('#loginMsg').textContent='Sahi email daalo (jaise name@example.com).';return;}
+  const finishLocal=(msg)=>{
+    localStorage.setItem('tkp-user',JSON.stringify({name,email,phone,at:new Date().toISOString()}));
+    $('#loginMsg').textContent=msg;
+    $('#loginBtn').innerHTML='👤 '+name.split(' ')[0];
+  };
+  const afterAuth=async(user)=>{
+    // Session must exist: a sign-up with email confirmation ON returns a
+    // user but NO session — that user is not authenticated yet.
+    const session=sb&&sb.auth? (await sb.auth.getSession()).data.session : null;
+    if(!session){$('#loginMsg').textContent='Account ban gaya — email confirm karo (inbox/spam check karo), phir Login dabao.';return;}
+    // Probe first, then set sbUser+sbReady together (see initSbSession).
+    const ok=await sbOk();
+    if(ok){
+      sbUser=user;sbReady=true;
+      try{const prof=await sbGetProfile(user.id);if(!prof)await sbUpsertProfile({id:user.id,email,name,call_name:name.split(' ')[0]});}catch(e){}
+      try{const f=await sbGetFavourites(user.id);f.forEach(id=>favs.add(id));localStorage.setItem('tkp-fav',JSON.stringify([...favs]));}catch(e){}
+      try{const r=await sbGetRecents(user.id,6);if(r.length){recents=r;localStorage.setItem('tkp-recent',JSON.stringify(recents));}}catch(e){}
+      try{sbFreeLeft=await sbDownloadsLeftToday(user.id,CONFIG.freePerDay||3);}catch(e){}
+      renderGrids();renderFree();
+      finishLocal('Welcome, '+name+'! Login synced — favourites aur free count ab har device par milenge.');
+    }else{
+      // Auth worked, but the pitara tables are not reachable yet: the user
+      // IS logged in (Supabase session), sync is just pending. The local
+      // display record below is legitimate — auth succeeded.
+      finishLocal('Welcome, '+name+'! Login ho gaya, par sync abhi available nahi hai (database setting pending) — is device par local mode chal raha hai.');
+    }
+    const lo=$('#logoutBtn');if(lo)lo.classList.remove('hidden');
+  };
+  if(typeof initSupabase==='function'&&initSupabase()){
+    if(!pass||pass.length<6){$('#loginMsg').textContent='Password bharo (min 6 characters) — Supabase login ke liye password zaroori hai.';return;}
+    $('#loginMsg').textContent=(mode==='signup'?'Creating account…':'Logging in…');
+    try{
+      if(mode==='signup'){
+        let user;
+        try{ user=await sbSignUp(email,pass,name,name.split(' ')[0]); }
+        catch(e){
+          if(isNetworkError(e)){finishLocal('Welcome, '+name+'! (Supabase se connect nahi ho paya — OFFLINE mode: login is device par save hua hai.)');return;}
+          const m=String(e.message||'');
+          if(/already registered|already exists/i.test(m)){$('#loginMsg').textContent='Is email ka account pehle se hai — Login dabao.';return;}
+          $('#loginMsg').textContent='Account nahi ban paya: '+m;return;
+        }
+        await afterAuth(user);return;
+      }
+      // login mode: sign in ONLY — never auto-create an account here.
+      let user;
+      try{ user=await sbSignIn(email,pass); }
+      catch(e){
+        if(isNetworkError(e)){finishLocal('Welcome, '+name+'! (Supabase se connect nahi ho paya — OFFLINE mode: login is device par save hua hai.)');return;}
+        const m=String(e.message||'');
+        if(/email not confirmed/i.test(m)){$('#loginMsg').textContent='Email confirm karo (inbox/spam check karo), phir dobara login karo.';return;}
+        if(/invalid login|invalid credentials/i.test(m)){$('#loginMsg').textContent='Login nahi ho paya — email ya password galat hai. Account nahi hai to "Create account" dabao.';return;}
+        if(/over_email_send_rate_limit|rate limit/i.test(m)){$('#loginMsg').textContent='Abhi bahut saare login tries ho gaye — thodi der baad phir try karo.';return;}
+        $('#loginMsg').textContent='Login nahi ho paya: '+m;return;
+      }
+      await afterAuth(user);return;
+    }catch(e){
+      if(isNetworkError(e)){finishLocal('Welcome, '+name+'! (Supabase se connect nahi ho paya — OFFLINE mode: login is device par save hua hai.)');return;}
+      $('#loginMsg').textContent='Login nahi ho paya: '+String((e&&e.message)||e);return;
+    }
+  }
+  finishLocal('Welcome, '+name+'! Login saved on THIS device only.');
+}
+async function doForgotPassword(){
+  const email=$('#loginEmail').value.trim();
+  if(!email){$('#loginMsg').textContent='Forgot password ke liye pehle email bharo.';return;}
+  if(typeof initSupabase!=='function'||!initSupabase()){$('#loginMsg').textContent='Password reset ke liye Supabase chahiye — abhi local mode hai.';return;}
+  $('#loginMsg').textContent='Reset link bhej rahe hain…';
+  try{
+    await sbResetPassword(email);
+    $('#loginMsg').textContent='Reset link bhej diya — inbox (aur spam) check karo, link se naya password set karo.';
+  }catch(e){
+    $('#loginMsg').textContent='Reset link nahi bheja ja saka: '+String((e&&e.message)||e);
+  }
+}
+async function doLogout(){
+  try{if(typeof initSupabase==='function'&&initSupabase())await sbSignOut();}catch(e){}
+  sbUser=null;sbReady=false;sbFreeLeft=null;
+  localStorage.removeItem('tkp-user');
+  // A shared device must not leak one user's favourites/recents to the next.
+  favs.clear();recents=[];
+  localStorage.removeItem('tkp-fav');localStorage.removeItem('tkp-recent');
+  $('#loginBtn').innerHTML='🔐 <span data-i18n="login">Login</span>';
+  $('#loginPanel').classList.add('hidden');
+  renderGrids();renderFree();
 }
 
 
@@ -625,7 +791,7 @@ function showTab(tab){
 const DEFAULT_BANNERS=[
  {title:'🆕 New: PDF Editor is live',text:'Edit text, highlight, add pages — right in your browser.',cta:'Try PDF Editor',tool:'pdfeditor'},
  {title:'📰 Latest blog: Merge PDFs free',text:'Step-by-step guide — no upload, no signup needed.',cta:'Read the blog',blog:0},
- {title:'🎁 3 free downloads every day',text:'Resets at midnight. Login or get Pro after that.',cta:'See all tools',tab:'all'}];
+ {title:'🎁 3 free downloads every day',text:'Resets at midnight.',cta:'See all tools',tab:'all'}];
 let bannerIdx=0,bannerTimer=null;
 function getBanners(){if(CONFIG.banners&&CONFIG.banners.length)return CONFIG.banners;const n=CONFIG.freePerDay||3;return DEFAULT_BANNERS.map(b=>({...b,title:(b.title||'').replace(/3 free/g,n+' free'),text:(b.text||'').replace(/3 free/g,n+' free')}));}
 function renderBanners(){
@@ -729,7 +895,15 @@ function saveSettings(){
   saveProfile(p);
   // NOTE: Settings deliberately does NOT create a tkp-user login — a typed name
   // must never grant unlimited downloads (that would bypass the free limit).
-  $('#settingsMsg').textContent='Saved on this device ✓ — For You and My Space are updated. (Settings does not log you in — use Login for extra downloads.)';
+  if(sbActive()){
+    // Plan is INTEREST only — the client never writes `plan` to the DB
+    // (schema.sql protect_plan trigger rejects it; only the owner may set
+    // a plan after a real payment). Settings values use hyphens
+    // (pro-monthly) while the DB uses underscores (pro_monthly); the value
+    // below is stored locally only, as the user's stated preference.
+    sbUpsertProfile({id:sbUser.id,email:(sbUser.email||''),name:p.name||null,profession:p.profession||null,language:localStorage.getItem('tkp-lang')||'en'}).catch(()=>{});
+  }
+  $('#settingsMsg').textContent='Saved ✓ — For You and My Space are updated.'+(sbActive()?' (Synced to your account.)':' (Saved on this device. Login to sync it across devices.)');
   renderGrids();renderMySpace();
 }
 function renderMySpace(){
@@ -763,6 +937,7 @@ async function downloadExtension(){
   }catch(e){alert('Extension download failed: '+e.message+' — try again, or get the files from the GitHub repo.');}
 }
 async function init(){
+  await initSbSession(); // restore Supabase session first: favourites + free count follow the user
   renderFree();renderGrids();renderPlans();renderBanners();restartBannerTimer();
   loadConfig().then(()=>{renderFree();renderPlans();renderBanners();}); // config arrives later, never blocks first paint
   $('#bannerPrev').onclick=()=>{const bs=getBanners();bannerIdx=(bannerIdx-1+bs.length)%bs.length;renderBanners();restartBannerTimer();};
@@ -783,7 +958,8 @@ async function init(){
   const theme=localStorage.getItem('tkp-theme')||'dark';$('#themeSel').value=theme;applyTheme(theme);
   $('#langSel').onchange=e=>applyLang(e.target.value);
   $('#themeSel').onchange=e=>applyTheme(e.target.value);
-  const u=JSON.parse(localStorage.getItem('tkp-user')||'null');if(u)$('#loginBtn').innerHTML='👤 '+u.name.split(' ')[0];
+  const u=sbUser||JSON.parse(localStorage.getItem('tkp-user')||'null');if(u)$('#loginBtn').innerHTML='👤 '+((u.user_metadata&&u.user_metadata.name)||u.name||'User').split(' ')[0];
+  const loBtn=$('#logoutBtn');if(loBtn)loBtn.onclick=doLogout;
   $$('#loginPanel [data-login-theme]').forEach(b=>b.onclick=()=>setLoginTheme(b.dataset.loginTheme));
   const lc=$('#loginCard');
   if(lc){lc.addEventListener('mousemove',e=>{if(($('#loginPanel').dataset.logintheme||'tilt')!=='tilt')return;const r=lc.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-0.5,y=(e.clientY-r.top)/r.height-0.5;lc.style.transform=`perspective(900px) rotateY(${x*10}deg) rotateX(${-y*10}deg)`;});
@@ -793,8 +969,9 @@ async function init(){
   $('#loginBtn').onclick=showLogin;
   $('#heroLoginBtn').onclick=showLogin;
   $('#footerLoginBtn').onclick=showLogin;
-  $('#doLogin').onclick=doLogin;
-  $('#createAccountBtn').onclick=doLogin;
+  $('#doLogin').onclick=()=>doLogin('login');
+  $('#createAccountBtn').onclick=()=>doLogin('signup');
+  const fp=$('#forgotPassBtn');if(fp)fp.onclick=doForgotPassword;
   $('#backBtn').onclick=()=>showTab(currentTab);
   $('#chooseBtn').onclick=()=>$('#fileInput').click();
   $('#dropZone').onclick=e=>{if(e.target.id!=='chooseBtn')$('#fileInput').click();};

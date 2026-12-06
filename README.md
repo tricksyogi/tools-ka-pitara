@@ -15,9 +15,11 @@ Free PDF & photo tools that run entirely in your browser — no server, no uploa
 - **Languages:** English, Hindi, Hinglish, Urdu, Punjabi. **Themes:** Dark, Light, Midnight Blue, Forest, Sunset.
 - **Free:** 3 downloads/day (resets at midnight IST). **Login is visible on every screen** — header button always says "Login" (never icon-only on mobile), plus Login / Sign up in the hero and footer, and a prominent **Create account** button on the account screen.
 
-## Login — read this first (static version)
+## Login — Supabase-backed (v2.5)
 
-This static version has **no server**. Login is stored only on your own device (localStorage) — there is **no server-side login, no owner registered-users list, and no server-enforced download limit** here. The Muse app version of Tools Ka Pitara keeps the registered-users list on its server; this GitHub version does not, and does not claim to.
+Login now runs on **Supabase Auth** (`supabase/client.js`, project `osymqrhzhqznuhshdkld`): email + password, favourites, recents, settings profile and the 3-free-downloads/day count are stored in the `pitara` schema and sync across devices **once the owner exposes the `pitara` schema (see below)**. Files still never leave the device. Until then the site runs in local mode — login, favourites and the free counter are saved on that device only, and no sync is promised in the UI. If Supabase is unreachable, the site falls back to local-only login (localStorage) so tools keep working.
+
+**Owner action still needed:** in Supabase Dashboard → Settings → API → **Exposed schemas**, add `pitara` (only `public` and `graphql_public` are exposed by default — until then every DB call fails with `PGRST106` and the site runs in local mode). Then re-run `supabase/schema.sql` once in SQL Editor so the free-download DB trigger exists (the schema file was fixed in v2.5 — the function existed but the `CREATE TRIGGER` was missing).
 
 ## How to open
 
@@ -31,7 +33,7 @@ This static version has **no server**. Login is stored only on your own device (
 1. Zip the `extension/` folder yourself (`cd extension && zip -r tools-ka-pitara-extension.zip manifest.json popup.html popup.js`) — the zip is a build artifact and is not stored in git (binary).
 2. Chrome → `chrome://extensions` → enable **Developer mode** → **Load unpacked** → select the unzipped folder.
 
-Same login, same 3 free/day.
+The extension has its own separate 3-free-downloads/day counter (chrome.storage.local) — it does not share the website login or counter yet.
 
 ## Privacy
 
