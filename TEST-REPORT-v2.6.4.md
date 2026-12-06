@@ -166,16 +166,33 @@ Nothing else changed. 3/day limit, Pro "coming soon", no checkout added.
    it must land on `https://tricksyogi.github.io/tools-ka-pitara/` (not the
    root 404). One attempt max was allowed and NOT used — the request-level
    proof in §3 was done by aborting the request instead.
-3. **Live verification after Pages deploy** (see §6) — pending at the time
-   this report was first written.
+3. **Live verification after Pages deploy** — DONE 2026-12-07 ~00:50 IST, see §6.
 
 ## 6. Push + live verification
 
 - Push: commit `v2.6.4` to `main` via the GitHub connector snapshot push
   (see sync record `~/workspace/tools-ka-pitara.muse-github-snapshot-sync.json`).
-  Commit SHA: _to be filled after push_.
-- Live verification (after GitHub Pages redeploys, hard refresh):
-  - [ ] QR Maker works live (text + URL) with visible QR + download.
-  - [ ] At 0 downloads the limit message shows (user's language) and Download
-        is greyed/disabled.
-  - [ ] Confirmation-link target — only provable by owner step 2 in §5.
+  Commit SHA: `936efb47049dcc0551b2ef14c408659695c884ea`
+  (https://github.com/tricksyogi/tools-ka-pitara/commit/936efb47049dcc0551b2ef14c408659695c884ea),
+  pushed 2026-12-07 ~01:15 IST; GitHub HEAD confirmed at this SHA.
+  11 files in the snapshot (see §4).
+- Live verification (GitHub Pages redeployed ~00:46 IST; live `app.js`
+  117,348 B with `NO_FILE_TOOLS`; live bytes `cmp`-identical to local for
+  `index.html`, `app.js`, `style.css`, `config.json`, `supabase/client.js`):
+  the same 19-check headless suite was re-run against the LIVE origin
+  `https://tricksyogi.github.io/tools-ka-pitara/` (live bytes served to
+  headless Chrome via Fetch interception because the sandbox egress proxy
+  breaks Chrome's TLS to the live host; the browser's origin was genuinely
+  the live origin) — **19/19 PASS**, results
+  `/tmp/tkp-test/cdp-v264-live-results.json`:
+  - [x] QR Maker works live (text + URL) with visible QR + download
+        (counter 3 → 2, `qr.png` downloaded).
+  - [x] At 0 downloads the limit message shows in all 6 languages and
+        Download is disabled; forced download at 0 alerts the localised
+        message and the counter stays 0.
+  - [x] Signup request from the LIVE page carries
+        `redirect_to=https%3A%2F%2Ftricksyogi.github.io%2Ftools-ka-pitara%2F`
+        (request aborted — no account created, no email sent).
+  - [ ] Confirmation-link target — only provable by owner step 2 in §5
+        (one real signup + click the link in the inbox).
+- Report completion commit: _SHA to be filled after the follow-up push_.
