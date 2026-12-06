@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Space — Tools Ka Pitara</title>
+<meta name="description" content="Tools Ka Pitara: free PDF & photo tools in your browser. Merge, compress, OCR, form photo size, PDF editor and more. No upload to any server — everything runs on your device.">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+<script src="supabase/client.js"></script>
+
+</head>
+<body data-theme="dark" data-page="myspace">
+
+<header class="topbar">
+  <div class="brand">
+    <div class="pitara" id="pitaraLogo" title="Tools Ka Pitara">
+      <div class="pitara-lid">🧺</div>
+      <div class="pitara-tools"><span>📄</span><span>🖼️</span><span>🔍</span><span>✂️</span></div>
+    </div>
+    <div>
+      <h1>Tools Ka Pitara</h1>
+      <p class="tagline" data-i18n="tagline">All tools, one pitara — free, fast, private</p>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="free-ring" id="freeRing" title="Free downloads today"><span id="freeCount">3</span></div>
+    <select id="langSel" aria-label="Language">
+      <option value="en">English</option>
+      <option value="hi">हिन्दी</option>
+      <option value="hing">Hinglish</option>
+      <option value="ur">اردو</option>
+      <option value="pa">ਪੰਜਾਬੀ</option>
+    </select>
+    <select id="themeSel" aria-label="Theme">
+      <option value="dark">Dark</option>
+      <option value="light">Light</option>
+      <option value="midnight">Midnight Blue</option>
+      <option value="forest">Forest</option>
+      <option value="sunset">Sunset</option>
+      <option value="royal">Royal Violet</option>
+      <option value="ocean">Ocean Teal</option>
+      <option value="rose">Rose Blush</option>
+    </select>
+    <button id="loginBtn" class="btn small login-btn">🔐 <span data-i18n="login">Login</span></button>
+    <button id="settingsBtn" class="btn small" title="Settings">⚙️ Settings</button>
+  </div>
+</header>
+<nav class="pagenav" aria-label="Sections">
+  <a href="index.html" data-nav="home">🏠 Home</a>
+  <a href="pdf-tools.html" data-nav="pdf">📄 PDF Tools</a>
+  <a href="photo-tools.html" data-nav="photo">🖼️ Photo Tools</a>
+  <a href="exam-india.html" data-nav="exam">🇮🇳 Exam &amp; India</a>
+  <a href="blog.html" data-nav="blog">📰 Blog</a>
+  <a href="myspace.html" data-nav="myspace" class="active">👤 My Space</a>
+</nav>
+
+<main id="tools">
+<section id="viewMySpace" class="myspace-view">
+  <h2>👤 My Space</h2>
+  <p class="muted">Your profile, daily tools and favourites — saved only on this device. No documents are stored here.</p>
+  <div id="mySpaceBody"></div>
+  <button class="btn" id="mySpaceSettings">⚙️ Edit Settings</button>
+</section>
+<section class="tool-sec" data-cat="fav" id="favs"><h2 class="section-title">⭐ Favourites <span class="tab-count" id="favCount"></span></h2><div class="tool-grid" id="favGrid"></div><p class="muted" id="favEmpty">No favourites yet — tap the ☆ on any tool card to add it here.</p></section>
+<section class="tool-sec" data-cat="recent" id="recents"><h2 class="section-title">🕐 Recent Tools</h2><div class="tool-grid" id="recentGrid"></div></section>
+</main>
+
+<section id="workbench" class="workbench hidden">
+  <button class="btn small" id="backBtn">← Back</button>
+  <h2 id="wbTitle"></h2>
+  <p id="wbDesc" class="muted"></p>
+  <p id="wbNote" class="note hidden"></p>
+  <div id="wbOptions"></div>
+  <div class="drop" id="dropZone">
+    <div class="cam">📷</div>
+    <p data-i18n="drop">Tap to choose a file, or drop it here</p>
+    <input type="file" id="fileInput" hidden multiple>
+    <button class="btn" id="chooseBtn">Choose file</button>
+  </div>
+  <div id="fileList"></div>
+  <div id="ocrExtra" class="hidden">
+    <label>Text language
+      <select id="ocrLang">
+        <option value="hin+eng" selected>Hindi + English (hin+eng)</option>
+        <option value="eng">English only</option>
+        <option value="hin">Hindi only</option>
+        <option value="urd">Urdu</option>
+        <option value="pan">Punjabi</option>
+        <option value="urd+eng">Urdu + English</option>
+        <option value="pan+eng">Punjabi + English</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="autoRotate" checked> Auto-detect rotation</label>
+    <div class="rotate-row">
+      <button class="btn small" data-rot="-90">⟲ 90°</button>
+      <button class="btn small" data-rot="90">⟳ 90°</button>
+      <button class="btn small" data-rot="180">180°</button>
+      <button class="btn small" data-rot="0">0°</button>
+    </div>
+    <p class="muted">Preview — check the text is upright, then press Process</p>
+    <canvas id="ocrPreview" class="preview"></canvas>
+  </div>
+  <button class="btn primary big" id="processBtn">Process</button>
+  <div id="progress" class="hidden"><div class="bar"><div id="barFill"></div></div><p id="progText"></p></div>
+  <div id="result" class="hidden">
+    <h3>✅ Done!</h3>
+    <div id="resultText"></div>
+    <textarea id="resultArea" class="hidden" rows="10"></textarea>
+    <img id="resultImg" class="hidden preview" alt="result preview">
+    <br><button class="btn primary" id="downloadBtn">⬇ Download</button>
+    <p class="muted" id="dlNote"></p>
+  </div>
+</section>
+
+
+<button id="aiFab" title="Tool Helper — which tool do I need?">🤖 Tool Helper</button>
+<div id="aiPanel" class="hidden" role="dialog" aria-label="AI tool helper">
+  <div class="ai-head"><strong>🤖 Tool Helper</strong><button class="btn small" id="aiClose">✕</button></div>
+  <p class="muted">Tell me what you need to do — I'll suggest the exact tool.</p>
+  <div class="ai-chips" id="aiChips"></div>
+  <input id="aiInput" placeholder="e.g. I need a passport photo in 20 KB…">
+  <button class="btn primary" id="aiAsk">Suggest a tool</button>
+  <div id="aiResults"></div>
+</div>
+
+
+<div id="settingsModal" class="hidden modal-backdrop">
+  <div class="modal">
+    <div class="ai-head"><h3>⚙️ Settings — My Space</h3><button class="btn small" id="settingsClose">✕</button></div>
+    <p class="muted">Saved on this device, and synced to your account when you are logged in. Used to personalise For You, My Space and the Tool Helper.</p>
+    <label>Your name <input id="setName" placeholder="Your name"></label>
+    <label>Profession
+      <select id="setProfession">
+        <option value="">— Select —</option>
+        <option>Student</option><option>Govt exam aspirant</option><option>Job / Office work</option>
+        <option>Business / Shop</option><option>Teacher</option><option>Photographer / Studio</option>
+        <option>CA / Accountant</option><option>Other</option>
+      </select>
+    </label>
+    <fieldset><legend>What do you need daily?</legend><div id="setNeeds" class="check-grid"></div></fieldset>
+    <fieldset><legend>Your daily tools (pick the ones you use most)</legend><div id="setDaily" class="check-grid"></div></fieldset>
+    <label>Which plan would you consider?
+      <select id="setPlan">
+        <option value="">— Prefer not to say —</option>
+        <option value="free">Free (3/day) is enough for me</option>
+        <option value="pro-monthly">Pro — monthly, if priced fairly</option>
+        <option value="pro-yearly">Pro — yearly, if priced fairly</option>
+        <option value="pro-once">Pro — one-time payment</option>
+      </select>
+    </label>
+    <button class="btn primary big" id="settingsSave">Save Settings</button>
+    <button class="btn small" id="settingsClear">Clear my data on this device</button>
+    <p id="settingsMsg" class="muted"></p>
+  </div>
+</div>
+
+
+<section class="login-overlay hidden" id="loginPanel" data-logintheme="tilt">
+  <div class="login-bg"><span class="blob b1">📄</span><span class="blob b2">🖼️</span><span class="blob b3">🔍</span><span class="blob b4">✂️</span><span class="blob b5">🗜️</span><span class="cube">🧊</span><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
+  <div class="login-card" id="loginCard">
+    <button class="btn small login-close" id="loginClose" aria-label="Close login">✕</button>
+    <div class="pitara" style="margin:0 auto"><div class="pitara-lid">🧺</div><div class="pitara-tools"><span>📄</span><span>🖼️</span><span>🔍</span><span>✂️</span></div></div>
+    <h2>Welcome Back!</h2>
+    <p class="muted">Login to continue — your files stay on your device.</p>
+    <p class="muted" style="font-size:12px" id="loginSyncNote">Login is saved on this device for now — sync across devices turns on soon, once the database setting is enabled. Files still never leave your device.</p>
+    <input id="loginName" placeholder="Your name">
+    <input id="loginEmail" placeholder="Email" type="email" autocomplete="email">
+    <input id="loginPass" placeholder="Password (min 6 characters)" type="password" autocomplete="current-password">
+    <input id="loginPhone" placeholder="Phone (optional)">
+    <button class="btn primary big" id="createAccountBtn">Create account</button>
+    <button class="btn primary" id="doLogin">Login</button>
+    <button class="btn small" id="forgotPassBtn">Forgot password?</button>
+    <button class="btn small hidden" id="logoutBtn">Logout</button>
+    <p id="loginMsg"></p>
+    <div class="login-themes">
+      <span class="muted">Login look — pick your favourite (it keeps moving):</span>
+      <button class="btn small" data-login-theme="tilt">🎲 3D Tilt</button>
+      <button class="btn small" data-login-theme="neon">🌈 Neon Glass</button>
+      <button class="btn small" data-login-theme="pitara">🧺 Pitara Pop</button>
+    </div>
+  </div>
+</section>
+
+
+<footer>
+  <p id="footerFree">Tools Ka Pitara — free 3 downloads/day. Files never leave your device. Made for daily use in India.</p>
+  <p><button class="btn small" id="footerLoginBtn">🔐 Login / Sign up</button></p>
+  <p class="ext-row"><button class="btn small ext-dl-btn">🧩 Chrome Extension — Free Download</button><span class="ext-help-wrap"><button class="ext-help-dot" aria-label="How to install the extension?" aria-expanded="false">ⓘ</button><span class="ext-help-pop" role="dialog"><strong data-ext-title>How to install the extension?</strong><ol></ol><button class="btn small" data-ext-close>✕ Close</button></span></span></p>
+  <p><a href="https://roastmyresume.site" target="_blank" rel="noopener">Resume banwana hai? → RoastMyResume</a></p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

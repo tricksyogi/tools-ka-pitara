@@ -9,11 +9,11 @@ pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/p
 
 /* ---------- i18n ---------- */
 const I18N={
-en:{tagline:'All tools, one pitara — free, fast, private',login:'Login',freeline:'3 free downloads every day. Resets at midnight.',hero:'All your PDF and photo work, in one place — without uploading',herosub:'Your files never leave your device. Merge, compress, OCR, form photos — all in your browser.',start:'See tools ↓',extnote:'Free manual install, no Web Store fee.',mostused:'Most used',pdftools:'PDF Tools',phototools:'Photo Tools',indiaspecial:'Exam & India Special',moretools:'More Tools',drop:'Tap to choose a file, or drop it here'},
-hi:{tagline:'सब टूल्स, एक पिटारा — फ्री, तेज़, प्राइवेट',login:'लॉगिन',freeline:'रोज़ 3 फ्री डाउनलोड। रात 12 बजे रीसेट।',hero:'PDF और फोटो के सारे काम, एक जगह — बिना अपलोड के',herosub:'फाइलें आपके डिवाइस से कभी बाहर नहीं जातीं। Merge, compress, OCR, form photo — सब ब्राउज़र में।',start:'टूल्स देखो ↓',extnote:'फ्री मैनुअल इंस्टॉल, कोई Web Store फीस नहीं।',mostused:'सबसे ज़्यादा इस्तेमाल होने वाले',pdftools:'PDF टूल्स',phototools:'फोटो टूल्स',indiaspecial:'एग्ज़ाम और इंडिया स्पेशल',moretools:'और टूल्स',drop:'फाइल चुनने के लिए टैप करें, या यहाँ छोड़ें'},
-hing:{tagline:'Sab tools, ek pitara — free, fast, private',login:'Login',freeline:'Roz 3 free download. Raat 12 baje reset.',hero:'PDF aur Photo ke saare kaam, ek jagah — bina upload ke',herosub:'Files aapke device se kabhi bahar nahi jaati. Merge, compress, OCR, form photo — sab browser me.',start:'Tools dekho ↓',extnote:'Free manual install, no Web Store fee.',mostused:'Sabse zyada use hone wale',pdftools:'PDF Tools',phototools:'Photo Tools',indiaspecial:'Exam & India Special',moretools:'More Tools',drop:'Tap to choose a file, or drop it here'},
-ur:{tagline:'سب ٹولز، ایک پٹارا — مفت، تیز، پرائیویٹ',login:'لاگ ان',freeline:'روز 3 مفت ڈاؤن لوڈ۔ رات 12 بجے ری سیٹ۔',hero:'PDF اور فوٹو کے سارے کام، ایک جگہ — بغیر اپ لوڈ کے',herosub:'فائلیں آپ کے ڈیوائس سے کبھی باہر نہیں جاتیں۔ Merge, compress, OCR, form photo — سب براؤزر میں۔',start:'ٹولز دیکھیں ↓',extnote:'مفت مینوئل انسٹال، کوئی Web Store فیس نہیں۔',mostused:'سب سے زیادہ استعمال ہونے والے',pdftools:'PDF ٹولز',phototools:'فوٹو ٹولز',indiaspecial:'امتحان اور انڈیا اسپیشل',moretools:'مزید ٹولز',drop:'فائل منتخب کرنے کے لیے ٹیپ کریں'},
-pa:{tagline:'ਸਭ ਟੂਲ, ਇੱਕ ਪਿਟਾਰਾ — ਫ੍ਰੀ, ਤੇਜ਼, ਪ੍ਰਾਈਵੇਟ',login:'ਲੌਗਿਨ',freeline:'ਰੋਜ਼ 3 ਮੁਫ਼ਤ ਡਾਊਨਲੋਡ। ਰਾਤ 12 ਵਜੇ ਰੀਸੈਟ।',hero:'PDF ਅਤੇ ਫੋਟੋ ਦੇ ਸਾਰੇ ਕੰਮ, ਇੱਕ ਜਗ੍ਹਾ — ਬਿਨਾਂ ਅਪਲੋਡ ਦੇ',herosub:'ਫਾਈਲਾਂ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਤੋਂ ਕਦੇ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦੀਆਂ। Merge, compress, OCR, form photo — ਸਭ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ।',start:'ਟੂਲ ਵੇਖੋ ↓',extnote:'ਫ੍ਰੀ ਮੈਨੂਅਲ ਇੰਸਟਾਲ, ਕੋਈ Web Store ਫੀਸ ਨਹੀਂ।',mostused:'ਸਭ ਤੋਂ ਵੱਧ ਵਰਤੇ ਜਾਣ ਵਾਲੇ',pdftools:'PDF ਟੂਲ',phototools:'ਫੋਟੋ ਟੂਲ',indiaspecial:'ਇਮਤਿਹਾਨ ਅਤੇ ਇੰਡੀਆ ਸਪੈਸ਼ਲ',moretools:'ਹੋਰ ਟੂਲ',drop:'ਫਾਈਲ ਚੁਣਨ ਲਈ ਟੈਪ ਕਰੋ'},
+en:{tagline:'All tools, one pitara — free, fast, private',login:'Login',freeline:'3 free downloads every day. Resets at midnight.',hero:'All your PDF and photo work, in one place — without uploading',herosub:'Your files never leave your device. Merge, compress, OCR, form photos — all in your browser.',start:'See tools ↓',extnote:'Free manual install, no Web Store fee.',mostused:'Most used',pdftools:'PDF Tools',phototools:'Photo Tools',indiaspecial:'Exam & India Special',moretools:'More Tools',drop:'Tap to choose a file, or drop it here',exthelpTitle:'How to install the extension?',exthelpClose:'Close'},
+hi:{tagline:'सब टूल्स, एक पिटारा — फ्री, तेज़, प्राइवेट',login:'लॉगिन',freeline:'रोज़ 3 फ्री डाउनलोड। रात 12 बजे रीसेट।',hero:'PDF और फोटो के सारे काम, एक जगह — बिना अपलोड के',herosub:'फाइलें आपके डिवाइस से कभी बाहर नहीं जातीं। Merge, compress, OCR, form photo — सब ब्राउज़र में।',start:'टूल्स देखो ↓',extnote:'फ्री मैनुअल इंस्टॉल, कोई Web Store फीस नहीं।',mostused:'सबसे ज़्यादा इस्तेमाल होने वाले',pdftools:'PDF टूल्स',phototools:'फोटो टूल्स',indiaspecial:'एग्ज़ाम और इंडिया स्पेशल',moretools:'और टूल्स',drop:'फाइल चुनने के लिए टैप करें, या यहाँ छोड़ें',exthelpTitle:'Extension kaise install karein?',exthelpClose:'Band karo'},
+hing:{tagline:'Sab tools, ek pitara — free, fast, private',login:'Login',freeline:'Roz 3 free download. Raat 12 baje reset.',hero:'PDF aur Photo ke saare kaam, ek jagah — bina upload ke',herosub:'Files aapke device se kabhi bahar nahi jaati. Merge, compress, OCR, form photo — sab browser me.',start:'Tools dekho ↓',extnote:'Free manual install, no Web Store fee.',mostused:'Sabse zyada use hone wale',pdftools:'PDF Tools',phototools:'Photo Tools',indiaspecial:'Exam & India Special',moretools:'More Tools',drop:'Tap to choose a file, or drop it here',exthelpTitle:'Extension kaise install karein?',exthelpClose:'Band karo'},
+ur:{tagline:'سب ٹولز، ایک پٹارا — مفت، تیز، پرائیویٹ',login:'لاگ ان',freeline:'روز 3 مفت ڈاؤن لوڈ۔ رات 12 بجے ری سیٹ۔',hero:'PDF اور فوٹو کے سارے کام، ایک جگہ — بغیر اپ لوڈ کے',herosub:'فائلیں آپ کے ڈیوائس سے کبھی باہر نہیں جاتیں۔ Merge, compress, OCR, form photo — سب براؤزر میں۔',start:'ٹولز دیکھیں ↓',extnote:'مفت مینوئل انسٹال، کوئی Web Store فیس نہیں۔',mostused:'سب سے زیادہ استعمال ہونے والے',pdftools:'PDF ٹولز',phototools:'فوٹو ٹولز',indiaspecial:'امتحان اور انڈیا اسپیشل',moretools:'مزید ٹولز',drop:'فائل منتخب کرنے کے لیے ٹیپ کریں',exthelpTitle:'Extension kaise install karen?',exthelpClose:'Band karen'},
+pa:{tagline:'ਸਭ ਟੂਲ, ਇੱਕ ਪਿਟਾਰਾ — ਫ੍ਰੀ, ਤੇਜ਼, ਪ੍ਰਾਈਵੇਟ',login:'ਲੌਗਿਨ',freeline:'ਰੋਜ਼ 3 ਮੁਫ਼ਤ ਡਾਊਨਲੋਡ। ਰਾਤ 12 ਵਜੇ ਰੀਸੈਟ।',hero:'PDF ਅਤੇ ਫੋਟੋ ਦੇ ਸਾਰੇ ਕੰਮ, ਇੱਕ ਜਗ੍ਹਾ — ਬਿਨਾਂ ਅਪਲੋਡ ਦੇ',herosub:'ਫਾਈਲਾਂ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਤੋਂ ਕਦੇ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦੀਆਂ। Merge, compress, OCR, form photo — ਸਭ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ।',start:'ਟੂਲ ਵੇਖੋ ↓',extnote:'ਫ੍ਰੀ ਮੈਨੂਅਲ ਇੰਸਟਾਲ, ਕੋਈ Web Store ਫੀਸ ਨਹੀਂ।',mostused:'ਸਭ ਤੋਂ ਵੱਧ ਵਰਤੇ ਜਾਣ ਵਾਲੇ',pdftools:'PDF ਟੂਲ',phototools:'ਫੋਟੋ ਟੂਲ',indiaspecial:'ਇਮਤਿਹਾਨ ਅਤੇ ਇੰਡੀਆ ਸਪੈਸ਼ਲ',moretools:'ਹੋਰ ਟੂਲ',drop:'ਫਾਈਲ ਚੁਣਨ ਲਈ ਟੈਪ ਕਰੋ',exthelpTitle:'Extension kivein install kariye?',exthelpClose:'Band karo'},
 };
 const FREELINE={en:n=>n+' free downloads every day. Resets at midnight.',
 hi:n=>'रोज़ '+n+' फ्री डाउनलोड। रात 12 बजे रीसेट।',
@@ -21,9 +21,31 @@ hing:n=>'Roz '+n+' free download. Raat 12 baje reset.',
 ur:n=>'روز '+n+' مفت ڈاؤن لوڈ۔ رات 12 بجے ری سیٹ۔',
 pa:n=>'ਰੋਜ਼ '+n+' ਮੁਫ਼ਤ ਡਾਊਨਲੋਡ। ਰਾਤ 12 ਵਜੇ ਰੀਸੈਟ।'};
 function freelineText(l){return (FREELINE[l]||FREELINE.en)(CONFIG.freePerDay||3);}
+/* ---------- Chrome Extension help dot (v2.6) ----------
+   Steps verified against the real extension in extension/ : the site builds
+   the ZIP in-browser (JSZip from manifest.json + popup.html + popup.js —
+   no zip is stored in the repo); the popup itself is only quick links to
+   the site tools + its own separate 3/day counter (chrome.storage.local).
+   Steps are written to match that reality, not a generic install flow. */
+const EXT_STEPS={
+en:['Tap “Chrome Extension — Free Download” — the site builds the extension ZIP in your browser and downloads it.','Unzip the downloaded file — you will get manifest.json, popup.html and popup.js.','Open chrome://extensions in Chrome.','Turn ON Developer mode (top-right switch).','Click “Load unpacked” and pick the unzipped folder.','Pin the 🧺 icon (puzzle piece → pin) and tap it — quick links to Merge, Compress, Form Photo, OCR and Photo to PDF. Its 3/day counter is separate from the website’s.'],
+hi:['“Chrome Extension — Free Download” dabao — site aapke browser me hi extension ki ZIP bana kar download karegi.','Download ki hui file ko unzip karo — manifest.json, popup.html aur popup.js milenge.','Chrome me chrome://extensions kholo.','Upar right side Developer mode ON karo.','“Load unpacked” dabao aur unzipped folder chuno.','🧺 icon ko pin karo (puzzle icon → pin) aur dabao — Merge, Compress, Form Photo, OCR, Photo to PDF ke quick links milenge. Iska 3/day counter website se alag hai.'],
+hing:['“Chrome Extension — Free Download” dabao — site browser me hi extension ki ZIP bana ke download karegi.','Downloaded file ko unzip karo — manifest.json, popup.html aur popup.js milenge.','Chrome me chrome://extensions kholo.','Upar right side Developer mode ON karo.','“Load unpacked” dabao aur unzipped folder select karo.','🧺 icon pin karo (puzzle icon → pin) aur dabao — Merge, Compress, Form Photo, OCR, Photo to PDF ke quick links. Iska 3/day counter website se alag hai.'],
+ur:['“Chrome Extension — Free Download” dabayen — site aapke browser mein extension ki ZIP bana kar download karegi.','Download shuda file ko unzip karen — manifest.json, popup.html aur popup.js milenge.','Chrome mein chrome://extensions kholen.','Upar right side Developer mode ON karen.','“Load unpacked” dabayen aur unzipped folder chunen.','🧺 icon pin karen (puzzle icon → pin) aur dabayen — Merge, Compress, Form Photo, OCR, Photo to PDF ke quick links. Iska 3/day counter website se alag hai.'],
+pa:['“Chrome Extension — Free Download” dabao — site tuhade browser vich hi extension di ZIP bana ke download karegi.','Download kiti file nu unzip karo — manifest.json, popup.html ate popup.js milange.','Chrome vich chrome://extensions kholo.','Upar right side Developer mode ON karo.','“Load unpacked” dabao ate unzipped folder chuno.','🧺 icon pin karo (puzzle icon → pin) ate dabao — Merge, Compress, Form Photo, OCR, Photo to PDF de quick links. Ihda 3/day counter website ton alag hai.']};
+function renderExtHelp(){
+  const l=localStorage.getItem('tkp-lang')||'en';
+  const steps=EXT_STEPS[l]||EXT_STEPS.en;
+  const d=I18N[l]||I18N.en;
+  $$('.ext-help-pop').forEach(pop=>{
+    const ol=pop.querySelector('ol');if(ol)ol.innerHTML=steps.map(s=>`<li>${s}</li>`).join('');
+    const t=pop.querySelector('[data-ext-title]');if(t)t.textContent=d.exthelpTitle||EXT_STEPS.en[0];
+    const c=pop.querySelector('[data-ext-close]');if(c)c.textContent='✕ '+(d.exthelpClose||'Close');
+  });
+}
 function applyLang(l){const d=I18N[l]||I18N.en;const htmlLang={en:'en',hi:'hi',hing:'en',ur:'ur',pa:'pa'}[l]||'en';document.documentElement.lang=htmlLang;document.documentElement.dir=l==='ur'?'rtl':'ltr';$$('[data-i18n]').forEach(e=>{const k=e.dataset.i18n;if(d[k])e.textContent=d[k];});
   const fl=document.querySelector('[data-i18n=freeline]');if(fl)fl.textContent=freelineText(l);
-  localStorage.setItem('tkp-lang',l);renderFree(); /* keeps footer/extnote on CONFIG.freePerDay after a language switch */}
+  localStorage.setItem('tkp-lang',l);renderFree();renderExtHelp(); /* keeps footer/extnote on CONFIG.freePerDay after a language switch */}
 function applyTheme(t){document.body.dataset.theme=t;localStorage.setItem('tkp-theme',t);}
 
 /* ---------- site config: plans / prices / banners live in config.json ----------
@@ -51,6 +73,24 @@ function planPrice(p){const v=CONFIG.plans&&CONFIG.plans[p]&&CONFIG.plans[p].pri
    falls back to the local behaviour instead of breaking the tools. */
 let sbUser=null, sbFreeLeft=null, sbReady=false;
 function sbActive(){return sbReady && !!sbUser && typeof enabled==='function' && enabled();}
+/* ---------- login gate (v2.6, P0 — SOFT gate, owner rule) ----------
+   Tools are visible/browsable logged out, but ANY tool action needs a
+   login first: opening a tool, processing, downloading. Browsing the tool
+   list, reading the blog, changing language/theme still work logged out.
+   Logged in = Supabase session (sbUser) OR the local login (tkp-user) —
+   the OFFLINE-mode local login counts as logged in. The 3/day limit is
+   unchanged for logged-in users. */
+function isLoggedIn(){
+  if(sbUser) return true;
+  try{ return !!JSON.parse(localStorage.getItem('tkp-user')||'null'); }catch(e){ return false; }
+}
+function requireLogin(){
+  if(isLoggedIn()) return true;
+  showLogin();
+  const m=$('#loginMsg');
+  if(m) m.textContent='Pehle login kar bhai — tools use karne ke liye pehle login karo.';
+  return false;
+}
 async function initSbSession(){
   try{
     if(typeof initSupabase!=='function')return;
@@ -91,7 +131,7 @@ function track(ev,toolId){
 function istToday(){return new Date(Date.now()+ (330+new Date().getTimezoneOffset())*60000).toISOString().slice(0,10);}
 function freeLeft(){if(sbReady&&sbFreeLeft!==null)return Math.max(0,sbFreeLeft);const s=JSON.parse(localStorage.getItem('tkp-free')||'{}');const n=CONFIG.freePerDay||3;if(s.day!==istToday())return n;return Math.max(0,n-(s.used||0));}
 function useFree(){const s=JSON.parse(localStorage.getItem('tkp-free')||'{}');const day=istToday();const used=(s.day===day?s.used||0:0)+1;localStorage.setItem('tkp-free',JSON.stringify({day,used}));renderFree();}
-function renderFree(){$('#freeCount').textContent=freeLeft();const fl=document.querySelector('[data-i18n=freeline]');if(fl)fl.textContent=freelineText(localStorage.getItem('tkp-lang')||'en');
+function renderFree(){const fc=$('#freeCount');if(fc)fc.textContent=freeLeft();const fl=document.querySelector('[data-i18n=freeline]');if(fl)fl.textContent=freelineText(localStorage.getItem('tkp-lang')||'en');
   const n=CONFIG.freePerDay||3;
   const ff=$('#footerFree');if(ff)ff.textContent='Tools Ka Pitara — free '+n+' downloads/day. Files never leave your device. Made for daily use in India.';
   const en=document.querySelector('[data-i18n=extnote]');if(en)en.textContent=en.textContent.replace(/\b3\b/,String(n));}
@@ -148,7 +188,7 @@ function card(t){const d=document.createElement('div');d.className='tool-card';d
 function toggleFav(id){const adding=!favs.has(id);favs.has(id)?favs.delete(id):favs.add(id);if(adding)track('fav',id);localStorage.setItem('tkp-fav',JSON.stringify([...favs]));renderGrids();
   if(sbActive()){sbToggleFavourite(sbUser.id,id,adding).catch(()=>{});}}
 function renderGrids(){
-  const put=(el,list)=>{const n=$(el);n.innerHTML='';list.forEach(t=>n.appendChild(card(t)));};
+  const put=(el,list)=>{const n=$(el);if(!n)return;n.innerHTML='';list.forEach(t=>n.appendChild(card(t)));};
   put('#mostUsed',TOOLS.filter(t=>t.most));
   put('#pdfGrid',TOOLS.filter(t=>t.cat==='pdf'));
   put('#photoGrid',TOOLS.filter(t=>t.cat==='photo'));
@@ -160,8 +200,17 @@ function renderGrids(){
   const r=recents.map(id=>TOOLS.find(t=>t.id===id)).filter(Boolean);put('#recentGrid',r);
   renderForYou();
 }
+/* ---------- multi-page (v2.6): one app.js, separate .html per section ----------
+   index.html = Home · pdf-tools.html = PDF · photo-tools.html = Photo ·
+   exam-india.html = Exam & India · blog.html = Blog · myspace.html = My Space.
+   Each page renders only its own grids (renderGrids skips missing ones). */
+const TOOL_PAGES={pdf:'pdf-tools.html',photo:'photo-tools.html',india:'exam-india.html',more:'index.html'};
+function pageForTool(id){const t=TOOLS.find(x=>x.id===id);if(!t)return 'index.html';return TOOL_PAGES[t.cat]||'index.html';}
 function openTool(id){
   if(id==='resume'){window.open('https://roastmyresume.site','_blank');return;}
+  if(!requireLogin())return; // soft gate: no tool opens without login
+  /* Pages without a workbench (blog) send the user to the tool's own page. */
+  if(!document.querySelector('#workbench')){location.href=pageForTool(id)+'?tool='+encodeURIComponent(id);return;}
   currentTool=TOOLS.find(t=>t.id===id);files=[];resultBlob=null;resultText='';track('open',id);
   recents=[id,...recents.filter(x=>x!==id)].slice(0,6);localStorage.setItem('tkp-recent',JSON.stringify(recents));renderGrids();
   if(sbActive()){sbLogRecent(sbUser.id,id).catch(()=>{});}
@@ -211,6 +260,7 @@ function setResult(blob,name,text,imgUrl){
   $('#dlNote').textContent='Download uses 1 free (today: '+freeLeft()+' left).';
 }
 async function downloadResult(){
+  if(!requireLogin())return; // soft gate: no download without login
   if(!resultBlob)return;
   const btn=$('#downloadBtn');if(btn)btn.disabled=true; // in-flight guard: no double-click double-download
   try{
@@ -429,6 +479,7 @@ async function protectPdf(bytes,password){
 
 /* ---------- main process dispatcher ---------- */
 async function processTool(){
+  if(!requireLogin())return; // soft gate: no processing without login
   if(!files.length){alert('Pehle file choose karo.');return;}
   const id=currentTool.id;progress(0.1,'Working…');
   try{
@@ -761,10 +812,11 @@ function renderForYou(){
 let currentTab='all';
 function showView(v){
   // single owner of main-view visibility: tools | workbench | blog | myspace
-  $('#tools').classList.toggle('hidden',v!=='tools');
-  $('#workbench').classList.toggle('hidden',v!=='workbench');
-  $('#viewBlog').classList.toggle('hidden',v!=='blog');
-  $('#viewMySpace').classList.toggle('hidden',v!=='myspace');
+  // (guards: not every page has every view — blog/myspace live on own pages)
+  const t=$('#tools');if(t)t.classList.toggle('hidden',v!=='tools');
+  const w=$('#workbench');if(w)w.classList.toggle('hidden',v!=='workbench');
+  const b=$('#viewBlog');if(b)b.classList.toggle('hidden',v!=='blog');
+  const m=$('#viewMySpace');if(m)m.classList.toggle('hidden',v!=='myspace');
 }
 function showTab(tab){
   currentTab=tab;
@@ -780,7 +832,7 @@ function showTab(tab){
       if(tab==='all')show=(c==='most'||c==='pdf'||c==='photo'||c==='india'||c==='more')||(c==='recent'&&recents.length>0);
       else if(tab==='fav')show=(c==='fav');
       else show=(c===tab);
-      if(c==='foryou')show=(tab==='all')&&!!$('#forYouGrid').children.length;
+      if(c==='foryou'){const fy=$('#forYouGrid');show=(tab==='all')&&!!(fy&&fy.children.length);}
       sec.classList.toggle('hidden',!show);
     });
     if(tab==='fav'){const f=TOOLS.filter(t=>favs.has(t.id));if(!f.length){/* empty state text shows */}}
@@ -792,16 +844,33 @@ const DEFAULT_BANNERS=[
  {title:'🆕 New: PDF Editor is live',text:'Edit text, highlight, add pages — right in your browser.',cta:'Try PDF Editor',tool:'pdfeditor'},
  {title:'📰 Latest blog: Merge PDFs free',text:'Step-by-step guide — no upload, no signup needed.',cta:'Read the blog',blog:0},
  {title:'🎁 3 free downloads every day',text:'Resets at midnight.',cta:'See all tools',tab:'all'}];
-let bannerIdx=0,bannerTimer=null;
+let bannerIdx=0,bannerTimer=null,bannerDir=1;
+/* Manual control pauses/resets the auto-rotate timer; the timer only runs
+   on pages that actually have banners (home). */
+function pauseBannerTimer(){if(bannerTimer){clearInterval(bannerTimer);bannerTimer=null;}}
+function goBanner(i,dir){
+  const bs=getBanners();if(!bs.length)return;
+  bannerDir=(dir===undefined)?(i>bannerIdx?1:-1):dir;
+  bannerIdx=((i%bs.length)+bs.length)%bs.length;
+  renderBanners();restartBannerTimer();
+}
+function bannerAction(b){
+  if(!b)return;
+  if(b.tool)openTool(b.tool);
+  else if(b.blog!==undefined&&b.blog!==null){location.href='blog.html?post='+b.blog;}
+  else if(b.tab==='all'){if(document.body.dataset.page==='home')showTab('all');else location.href='index.html';}
+  else if(b.tab)showTab(b.tab);
+}
 function getBanners(){if(CONFIG.banners&&CONFIG.banners.length)return CONFIG.banners;const n=CONFIG.freePerDay||3;return DEFAULT_BANNERS.map(b=>({...b,title:(b.title||'').replace(/3 free/g,n+' free'),text:(b.text||'').replace(/3 free/g,n+' free')}));}
 function renderBanners(){
   const track=$('#bannerTrack');if(!track)return;const bs=getBanners();
-  track.innerHTML=bs.map((b,i)=>`<div class="banner ${i===bannerIdx?'active':''}"><h3>${b.title}</h3><p>${b.text||''}</p><button class="btn small banner-cta" data-i="${i}">${b.cta||'Open →'}</button></div>`).join('');
-  $('#bannerDots').innerHTML=bs.map((_,i)=>`<button class="dot ${i===bannerIdx?'active':''}" data-i="${i}" aria-label="Banner ${i+1}"></button>`).join('');
-  $$('#bannerTrack .banner-cta').forEach(btn=>btn.onclick=()=>{const b=bs[+btn.dataset.i];if(b.tool)openTool(b.tool);else if(b.blog!==undefined&&b.blog!==null){showTab('blog');openBlog(b.blog);}else if(b.tab)showTab(b.tab);});
-  $$('#bannerDots .dot').forEach(d=>d.onclick=()=>{bannerIdx=+d.dataset.i;renderBanners();restartBannerTimer();});
+  track.classList.remove('anim-next','anim-prev');track.classList.add(bannerDir>=0?'anim-next':'anim-prev');
+  track.innerHTML=bs.map((b,i)=>`<div class="banner ${i===bannerIdx?'active':''}"><span class="banner-deco d1" aria-hidden="true">✨</span><span class="banner-deco d2" aria-hidden="true">📄</span><span class="banner-deco d3" aria-hidden="true">🖼️</span><h3>${b.title}</h3><p>${b.text||''}</p><button class="btn small banner-cta" data-i="${i}">${b.cta||'Open →'}</button><div class="banner-progress"><i style="animation-duration:${(window.__bannerMs||5000)}ms"></i></div></div>`).join('');
+  const dots=$('#bannerDots');if(dots)dots.innerHTML=bs.map((_,i)=>`<button class="dot ${i===bannerIdx?'active':''}" data-i="${i}" aria-label="Banner ${i+1}"></button>`).join('');
+  $$('#bannerTrack .banner-cta').forEach(btn=>btn.onclick=()=>{bannerAction(bs[+btn.dataset.i]);});
+  $$('#bannerDots .dot').forEach(d=>d.onclick=()=>{goBanner(+d.dataset.i);});
 }
-function restartBannerTimer(){if(bannerTimer)clearInterval(bannerTimer);bannerTimer=setInterval(()=>{const bs=getBanners();bannerIdx=(bannerIdx+1)%bs.length;renderBanners();},5000);}
+function restartBannerTimer(){pauseBannerTimer();if(!document.querySelector('#bannerTrack'))return;bannerTimer=setInterval(()=>{const bs=getBanners();goBanner(bannerIdx+1,1);},(window.__bannerMs||5000));}
 /* ---------- blog ---------- */
 const BLOGS=[
  {tag:'PDF Guide',title:'How to merge PDFs free — no upload, no signup',body:'<p>Open <b>Merge PDF</b>, choose two or more PDF files, press Process, and download one combined PDF. Your files never leave your device — everything runs in your browser.</p><p>Tip: merge in the order you pick the files. If a file is large, compress it first with <b>Compress PDF</b>.</p>'},
@@ -938,48 +1007,92 @@ async function downloadExtension(){
 }
 async function init(){
   await initSbSession(); // restore Supabase session first: favourites + free count follow the user
-  renderFree();renderGrids();renderPlans();renderBanners();restartBannerTimer();
+  renderFree();renderGrids();renderPlans();renderBanners();restartBannerTimer();renderExtHelp();
   loadConfig().then(()=>{renderFree();renderPlans();renderBanners();}); // config arrives later, never blocks first paint
-  $('#bannerPrev').onclick=()=>{const bs=getBanners();bannerIdx=(bannerIdx-1+bs.length)%bs.length;renderBanners();restartBannerTimer();};
-  $('#bannerNext').onclick=()=>{const bs=getBanners();bannerIdx=(bannerIdx+1)%bs.length;renderBanners();restartBannerTimer();};
-  $$('#tabBar .tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-  $('#settingsBtn').onclick=openSettings;
-  $('#mySpaceSettings').onclick=openSettings;
-  $('#settingsClose').onclick=()=>$('#settingsModal').classList.add('hidden');
-  $('#settingsSave').onclick=saveSettings;
-  $('#settingsClear').onclick=()=>{['tkp-profile','tkp-user','tkp-fav','tkp-recent','tkp-analytics','tkp-config','tkp-free'].forEach(k=>localStorage.removeItem(k));location.reload();};
-  $('#aiFab').onclick=()=>{$('#aiPanel').classList.toggle('hidden');if(!$('#aiChips').children.length)$('#aiChips').innerHTML=AI_CHIPS.map(c=>`<button class="btn small ai-chip">${c}</button>`).join('');$$('#aiChips .ai-chip').forEach(ch=>ch.onclick=()=>{$('#aiInput').value=ch.textContent;renderAiResults(ch.textContent);});};
-  $('#aiClose').onclick=closeAi;
-  $('#aiAsk').onclick=()=>renderAiResults($('#aiInput').value);
-  $('#aiInput').onkeydown=e=>{if(e.key==='Enter')renderAiResults(e.target.value);};
-  $('#blogBack').onclick=renderBlog;
-  showTab('all');
-  const lang=localStorage.getItem('tkp-lang')||'en';$('#langSel').value=lang;applyLang(lang);
-  const theme=localStorage.getItem('tkp-theme')||'dark';$('#themeSel').value=theme;applyTheme(theme);
-  $('#langSel').onchange=e=>applyLang(e.target.value);
-  $('#themeSel').onchange=e=>applyTheme(e.target.value);
-  const u=sbUser||JSON.parse(localStorage.getItem('tkp-user')||'null');if(u)$('#loginBtn').innerHTML='👤 '+((u.user_metadata&&u.user_metadata.name)||u.name||'User').split(' ')[0];
+  const on=(sel,ev,fn)=>{const el=$(sel);if(el)el.addEventListener(ev,fn);};
+  const click=(sel,fn)=>{const el=$(sel);if(el)el.onclick=fn;};
+  /* Banner: manual control (v2.6) — dots/arrows/swipe/tap. Swipe via pointer
+     events on the banner section: a horizontal drag changes the banner, a
+     tap (no drag) on the banner body runs its action; the CTA button keeps
+     its own click. Any manual move pauses the auto-rotate and restarts it. */
+  const bSec=$('#banners');
+  if(bSec){
+    let sx=0,sy=0,dragging=false;
+    bSec.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;dragging=true;pauseBannerTimer();});
+    bSec.addEventListener('pointerup',e=>{
+      if(!dragging)return;dragging=false;
+      const dx=e.clientX-sx,dy=e.clientY-sy;
+      if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){goBanner(bannerIdx+(dx<0?1:-1));return;}
+      if(Math.abs(dx)<10&&Math.abs(dy)<10){
+        const t=e.target;
+        if(t.closest&&!t.closest('.banner-cta,.banner-nav,.dot')&&t.closest('.banner')){bannerAction(getBanners()[bannerIdx]);}
+      }
+      restartBannerTimer();
+    });
+    bSec.addEventListener('pointercancel',()=>{dragging=false;restartBannerTimer();});
+  }
+  click('#bannerPrev',()=>goBanner(bannerIdx-1,-1));
+  click('#bannerNext',()=>goBanner(bannerIdx+1,1));
+  /* Extension help dot (v2.6): tap toggles (touch), hover also shows it
+     (CSS :hover); close button / outside tap / Esc closes it. */
+  $$('.ext-help-dot').forEach(dot=>{
+    dot.addEventListener('click',e=>{
+      e.stopPropagation();
+      const wrap=dot.closest('.ext-help-wrap');if(!wrap)return;
+      const wasOpen=wrap.classList.contains('open');
+      $$('.ext-help-wrap.open').forEach(w=>w.classList.remove('open'));
+      if(!wasOpen){renderExtHelp();wrap.classList.add('open');dot.setAttribute('aria-expanded','true');}
+      else dot.setAttribute('aria-expanded','false');
+    });
+  });
+  $$('.ext-help-pop [data-ext-close]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();b.closest('.ext-help-wrap').classList.remove('open');}));
+  document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('.ext-help-wrap'))$$('.ext-help-wrap.open').forEach(w=>w.classList.remove('open'));});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')$$('.ext-help-wrap.open').forEach(w=>w.classList.remove('open'));});
+  click('#settingsBtn',openSettings);
+  click('#mySpaceSettings',openSettings);
+  click('#settingsClose',()=>{const m=$('#settingsModal');if(m)m.classList.add('hidden');});
+  click('#settingsSave',saveSettings);
+  click('#settingsClear',()=>{['tkp-profile','tkp-user','tkp-fav','tkp-recent','tkp-analytics','tkp-config','tkp-free'].forEach(k=>localStorage.removeItem(k));location.reload();});
+  on('#aiFab','click',()=>{const p=$('#aiPanel');if(!p)return;p.classList.toggle('hidden');if(!$('#aiChips').children.length)$('#aiChips').innerHTML=AI_CHIPS.map(c=>`<button class="btn small ai-chip">${c}</button>`).join('');$$('#aiChips .ai-chip').forEach(ch=>ch.onclick=()=>{$('#aiInput').value=ch.textContent;renderAiResults(ch.textContent);});});
+  click('#aiClose',closeAi);
+  click('#aiAsk',()=>renderAiResults($('#aiInput').value));
+  on('#aiInput','keydown',e=>{if(e.key==='Enter')renderAiResults(e.target.value);});
+  click('#blogBack',renderBlog);
+  const page=document.body.dataset.page||'home';
+  if(page==='home')showTab('all');
+  if(page==='blog'){renderBlog();const post=+((new URLSearchParams(location.search)).get('post')||-1);if(post>=0)openBlog(post);}
+  if(page==='myspace')renderMySpace();
+  /* Deep link from another page (e.g. My Space tool button on a page
+     without a workbench): ?tool=merge opens that tool here. */
+  const deepTool=(new URLSearchParams(location.search)).get('tool');
+  if(deepTool&&document.querySelector('#workbench'))openTool(deepTool);
+  const lang=localStorage.getItem('tkp-lang')||'en';const langSel=$('#langSel');if(langSel)langSel.value=lang;applyLang(lang);
+  const theme=localStorage.getItem('tkp-theme')||'dark';const themeSel=$('#themeSel');if(themeSel)themeSel.value=theme;applyTheme(theme);
+  on('#langSel','change',e=>applyLang(e.target.value));
+  on('#themeSel','change',e=>applyTheme(e.target.value));
+  const u=sbUser||JSON.parse(localStorage.getItem('tkp-user')||'null');const lb=$('#loginBtn');if(u&&lb)lb.innerHTML='👤 '+((u.user_metadata&&u.user_metadata.name)||u.name||'User').split(' ')[0];
   const loBtn=$('#logoutBtn');if(loBtn)loBtn.onclick=doLogout;
   $$('#loginPanel [data-login-theme]').forEach(b=>b.onclick=()=>setLoginTheme(b.dataset.loginTheme));
   const lc=$('#loginCard');
   if(lc){lc.addEventListener('mousemove',e=>{if(($('#loginPanel').dataset.logintheme||'tilt')!=='tilt')return;const r=lc.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-0.5,y=(e.clientY-r.top)/r.height-0.5;lc.style.transform=`perspective(900px) rotateY(${x*10}deg) rotateX(${-y*10}deg)`;});
   lc.addEventListener('mouseleave',()=>{lc.style.transform='';});}
-  const lclose=$('#loginClose');if(lclose)lclose.onclick=()=>$('#loginPanel').classList.add('hidden');
+  click('#loginClose',()=>{const p=$('#loginPanel');if(p)p.classList.add('hidden');});
   const extBtn=$('#extDlBtn');if(extBtn)extBtn.onclick=downloadExtension;
-  $('#loginBtn').onclick=showLogin;
-  $('#heroLoginBtn').onclick=showLogin;
-  $('#footerLoginBtn').onclick=showLogin;
-  $('#doLogin').onclick=()=>doLogin('login');
-  $('#createAccountBtn').onclick=()=>doLogin('signup');
+  $$('.ext-dl-btn').forEach(b=>b.onclick=downloadExtension);
+  click('#loginBtn',showLogin);
+  click('#heroLoginBtn',showLogin);
+  click('#footerLoginBtn',showLogin);
+  click('#doLogin',()=>doLogin('login'));
+  click('#createAccountBtn',()=>doLogin('signup'));
   const fp=$('#forgotPassBtn');if(fp)fp.onclick=doForgotPassword;
-  $('#backBtn').onclick=()=>showTab(currentTab);
-  $('#chooseBtn').onclick=()=>$('#fileInput').click();
-  $('#dropZone').onclick=e=>{if(e.target.id!=='chooseBtn')$('#fileInput').click();};
-  $('#fileInput').onchange=e=>{files=[...e.target.files];showFiles();};
-  $('#dropZone').ondragover=e=>e.preventDefault();
-  $('#dropZone').ondrop=e=>{e.preventDefault();files=[...e.dataTransfer.files];showFiles();};
+  click('#backBtn',()=>showTab(currentTab));
+  click('#chooseBtn',()=>{const fi=$('#fileInput');if(fi)fi.click();});
+  on('#dropZone','click',e=>{if(e.target.id!=='chooseBtn'){const fi=$('#fileInput');if(fi)fi.click();}});
+  on('#fileInput','change',e=>{files=[...e.target.files];showFiles();});
+  on('#dropZone','dragover',e=>e.preventDefault());
+  on('#dropZone','drop',e=>{e.preventDefault();files=[...e.dataTransfer.files];showFiles();});
   $$('#ocrExtra [data-rot]').forEach(b=>b.onclick=()=>{ocrRot=+b.dataset.rot;alert('Rotation set to '+ocrRot+'° — press Process to OCR the rotated image.');});
-  $('#processBtn').onclick=processTool;
-  $('#downloadBtn').onclick=downloadResult;
+  click('#processBtn',processTool);
+  click('#downloadBtn',downloadResult);
 }
 document.addEventListener('DOMContentLoaded',init);

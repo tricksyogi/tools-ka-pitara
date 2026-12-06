@@ -192,3 +192,25 @@ drop trigger if exists trg_protect_plan on pitara.profiles;
 create trigger trg_protect_plan
   before insert or update on pitara.profiles
   for each row execute function pitara.protect_plan();
+
+-- 9. Grants — WITHOUT these, PostgREST answers every pitara call with
+-- HTTP 401 {"code":"42501","message":"permission denied for schema pitara"}.
+-- That error means the schema IS exposed (a non-exposed schema gives
+-- PGRST106 "Invalid schema" instead), but the anon/authenticated roles
+-- have no USAGE on the schema, so no table is reachable at all — the site
+-- then runs in local mode even though the dashboard shows pitara exposed.
+-- Tables created in SQL Editor as postgres do NOT inherit any grant to
+-- anon/authenticated; RLS policies alone do not grant access, they only
+-- restrict it. These statements are idempotent: re-running this file is
+-- safe. The owner must re-run this file once in SQL Editor to pick them
+-- up (same step as before — no new dashboard toggle is needed).
+-- RLS stays on for every table: grants open the door, policies still
+-- decide which rows each role may touch (e.g. tool_events SELECT stays
+-- `using (false)` for anon, so only the service_role admin reads them).
+grant usage on schema pitara to anon, authenticated;
+grant select, insert, update, delete on all tables in schema pitara to anon, authenticated;
+grant usage, select on all sequences in schema pitara to anon, authenticated;
+alter default privileges in schema pitara grant select, insert, update, delete on tables to anon, authenticated;
+alter default privileges in schema pitara grant usage, select on sequences to anon, authenticated;
+-- The atomic download counter is called by the client with the anon key.
+grant execute on function pitara.record_download(uuid, date, int) to anon, authenticated;

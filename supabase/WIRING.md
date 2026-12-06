@@ -1,4 +1,4 @@
-# Wiring checklist — Supabase into Tools Ka Pitara (v2.5, WIRED 2026-12-06)
+# Wiring checklist — Supabase into Tools Ka Pitara (v2.6.0, WIRED 2026-12-06)
 
 ## 0. Preconditions (owner) — DONE
 - [x] Supabase project created (Asia Pacific region — no Mumbai option was shown), `supabase/schema.sql` run in SQL Editor — user confirmed `select count(*) … where table_schema='pitara'` returned **5**
@@ -17,35 +17,39 @@
 - [x] Settings profile (name/profession/language) → `pitara.profiles` upsert when logged in. The `plan` field is NEVER sent from the client (v2.5.1): Settings "which plan would you consider?" is plan INTEREST only, stored locally; `pitara.protect_plan()` trigger rejects any authenticated user changing `plan` (only the owner/service_role may set it after a real payment)
 
 ## 3. Admin (admin.html)
-- [ ] Owner enters service_role key in admin page only (stored on owner device, never in repo) to read `pitara.tool_events` for real all-user stats; local device stats stay as fallback — NOT in this build, admin.html unchanged
+- [x] **DONE in v2.6.0 (2026-12-06)** — "Supabase — real all-user stats" card inside the admin body (after PIN unlock). The owner pastes his **service_role key** into a password field (Save / Clear buttons); it is stored in `localStorage` under `tkp-sb-service-key` **on his device only**, with on-screen text stating plainly it never leaves his device, is never sent anywhere except Supabase, and anyone holding it has full DB access. Stats load from the `pitara` schema via a **separate** supabase-js client created with the service key (`db: { schema: 'pitara' }`, `auth: { persistSession: false, autoRefreshToken: false }`) — the anon `sb` client is never reused for admin reads (RLS would block `tool_events`), and the service client only ever runs SELECTs (never writes). Shown: total users, new users today (IST) / this week, total tool opens, total downloads, downloads today IST (`usage_daily` sum), most-used tool, top favourited tools, plan distribution, recent users table (name, email, call_name, plan, created_at, limit 20) — every DB string rendered through the existing `esc()`. Status line (Not connected / Connected / error); Load/Refresh button; auto-load on unlock when a key is saved. **No key →** the existing device-only sections stay exactly as they are, clearly labelled "(this device)", plus a banner in the card saying live all-user stats need the key; no Supabase call is made at all. **Wrong/expired key →** a clear error message, local stats stay visible. The price/banner publish via GitHub token and the finance ledger are untouched. `admin.html` loads supabase-js pinned `2.120.0` (same as `index.html`); **no key is bundled in any file** — grep the repo for `sb_…` / `ghp_` / `service_role` values and you will find only the localStorage key name and input handling.
+- **Owner step:** open `admin.html`, unlock with the PIN, paste the service_role key (Supabase Dashboard → Settings → API → `service_role` secret key — NOT the publishable key) into the Supabase card, Save. It stays on that device only.
 
 ## 4. Verify before push
 - [x] Node tests — see TEST-REPORT below
-- [ ] Manual browser check (sign up → log out → log in on a second browser → favourites + download count follow the user) — **needs the owner to expose the pitara schema first (see §6); a browser agent must do the click-through**
+- [ ] Manual browser check (sign up → log out → log in on a second browser → favourites + download count follow the user) — **needs the owner to re-run schema.sql once for the §9 grants (see §6); a browser agent must do the click-through**
 - [ ] 4th download same day blocked for a Free user — **verified at REST/API level (see report), browser click-through still owed after schema exposure**
 
 ## 5. Other sites later (same project, no new purchase)
 - [ ] SQL Editor: `create schema kalasha;` + same 5 tables in that schema; client.js `SCHEMA` per site
 
-## 6. ⚠️ OWNER ACTION STILL NEEDED — pitara schema is NOT API-exposed
-Verified 2026-12-06 via REST: `GET /rest/v1/profiles` returns
-`{"code":"PGRST106","message":"Invalid schema: pitara"}` —
-"Only the following schemas are exposed: public, graphql_public".
-Until the owner adds `pitara` in Supabase Dashboard → Settings → API →
-**Exposed schemas**, every DB call fails and the site runs in local mode
-(by design — tools never break). No code change is needed after that toggle;
-the next page load will use the DB.
-Also re-run `supabase/schema.sql` once in SQL Editor: v2.5 added the missing
-`CREATE TRIGGER trg_check_free_download` (the function existed, the trigger
-did not); v2.5.1 adds the atomic `pitara.record_download()` RPC and the
-`pitara.protect_plan()` trigger. The file is now idempotent (every
-`CREATE POLICY` is preceded by `DROP POLICY IF EXISTS`), so a re-run no
-longer dies on the first duplicate policy.
-And allow-list the site URL in Supabase Dashboard → Authentication →
-**URL Configuration → Redirect URLs**: add `https://tricksyogi.github.io/tools-ka-pitara/` (and `http://localhost:*/` for local testing if needed). The
-forgot-password flow (`sbResetPassword()` → `resetPasswordForEmail`) passes
-that URL as `redirectTo` — without the allow-list entry the reset link
-fails live.
+## 6. ⚠️ OWNER ACTION STILL NEEDED — re-run schema.sql once (grants)
+Dashboard config is DONE (2026-12-06 19:32–19:43 IST, via the owner's
+browser): pitara is in **Exposed schemas (3 of 3)**, all 5 pitara tables
+exposed (5 of 5), table count = 5, Redirect URL + Site URL both set to
+`https://tricksyogi.github.io/tools-ka-pitara/`. The old PGRST106
+"Invalid schema" error is GONE. What the live REST probe returns now
+(verified 2026-12-06 ~20:10 IST, coordinator check):
+`GET /rest/v1/profiles` with `Accept-Profile: pitara` → HTTP 401
+`{"code":"42501","message":"permission denied for schema pitara"}`.
+That means the schema IS exposed, but the anon/authenticated roles have
+no USAGE grant on it — `schema.sql` never contained a single GRANT, and
+tables created in SQL Editor do not inherit one. So every DB call still
+fails and the site still runs in local mode (by design — tools never
+break). Fix (v2.6.0, in `schema.sql` §9): `GRANT USAGE ON SCHEMA pitara`,
+table/sequence grants + default privileges, and `GRANT EXECUTE` on
+`pitara.record_download()` to anon/authenticated (RLS policies still
+govern row access). **Owner step: re-run `supabase/schema.sql` once in
+SQL Editor** (the file is idempotent; the v2.5/v2.5.1 trigger + RPC +
+`protect_plan` notes above still apply to a re-run). After that re-run,
+`sbOk()` should turn true and the next page load will use the DB.
+Redirect-URL allow-listing (forgot-password `redirectTo`) is already
+done — see the dashboard-config note at the top of this section.
 
 ## 7. Bugs fixed during wiring (v2.5)
 - `sbCountDownload()` upserted `{downloads: 1}` forever — it never
@@ -143,6 +147,16 @@ single `FOR ALL` policy permitted all three. Fixed in `schema.sql` only:
   ZIP in-browser; README already said it is not stored in git.
 - No `app.js` / `client.js` change was needed for this pass. Re-review of
   `schema.sql` only is owed before ship.
+
+## 11. v2.6.0 build (2026-12-06) — login gate, admin stats, banner, themes, pages, ext help
+- **P0 login gate (soft gate, owner rule):** `app.js` `isLoggedIn()` / `requireLogin()` — a tool open, a process run, or a download first checks for a logged-in session (Supabase `sbUser` OR the local `tkp-user`, incl. OFFLINE-mode local login) and, when logged out, opens the login panel with "Pehle login kar bhai — tools use karne ke liye pehle login karo." instead of running anything. Browsing the tool list, blog, language/theme still work logged out. The 3/day limit is unchanged for logged-in users. `openTool('resume')` (external link, no file) is the only ungated tool entry.
+- **Admin Supabase stats:** see §3 (DONE).
+- **Interactive banner:** slide-in animation per direction, floating deco, 5s progress bar, dots/arrows/swipe/tap-to-try; manual control pauses/resets the auto-rotate timer. Banner CTA respects the login gate. Copy rules unchanged (no Pro/login upsell).
+- **Themes:** 3 new — Royal Violet, Ocean Teal, Rose Blush (light) — alongside the existing 5; picker is the header theme select on every page; each new theme has an animated hero gradient (CSS-only). Rose overrides primary-button/nav-active text to white (4.7:1 on #e11d48).
+- **Multi-page:** `index.html` (Home), `pdf-tools.html`, `photo-tools.html`, `exam-india.html`, `blog.html`, `myspace.html` — real separate URLs, one shared `app.js`/`style.css`, login/counter/theme/language persist across pages (Supabase session + localStorage). Pages are generated from `index.html` shared chunks by `/tmp/tkp-test/gen-pages-v26.py` — re-run it after editing a shared chunk. Banner CTA `blog:` now navigates to `blog.html?post=N` (was an in-page tab).
+- **Extension help dot:** ⓘ next to every extension download button (hero + footer on all pages); hover (desktop) / tap (mobile) opens 6 short steps in the current language, verified against the real extension files (site builds the ZIP in-browser; popup is quick links + its own separate 3/day counter).
+- **Tests (v2.6):** node `tests/test-node.cjs` **10/10 PASS**; headless-Chrome CDP `/tmp/tkp-test/cdp-test-v26.mjs` **57/57 PASS**, zero page JS exceptions (test copy `/tmp/tkp-test/site-v26`, port 8903, vendored CDNs, mocked supabase-js for admin with fake key `sb_test_key_xxx` only). See `TEST-REPORT-v2.6.md`.
+- **Still NOT proven (unchanged):** live cross-device sync (probe 2026-12-06 ~20:10 IST now returns 42501 "permission denied for schema pitara", not PGRST106 — schema IS exposed, but anon/authenticated have no USAGE grant; fix is `schema.sql` §9 grants, owner must re-run the file once — see §6). Live signup/login across two real browsers unproven; no live signup probes were run — auth signup was rate-limited 429 earlier and email confirmation is ON. The admin live-stats path is proven only against the mocked stub, never against the real DB with a real key.
 
 ## TEST-REPORT (v2.5.1 fix pass, 2026-12-06)
 - Node tests (`tests/test-node.cjs`): **10/10 PASS** — merge 1+10=11 pages,

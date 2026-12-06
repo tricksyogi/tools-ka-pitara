@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- @CHUNK head-start -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tools Ka Pitara — Free PDF & Photo Tools</title>
-<meta name="description" content="Tools Ka Pitara: free PDF & photo tools in your browser. Merge, compress, OCR, photo to PDF, form photo size, PDF editor and more. No upload to any server — everything runs on your device.">
+<meta name="description" content="Tools Ka Pitara: free PDF & photo tools in your browser. Merge, compress, OCR, form photo size, PDF editor and more. No upload to any server — everything runs on your device.">
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -16,8 +17,10 @@
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="supabase/client.js"></script>
+<!-- @CHUNK head-end -->
 </head>
-<body data-theme="dark">
+<body data-theme="dark" data-page="home">
+<!-- @CHUNK header-start -->
 <header class="topbar">
   <div class="brand">
     <div class="pitara" id="pitaraLogo" title="Tools Ka Pitara">
@@ -44,11 +47,23 @@
       <option value="midnight">Midnight Blue</option>
       <option value="forest">Forest</option>
       <option value="sunset">Sunset</option>
+      <option value="royal">Royal Violet</option>
+      <option value="ocean">Ocean Teal</option>
+      <option value="rose">Rose Blush</option>
     </select>
     <button id="loginBtn" class="btn small login-btn">🔐 <span data-i18n="login">Login</span></button>
     <button id="settingsBtn" class="btn small" title="Settings">⚙️ Settings</button>
   </div>
 </header>
+<nav class="pagenav" aria-label="Sections">
+  <a href="index.html" data-nav="home" class="active">🏠 Home</a>
+  <a href="pdf-tools.html" data-nav="pdf">📄 PDF Tools</a>
+  <a href="photo-tools.html" data-nav="photo">🖼️ Photo Tools</a>
+  <a href="exam-india.html" data-nav="exam">🇮🇳 Exam &amp; India</a>
+  <a href="blog.html" data-nav="blog">📰 Blog</a>
+  <a href="myspace.html" data-nav="myspace">👤 My Space</a>
+</nav>
+<!-- @CHUNK header-end -->
 
 <div class="free-line" data-i18n="freeline">3 free downloads every day. Resets at midnight.</div>
 
@@ -65,7 +80,7 @@
   <div class="hero-cta">
     <a class="btn primary" href="#tools" data-i18n="start">See tools ↓</a>
     <button class="btn" id="heroLoginBtn">🔐 Login / Sign up</button>
-    <button class="btn" id="extDlBtn">🧩 Chrome Extension — Free Download</button>
+    <span class="ext-row"><button class="btn" id="extDlBtn">🧩 Chrome Extension — Free Download</button><span class="ext-help-wrap"><button class="ext-help-dot" aria-label="How to install the extension?" aria-expanded="false">ⓘ</button><span class="ext-help-pop" role="dialog"><strong data-ext-title>How to install the extension?</strong><ol></ol><button class="btn small" data-ext-close>✕ Close</button></span></span></span>
   </div>
   <p class="ext-note" data-i18n="extnote">Free manual install, no Web Store fee.</p>
 </section>
@@ -76,88 +91,15 @@
   <p class="muted" id="plansNote">Prices are set by the owner from the Admin page and update here automatically.</p>
 </section>
 
-<nav class="tabs" id="tabBar" aria-label="Tool sections">
-  <button class="tab active" data-tab="all">🧰 All Tools</button>
-  <button class="tab" data-tab="fav">⭐ Favourites <span class="tab-count" id="favCount"></span></button>
-  <button class="tab" data-tab="pdf">📄 PDF</button>
-  <button class="tab" data-tab="photo">🖼️ Photo</button>
-  <button class="tab" data-tab="india">🇮🇳 Exam &amp; India</button>
-  <button class="tab" data-tab="more">🔧 More</button>
-  <button class="tab" data-tab="blog">📰 Blog</button>
-  <button class="tab" data-tab="myspace">👤 My Space</button>
-</nav>
-
 <main id="tools">
   <section class="tool-sec hidden" data-cat="foryou" id="secForYou"><h2 class="section-title">✨ For You — based on your Settings</h2><div class="tool-grid" id="forYouGrid"></div><p class="muted">Set your profession &amp; daily needs in ⚙️ Settings to personalise this row.</p></section>
 
   <section class="tool-sec" data-cat="most" id="secMost"><h2 class="section-title">⭐ <span data-i18n="mostused">Most used</span></h2><div class="tool-grid" id="mostUsed"></div></section>
 
-  <section class="tool-sec" data-cat="pdf" id="secPdf"><h2 class="section-title">📄 <span data-i18n="pdftools">PDF Tools</span></h2><div class="tool-grid" id="pdfGrid"></div></section>
-
-  <section class="tool-sec" data-cat="photo" id="secPhoto"><h2 class="section-title">🖼️ <span data-i18n="phototools">Photo Tools</span></h2><div class="tool-grid" id="photoGrid"></div></section>
-
-  <section class="tool-sec" data-cat="india" id="secIndia"><h2 class="section-title">🇮🇳 <span data-i18n="indiaspecial">Exam &amp; India Special</span></h2><div class="tool-grid" id="indiaGrid"></div></section>
-
   <section class="tool-sec" data-cat="more" id="secMore"><h2 class="section-title">🔧 <span data-i18n="moretools">More Tools</span></h2><div class="tool-grid" id="moreGrid"></div></section>
-
-  <section class="tool-sec" data-cat="fav" id="favs"><h2 class="section-title">⭐ Favourites</h2><div class="tool-grid" id="favGrid"></div><p class="muted" id="favEmpty">No favourites yet — tap the ☆ on any tool card to add it here.</p></section>
-  <section class="tool-sec" data-cat="recent" id="recents"><h2 class="section-title">🕐 Recent Tools</h2><div class="tool-grid" id="recentGrid"></div></section>
 </main>
 
-<section id="viewBlog" class="hidden blog-view">
-  <h2>📰 Blog — guides &amp; tips</h2>
-  <p class="muted">Short, practical guides for the tools above. New posts appear here and on the home banners.</p>
-  <div class="blog-grid" id="blogGrid"></div>
-  <article id="blogArticle" class="hidden"><button class="btn small" id="blogBack">← All posts</button><h3 id="blogTitle"></h3><p class="muted" id="blogTag"></p><div id="blogBody"></div></article>
-</section>
-
-<section id="viewMySpace" class="hidden myspace-view">
-  <h2>👤 My Space</h2>
-  <p class="muted">Your profile, daily tools and favourites — saved only on this device. No documents are stored here.</p>
-  <div id="mySpaceBody"></div>
-  <button class="btn" id="mySpaceSettings">⚙️ Edit Settings</button>
-</section>
-
-<button id="aiFab" title="Tool Helper — which tool do I need?">🤖 Tool Helper</button>
-<div id="aiPanel" class="hidden" role="dialog" aria-label="AI tool helper">
-  <div class="ai-head"><strong>🤖 Tool Helper</strong><button class="btn small" id="aiClose">✕</button></div>
-  <p class="muted">Tell me what you need to do — I'll suggest the exact tool.</p>
-  <div class="ai-chips" id="aiChips"></div>
-  <input id="aiInput" placeholder="e.g. I need a passport photo in 20 KB…">
-  <button class="btn primary" id="aiAsk">Suggest a tool</button>
-  <div id="aiResults"></div>
-</div>
-
-<div id="settingsModal" class="hidden modal-backdrop">
-  <div class="modal">
-    <div class="ai-head"><h3>⚙️ Settings — My Space</h3><button class="btn small" id="settingsClose">✕</button></div>
-    <p class="muted">Saved on this device, and synced to your account when you are logged in. Used to personalise For You, My Space and the Tool Helper.</p>
-    <label>Your name <input id="setName" placeholder="Your name"></label>
-    <label>Profession
-      <select id="setProfession">
-        <option value="">— Select —</option>
-        <option>Student</option><option>Govt exam aspirant</option><option>Job / Office work</option>
-        <option>Business / Shop</option><option>Teacher</option><option>Photographer / Studio</option>
-        <option>CA / Accountant</option><option>Other</option>
-      </select>
-    </label>
-    <fieldset><legend>What do you need daily?</legend><div id="setNeeds" class="check-grid"></div></fieldset>
-    <fieldset><legend>Your daily tools (pick the ones you use most)</legend><div id="setDaily" class="check-grid"></div></fieldset>
-    <label>Which plan would you consider?
-      <select id="setPlan">
-        <option value="">— Prefer not to say —</option>
-        <option value="free">Free (3/day) is enough for me</option>
-        <option value="pro-monthly">Pro — monthly, if priced fairly</option>
-        <option value="pro-yearly">Pro — yearly, if priced fairly</option>
-        <option value="pro-once">Pro — one-time payment</option>
-      </select>
-    </label>
-    <button class="btn primary big" id="settingsSave">Save Settings</button>
-    <button class="btn small" id="settingsClear">Clear my data on this device</button>
-    <p id="settingsMsg" class="muted"></p>
-  </div>
-</div>
-
+<!-- @CHUNK workbench-start -->
 <section id="workbench" class="workbench hidden">
   <button class="btn small" id="backBtn">← Back</button>
   <h2 id="wbTitle"></h2>
@@ -204,7 +146,53 @@
     <p class="muted" id="dlNote"></p>
   </div>
 </section>
+<!-- @CHUNK workbench-end -->
 
+<!-- @CHUNK ai-start -->
+<button id="aiFab" title="Tool Helper — which tool do I need?">🤖 Tool Helper</button>
+<div id="aiPanel" class="hidden" role="dialog" aria-label="AI tool helper">
+  <div class="ai-head"><strong>🤖 Tool Helper</strong><button class="btn small" id="aiClose">✕</button></div>
+  <p class="muted">Tell me what you need to do — I'll suggest the exact tool.</p>
+  <div class="ai-chips" id="aiChips"></div>
+  <input id="aiInput" placeholder="e.g. I need a passport photo in 20 KB…">
+  <button class="btn primary" id="aiAsk">Suggest a tool</button>
+  <div id="aiResults"></div>
+</div>
+<!-- @CHUNK ai-end -->
+
+<!-- @CHUNK settings-start -->
+<div id="settingsModal" class="hidden modal-backdrop">
+  <div class="modal">
+    <div class="ai-head"><h3>⚙️ Settings — My Space</h3><button class="btn small" id="settingsClose">✕</button></div>
+    <p class="muted">Saved on this device, and synced to your account when you are logged in. Used to personalise For You, My Space and the Tool Helper.</p>
+    <label>Your name <input id="setName" placeholder="Your name"></label>
+    <label>Profession
+      <select id="setProfession">
+        <option value="">— Select —</option>
+        <option>Student</option><option>Govt exam aspirant</option><option>Job / Office work</option>
+        <option>Business / Shop</option><option>Teacher</option><option>Photographer / Studio</option>
+        <option>CA / Accountant</option><option>Other</option>
+      </select>
+    </label>
+    <fieldset><legend>What do you need daily?</legend><div id="setNeeds" class="check-grid"></div></fieldset>
+    <fieldset><legend>Your daily tools (pick the ones you use most)</legend><div id="setDaily" class="check-grid"></div></fieldset>
+    <label>Which plan would you consider?
+      <select id="setPlan">
+        <option value="">— Prefer not to say —</option>
+        <option value="free">Free (3/day) is enough for me</option>
+        <option value="pro-monthly">Pro — monthly, if priced fairly</option>
+        <option value="pro-yearly">Pro — yearly, if priced fairly</option>
+        <option value="pro-once">Pro — one-time payment</option>
+      </select>
+    </label>
+    <button class="btn primary big" id="settingsSave">Save Settings</button>
+    <button class="btn small" id="settingsClear">Clear my data on this device</button>
+    <p id="settingsMsg" class="muted"></p>
+  </div>
+</div>
+<!-- @CHUNK settings-end -->
+
+<!-- @CHUNK login-start -->
 <section class="login-overlay hidden" id="loginPanel" data-logintheme="tilt">
   <div class="login-bg"><span class="blob b1">📄</span><span class="blob b2">🖼️</span><span class="blob b3">🔍</span><span class="blob b4">✂️</span><span class="blob b5">🗜️</span><span class="cube">🧊</span><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
   <div class="login-card" id="loginCard">
@@ -230,12 +218,16 @@
     </div>
   </div>
 </section>
+<!-- @CHUNK login-end -->
 
+<!-- @CHUNK footer-start -->
 <footer>
   <p id="footerFree">Tools Ka Pitara — free 3 downloads/day. Files never leave your device. Made for daily use in India.</p>
   <p><button class="btn small" id="footerLoginBtn">🔐 Login / Sign up</button></p>
+  <p class="ext-row"><button class="btn small ext-dl-btn">🧩 Chrome Extension — Free Download</button><span class="ext-help-wrap"><button class="ext-help-dot" aria-label="How to install the extension?" aria-expanded="false">ⓘ</button><span class="ext-help-pop" role="dialog"><strong data-ext-title>How to install the extension?</strong><ol></ol><button class="btn small" data-ext-close>✕ Close</button></span></span></p>
   <p><a href="https://roastmyresume.site" target="_blank" rel="noopener">Resume banwana hai? → RoastMyResume</a></p>
 </footer>
+<!-- @CHUNK footer-end -->
 <script src="app.js"></script>
 </body>
 </html>

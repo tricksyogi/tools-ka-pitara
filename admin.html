@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <title>Admin — Tools Ka Pitara (Owner Only)</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:#0d1117;color:#f0f0f0}
@@ -27,7 +28,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 <body>
 <header><h1>🔐 Admin — Tools Ka Pitara</h1><span class="muted">Owner only · separate page · not linked from the main site</span></header>
 <main>
-<div class="warn"><b>Honest limits of this page:</b> this is the free static (GitHub Pages) build — there is <b>no server</b>, so this dashboard can only see <b>this device's</b> usage (localStorage). Real all-user stats need the server build. Price/plan changes you publish here update <b>config.json in the GitHub repo</b> → Pages redeploys in ~1–2 min → every visitor sees the new price/plan. The PIN below is a device-level gate only — anyone who reads this public repo's source can see how it works, so do not treat it as bank-grade security.</div>
+<div class="warn"><b>Honest limits of this page:</b> this is the free static (GitHub Pages) build — there is <b>no server</b>, so the sections below can only see <b>this device's</b> usage (localStorage). <b>Real all-user stats are available once you paste your Supabase service key in the “Supabase — real all-user stats” card below</b> — no server build needed. Price/plan changes you publish here update <b>config.json in the GitHub repo</b> → Pages redeploys in ~1–2 min → every visitor sees the new price/plan. The PIN below is a device-level gate only — anyone who reads this public repo's source can see how it works, so do not treat it as bank-grade security.</div>
 
 <section id="pinBox" class="card">
   <h2>Owner PIN</h2>
@@ -39,6 +40,15 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 
 <section id="adminBody" class="hidden">
   <div class="grid" id="statGrid"></div>
+
+  <div class="card" id="sbAdminCard"><h2>☁️ Supabase — real all-user stats</h2>
+    <p class="muted">Reads the live <code>pitara</code> database with your <b>service_role key</b> (read-only — this page only ever runs SELECTs, it never writes). The key is stored in <b>localStorage on this device only</b> — it never leaves your device, is never sent anywhere except to Supabase, and is never written into any file. <b>Anyone holding this key has full access to the whole database</b> — never share it, never paste it anywhere else.</p>
+    <div id="sbNoKey" class="warn">🔒 No service key saved yet — the sections below show <b>this device only</b>. Paste your service_role key below to see live all-user stats.</div>
+    <label>Supabase service_role key <input id="sbServiceKey" type="password" placeholder="sb_secret_… (paste here — stored only on this device)" autocomplete="off"></label>
+    <div class="row"><button id="sbKeySave">💾 Save key on this device</button><button class="ghost" id="sbKeyClear">Clear key</button><button id="sbLoadStats">↻ Load / refresh stats</button></div>
+    <p id="sbStatus" class="muted">Status: Not connected</p>
+    <div id="sbStats"></div>
+  </div>
 
   <div class="card"><h2>📊 Tool usage — most used (this device)</h2><div id="toolUsage"></div></div>
 
@@ -148,7 +158,83 @@ function unlock(){
   if(v===pin){ showAdmin(); } else $('#pinMsg').textContent='Wrong PIN on this device.';
 }
 function showAdmin(){
-  $('#pinBox').classList.add('hidden'); $('#adminBody').classList.remove('hidden'); renderAll();
+  $('#pinBox').classList.add('hidden'); $('#adminBody').classList.remove('hidden'); renderAll(); initSbAdmin();
+}
+/* ---------- Supabase admin stats (v2.6, WIRING.md §3) ----------
+   Read-only, service_role key pasted by the owner on his own device.
+   NEVER reuse the anon `sb` client (RLS would block tool_events reads);
+   a SEPARATE client is created with the service key (persistSession:false,
+   autoRefreshToken:false, db schema pitara). SELECT only — nothing here
+   ever writes. Without a key, nothing is fetched and the device-only
+   sections stay exactly as they are. */
+const SB_ADMIN_KEY='tkp-sb-service-key';
+const SB_ADMIN_URL='https://osymqrhzhqznuhshdkld.supabase.co';
+let sbAdmin=null;
+function sbIstTodayStr(){return new Date(Date.now()+(330+new Date().getTimezoneOffset())*60000).toISOString().slice(0,10);}
+function sbIstDayStartISO(){const now=new Date(Date.now()+330*60000);now.setUTCHours(0,0,0,0);return new Date(now.getTime()-330*60000).toISOString();}
+function sbAdminClient(){
+  const key=get(SB_ADMIN_KEY,'');
+  if(!key)return null;
+  if(typeof window.supabase==='undefined')return null;
+  if(!sbAdmin)sbAdmin=window.supabase.createClient(SB_ADMIN_URL,key,{db:{schema:'pitara'},auth:{persistSession:false,autoRefreshToken:false}});
+  return sbAdmin;
+}
+function sbSetStatus(t){const el=$('#sbStatus');if(el)el.textContent='Status: '+t;}
+async function loadSbStats(){
+  const key=get(SB_ADMIN_KEY,'');
+  const box=$('#sbStats'),noKey=$('#sbNoKey');
+  if(!key){if(noKey)noKey.classList.remove('hidden');if(box)box.innerHTML='';sbSetStatus('Not connected — no service key saved');return;}
+  if(noKey)noKey.classList.add('hidden');
+  const client=sbAdminClient();
+  if(!client){sbSetStatus('Error — supabase-js failed to load (check internet, then retry)');return;}
+  sbSetStatus('Loading…');
+  try{
+    const today=sbIstTodayStr(),weekStart=new Date(Date.now()-7*864e5).toISOString();
+    const [users,usersToday,usersWeek,opens,downloads,dlToday,events,favs,plans,recent]=await Promise.all([
+      client.from('profiles').select('id',{count:'exact',head:true}),
+      client.from('profiles').select('id',{count:'exact',head:true}).gte('created_at',sbIstDayStartISO()),
+      client.from('profiles').select('id',{count:'exact',head:true}).gte('created_at',weekStart),
+      client.from('tool_events').select('id',{count:'exact',head:true}).eq('event','open'),
+      client.from('tool_events').select('id',{count:'exact',head:true}).eq('event','download'),
+      client.from('usage_daily').select('downloads').eq('day',today),
+      client.from('tool_events').select('tool_id,event').eq('event','open').limit(1000),
+      client.from('favourites').select('tool_id').limit(1000),
+      client.from('profiles').select('plan').limit(1000),
+      client.from('profiles').select('name,email,call_name,plan,created_at').order('created_at',{ascending:false}).limit(20)
+    ]);
+    for(const r of [users,usersToday,usersWeek,opens,downloads,dlToday,events,favs,plans,recent]){
+      if(r.error)throw new Error(r.error.message||'Supabase error');
+    }
+    const dlTodayN=(dlToday.data||[]).reduce((s,r)=>s+(r.downloads||0),0);
+    const countBy=(rows,k)=>{const m={};(rows||[]).forEach(r=>{const v=r[k]||'—';m[v]=(m[v]||0)+1;});return Object.entries(m).sort((a,b)=>b[1]-a[1]);};
+    const mostUsed=countBy(events.data,'tool_id').slice(0,5);
+    const topFav=countBy(favs.data,'tool_id').slice(0,5);
+    const planDist=countBy(plans.data,'plan');
+    const row=(l,v)=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`;
+    const list=(rows)=>rows.length?rows.map(([k,v])=>`<div>${esc(TOOL_NAMES[k]||k)} — <b>${v}</b></div>`).join(''):'<p class="muted">No data yet.</p>';
+    box.innerHTML=
+      `<div class="grid">`+
+      row('Total users (all devices)',users.count??0)+
+      row('New users today (IST)',usersToday.count??0)+
+      row('New users this week',usersWeek.count??0)+
+      row('Total tool opens',opens.count??0)+
+      row('Total downloads',downloads.count??0)+
+      row('Downloads today (IST)',dlTodayN)+
+      `</div>`+
+      `<h3>🔥 Most-used tools</h3>`+list(mostUsed)+
+      `<h3>⭐ Top favourited tools</h3>`+list(topFav)+
+      `<h3>💳 Plan distribution</h3>`+(planDist.length?planDist.map(([k,v])=>`<div>${esc(k)} — <b>${v}</b></div>`).join(''):'<p class="muted">No data yet.</p>')+
+      `<h3>👥 Recent users (latest 20)</h3>`+((recent.data||[]).length?`<table><tr><th>Name</th><th>Email</th><th>Call name</th><th>Plan</th><th>Joined</th></tr>`+(recent.data||[]).map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${esc(u.call_name)}</td><td>${esc(u.plan)}</td><td>${esc((u.created_at||'').slice(0,10))}</td></tr>`).join('')+`</table>`:'<p class="muted">No users yet.</p>');
+    sbSetStatus('Connected — updated '+new Date().toLocaleTimeString());
+  }catch(e){
+    sbSetStatus('Error — '+String((e&&e.message)||e)+' (check the key, then retry; device-only stats below are unaffected)');
+  }
+}
+function initSbAdmin(){
+  const saved=get(SB_ADMIN_KEY,'');
+  const inp=$('#sbServiceKey');if(inp)inp.value=saved||'';
+  const noKey=$('#sbNoKey');if(noKey)noKey.classList.toggle('hidden',!!saved);
+  if(saved)loadSbStats();else sbSetStatus('Not connected — no service key saved');
 }
 function renderAll(){
   const a=get('tkp-analytics',{});
@@ -245,6 +331,9 @@ async function publish(){
   }catch(e){$('#cfgMsg').textContent='❌ Publish failed: '+e.message+' — changes are still saved on THIS device; use Download config.json as backup.';}
 }
 $('#pinBtn').onclick=unlock;
+$('#sbKeySave').onclick=()=>{const v=$('#sbServiceKey').value.trim();if(!v){sbSetStatus('Key khali hai — service_role key paste karo.');return;}set(SB_ADMIN_KEY,v);sbAdmin=null;const nk=$('#sbNoKey');if(nk)nk.classList.add('hidden');loadSbStats();};
+$('#sbKeyClear').onclick=()=>{localStorage.removeItem(SB_ADMIN_KEY);sbAdmin=null;$('#sbServiceKey').value='';$('#sbStats').innerHTML='';const nk=$('#sbNoKey');if(nk)nk.classList.remove('hidden');sbSetStatus('Not connected — key cleared');};
+$('#sbLoadStats').onclick=loadSbStats;
 $('#pinInput').onkeydown=e=>{if(e.key==='Enter')unlock();};
 $('#pinReset').onclick=()=>{if(confirm('Reset the admin PIN on THIS device?')){localStorage.removeItem('tkp-admin-pin');$('#pinMsg').textContent='PIN cleared on this device. Set a new one.';}};
 $('#lockBtn').onclick=()=>{location.reload();};

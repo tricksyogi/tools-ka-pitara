@@ -12,10 +12,11 @@ Free PDF & photo tools that run entirely in your browser — no server, no uploa
 - **Exam & India Special:** Form Photo Size (exact px / cm / KB, UPSC / SSC / PAN / Passport presets), Exam Photo & Signature Maker, Hindi Font Fix (Kruti Dev → Unicode, common letters)
 - **More:** Password Protect + Unlock (**correct password only — no password-cracking / brute-force**), Sign PDF, Aadhaar Masking / Redact, Remove Metadata, QR Maker, Word / Excel / PowerPoint to PDF
 - **Resume:** the Resume card opens https://roastmyresume.site in a new tab — there is **no** separate resume maker here.
-- **Languages:** English, Hindi, Hinglish, Urdu, Punjabi. **Themes:** Dark, Light, Midnight Blue, Forest, Sunset.
-- **Free:** 3 downloads/day (resets at midnight IST). **Login is visible on every screen** — header button always says "Login" (never icon-only on mobile), plus Login / Sign up in the hero and footer, and a prominent **Create account** button on the account screen.
+- **Languages:** English, Hindi, Hinglish, Urdu, Punjabi. **Themes:** Dark, Light, Midnight Blue, Forest, Sunset, Royal Violet, Ocean Teal, Rose Blush (8 total — pick from the Theme menu on any page).
+- **Pages (v2.6.0):** Home (`index.html`), PDF Tools (`pdf-tools.html`), Photo Tools (`photo-tools.html`), Exam & India Special (`exam-india.html`), Blog (`blog.html`), My Space (`myspace.html`) — real separate pages with top navigation, one shared `app.js`/`style.css`. Login, free-download counter, language and theme persist across pages.
+- **Free:** 3 downloads/day (resets at midnight IST). **Login is visible on every screen** — header button always says "Login" (never icon-only on mobile), plus Login / Sign up in the hero and footer, and a prominent **Create account** button on the account screen. **Soft gate (v2.6.0):** browsing tools and reading the blog work without login, but opening a tool, processing a file, or downloading needs a login first ("Pehle login kar bhai").
 
-## Login — Supabase-backed (v2.5)
+## Login — Supabase-backed (v2.6.0)
 
 Login now runs on **Supabase Auth** (`supabase/client.js`, project `osymqrhzhqznuhshdkld`): email + password, favourites, recents, settings profile and the 3-free-downloads/day count are stored in the `pitara` schema and sync across devices **once the owner exposes the `pitara` schema (see below)**. Files still never leave the device. Until then the site runs in local mode — login, favourites and the free counter are saved on that device only, and no sync is promised in the UI. If Supabase is unreachable, the site falls back to local-only login (localStorage) so tools keep working.
 
@@ -34,6 +35,8 @@ Login now runs on **Supabase Auth** (`supabase/client.js`, project `osymqrhzhqzn
 2. Chrome → `chrome://extensions` → enable **Developer mode** → **Load unpacked** → select the unzipped folder.
 
 The extension has its own separate 3-free-downloads/day counter (chrome.storage.local) — it does not share the website login or counter yet.
+
+Next to the extension download button (hero and footer, every page) there is a ⓘ help dot — hover on desktop or tap on mobile for 6 short install steps in your language (Download → unzip → `chrome://extensions` → Developer mode → Load unpacked → pin the icon). The popup itself is just quick links to the site tools (Merge, Compress to Exact KB, Form Photo, OCR, Photo to PDF) — the tools run on the website, not inside the popup.
 
 ## Privacy
 

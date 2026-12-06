@@ -143,3 +143,59 @@ footer{text-align:center;color:var(--muted);padding:24px 16px;font-size:14px}
 .login-themes{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
 .login-themes .btn.active{background:var(--accent);color:#111;border-color:var(--accent);font-weight:700}
 @media (prefers-reduced-motion: reduce){.login-bg .blob,.login-bg .orb,.login-overlay,.login-card{animation:none!important}}
+
+/* ---- v2.6: three NEW themes (owner: old themes "do not look right") ----
+   Royal Violet (deep purple + gold), Ocean Teal (deep teal + aqua),
+   Rose Blush (warm light theme). Dark stays a proper dark option.
+   Each new theme gets a slow animated hero gradient (CSS-only). */
+body[data-theme="royal"]{--bg:#150b26;--surface:#221238;--surface2:#2f1b4d;--text:#f3efff;--muted:#c3b3e0;--border:#3d2766;--accent:#c084fc;--accent2:#f0abfc}
+body[data-theme="ocean"]{--bg:#04211e;--surface:#0a2f2a;--surface2:#0f3d36;--text:#e6fffa;--muted:#8fc7bb;--border:#14524a;--accent:#2dd4bf;--accent2:#5eead4}
+body[data-theme="rose"]{--bg:#fff7f5;--surface:#ffffff;--surface2:#ffe9e6;--text:#3d1a1a;--muted:#8a5a54;--border:#f0c9c2;--accent:#e11d48;--accent2:#fb7185}
+/* Rose uses a strong pink accent: dark button text on it fails contrast,
+   so Rose buttons/tabs use white text (4.6:1 on #e11d48). */
+body[data-theme="rose"] .btn.primary,body[data-theme="rose"] .tab.active,body[data-theme="rose"] .login-themes .btn.active{color:#fff}
+body[data-theme="royal"] .hero{background:linear-gradient(120deg,rgba(192,132,252,.16),transparent,rgba(240,171,252,.14));background-size:200% 200%;animation:heroShift 14s ease infinite;border-radius:0 0 24px 24px}
+body[data-theme="ocean"] .hero{background:linear-gradient(120deg,rgba(45,212,191,.15),transparent,rgba(94,234,212,.13));background-size:200% 200%;animation:heroShift 14s ease infinite;border-radius:0 0 24px 24px}
+body[data-theme="rose"] .hero{background:linear-gradient(120deg,rgba(225,29,72,.10),transparent,rgba(251,113,133,.12));background-size:200% 200%;animation:heroShift 14s ease infinite;border-radius:0 0 24px 24px}
+@keyframes heroShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+body[data-theme="royal"] .pitara-lid{filter:drop-shadow(0 0 6px rgba(192,132,252,.8))}
+body[data-theme="ocean"] .pitara-lid{filter:drop-shadow(0 0 6px rgba(45,212,191,.8))}
+body[data-theme="rose"] .pitara-lid{filter:drop-shadow(0 0 6px rgba(225,29,72,.55))}
+
+/* ---- v2.6: page navigation (multi-page split) ---- */
+.pagenav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px 16px 0;max-width:1100px;margin:auto}
+.pagenav a{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:20px;padding:8px 14px;font-size:14px;text-decoration:none}
+.pagenav a:hover{border-color:var(--accent)}
+.pagenav a.active{background:var(--accent);color:#111;border-color:var(--accent);font-weight:700}
+body[data-theme="rose"] .pagenav a.active{color:#fff}
+@media(max-width:600px){.pagenav{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}.pagenav::-webkit-scrollbar{display:none}.pagenav a{white-space:nowrap;flex:0 0 auto}}
+
+/* ---- v2.6: interactive banner — slide-in, floating deco, progress bar ---- */
+.banners{touch-action:pan-y;user-select:none}
+.banner{overflow:hidden;position:relative}
+.banner-track.anim-next .banner.active{animation:bannerInRight .45s ease}
+.banner-track.anim-prev .banner.active{animation:bannerInLeft .45s ease}
+@keyframes bannerInRight{from{opacity:0;transform:translateX(46px)}to{opacity:1;transform:none}}
+@keyframes bannerInLeft{from{opacity:0;transform:translateX(-46px)}to{opacity:1;transform:none}}
+.banner-deco{position:absolute;font-size:22px;opacity:.55;pointer-events:none;animation:decoFloat 3.2s ease-in-out infinite}
+.banner-deco.d1{top:10px;left:14px}
+.banner-deco.d2{bottom:12px;right:16px;animation-delay:.8s;font-size:19px}
+.banner-deco.d3{top:12px;right:52px;animation-delay:1.6s;font-size:16px}
+@keyframes decoFloat{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-9px) rotate(8deg)}}
+.banner-cta{position:relative;z-index:1}
+.banner-progress{height:4px;background:var(--surface2);border-radius:2px;overflow:hidden;margin-top:12px}
+.banner-progress i{display:block;height:100%;width:0;background:var(--accent);animation:bannerProg linear forwards}
+@keyframes bannerProg{from{width:0}to{width:100%}}
+.banner-dots .dot{width:12px;height:12px;padding:6px;background-clip:content-box}
+@media (prefers-reduced-motion: reduce){.banner-track.anim-next .banner.active,.banner-track.anim-prev .banner.active,.banner-deco,.banner-progress i{animation:none!important}}
+
+/* ---- v2.6: Chrome Extension help dot (ⓘ) ---- */
+.ext-help-wrap{position:relative;display:inline-block;vertical-align:middle}
+.ext-help-dot{width:26px;height:26px;border-radius:50%;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:15px;font-weight:700;cursor:pointer;line-height:1;margin-left:6px;padding:0}
+.ext-help-dot:hover{border-color:var(--accent)}
+.ext-help-pop{position:absolute;z-index:80;top:34px;right:-8px;width:min(340px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;box-shadow:0 12px 32px rgba(0,0,0,.45);text-align:left;display:none}
+.ext-help-wrap:hover .ext-help-pop,.ext-help-wrap.open .ext-help-pop{display:block}
+.ext-help-pop strong{display:block;font-size:15px;margin-bottom:6px}
+.ext-help-pop ol{margin:0 0 10px;padding-left:20px;font-size:14px;line-height:1.5}
+.ext-help-pop li{margin:4px 0}
+.ext-row{display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap}
