@@ -4,22 +4,32 @@
    offline fallback. Free limit: 3 downloads/day (IST midnight reset). */
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const {PDFDocument, PDFPage, rgb, degrees, StandardFonts} = PDFLib;
-pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+/* ---------- PDF libraries (v2.6.1 blank-guard) ----------
+   The pdf-lib / pdf.js CDNs can fail (offline, blocked host). A failed CDN
+   must NEVER kill this script: grids, login gate and photo tools must still
+   work. PDF tools warn at open/process time instead (see openTool /
+   processTool). Nothing below assumes PDFLib/pdfjsLib exist. */
+let PDFDocument=null, PDFPage=null, rgb=null, degrees=null, StandardFonts=null;
+try{ if(typeof PDFLib!=='undefined')({PDFDocument,PDFPage,rgb,degrees,StandardFonts}=PDFLib); }catch(e){/* CDN failed — PDF tools warn, rest of site works */}
+var pdfjsLib=(typeof pdfjsLib!=='undefined'&&pdfjsLib)?pdfjsLib:null;
+try{ if(pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; }catch(e){}
+function pdfLibMissing(){ return !PDFDocument||!pdfjsLib; }
 
 /* ---------- i18n ---------- */
 const I18N={
-en:{tagline:'All tools, one pitara — free, fast, private',login:'Login',freeline:'3 free downloads every day. Resets at midnight.',hero:'All your PDF and photo work, in one place — without uploading',herosub:'Your files never leave your device. Merge, compress, OCR, form photos — all in your browser.',start:'See tools ↓',extnote:'Free manual install, no Web Store fee.',mostused:'Most used',pdftools:'PDF Tools',phototools:'Photo Tools',indiaspecial:'Exam & India Special',moretools:'More Tools',drop:'Tap to choose a file, or drop it here',exthelpTitle:'How to install the extension?',exthelpClose:'Close'},
-hi:{tagline:'सब टूल्स, एक पिटारा — फ्री, तेज़, प्राइवेट',login:'लॉगिन',freeline:'रोज़ 3 फ्री डाउनलोड। रात 12 बजे रीसेट।',hero:'PDF और फोटो के सारे काम, एक जगह — बिना अपलोड के',herosub:'फाइलें आपके डिवाइस से कभी बाहर नहीं जातीं। Merge, compress, OCR, form photo — सब ब्राउज़र में।',start:'टूल्स देखो ↓',extnote:'फ्री मैनुअल इंस्टॉल, कोई Web Store फीस नहीं।',mostused:'सबसे ज़्यादा इस्तेमाल होने वाले',pdftools:'PDF टूल्स',phototools:'फोटो टूल्स',indiaspecial:'एग्ज़ाम और इंडिया स्पेशल',moretools:'और टूल्स',drop:'फाइल चुनने के लिए टैप करें, या यहाँ छोड़ें',exthelpTitle:'Extension kaise install karein?',exthelpClose:'Band karo'},
-hing:{tagline:'Sab tools, ek pitara — free, fast, private',login:'Login',freeline:'Roz 3 free download. Raat 12 baje reset.',hero:'PDF aur Photo ke saare kaam, ek jagah — bina upload ke',herosub:'Files aapke device se kabhi bahar nahi jaati. Merge, compress, OCR, form photo — sab browser me.',start:'Tools dekho ↓',extnote:'Free manual install, no Web Store fee.',mostused:'Sabse zyada use hone wale',pdftools:'PDF Tools',phototools:'Photo Tools',indiaspecial:'Exam & India Special',moretools:'More Tools',drop:'Tap to choose a file, or drop it here',exthelpTitle:'Extension kaise install karein?',exthelpClose:'Band karo'},
-ur:{tagline:'سب ٹولز، ایک پٹارا — مفت، تیز، پرائیویٹ',login:'لاگ ان',freeline:'روز 3 مفت ڈاؤن لوڈ۔ رات 12 بجے ری سیٹ۔',hero:'PDF اور فوٹو کے سارے کام، ایک جگہ — بغیر اپ لوڈ کے',herosub:'فائلیں آپ کے ڈیوائس سے کبھی باہر نہیں جاتیں۔ Merge, compress, OCR, form photo — سب براؤزر میں۔',start:'ٹولز دیکھیں ↓',extnote:'مفت مینوئل انسٹال، کوئی Web Store فیس نہیں۔',mostused:'سب سے زیادہ استعمال ہونے والے',pdftools:'PDF ٹولز',phototools:'فوٹو ٹولز',indiaspecial:'امتحان اور انڈیا اسپیشل',moretools:'مزید ٹولز',drop:'فائل منتخب کرنے کے لیے ٹیپ کریں',exthelpTitle:'Extension kaise install karen?',exthelpClose:'Band karen'},
-pa:{tagline:'ਸਭ ਟੂਲ, ਇੱਕ ਪਿਟਾਰਾ — ਫ੍ਰੀ, ਤੇਜ਼, ਪ੍ਰਾਈਵੇਟ',login:'ਲੌਗਿਨ',freeline:'ਰੋਜ਼ 3 ਮੁਫ਼ਤ ਡਾਊਨਲੋਡ। ਰਾਤ 12 ਵਜੇ ਰੀਸੈਟ।',hero:'PDF ਅਤੇ ਫੋਟੋ ਦੇ ਸਾਰੇ ਕੰਮ, ਇੱਕ ਜਗ੍ਹਾ — ਬਿਨਾਂ ਅਪਲੋਡ ਦੇ',herosub:'ਫਾਈਲਾਂ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਤੋਂ ਕਦੇ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦੀਆਂ। Merge, compress, OCR, form photo — ਸਭ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ।',start:'ਟੂਲ ਵੇਖੋ ↓',extnote:'ਫ੍ਰੀ ਮੈਨੂਅਲ ਇੰਸਟਾਲ, ਕੋਈ Web Store ਫੀਸ ਨਹੀਂ।',mostused:'ਸਭ ਤੋਂ ਵੱਧ ਵਰਤੇ ਜਾਣ ਵਾਲੇ',pdftools:'PDF ਟੂਲ',phototools:'ਫੋਟੋ ਟੂਲ',indiaspecial:'ਇਮਤਿਹਾਨ ਅਤੇ ਇੰਡੀਆ ਸਪੈਸ਼ਲ',moretools:'ਹੋਰ ਟੂਲ',drop:'ਫਾਈਲ ਚੁਣਨ ਲਈ ਟੈਪ ਕਰੋ',exthelpTitle:'Extension kivein install kariye?',exthelpClose:'Band karo'},
+en:{tagline:'All tools, one pitara — free, fast, private',login:'Login',loginBenefit:'Free — takes 30 seconds.',fileNote:'Any file you upload is never saved with us — it is deleted after use.',freeline:'3 free downloads every day. Resets at midnight.',hero:'All your PDF and photo work, in one place — without uploading',herosub:'Your files never leave your device. Merge, compress, OCR, form photos — all in your browser.',start:'See tools ↓',extnote:'Free manual install, no Web Store fee.',mostused:'Most used',pdftools:'PDF Tools',phototools:'Photo Tools',indiaspecial:'Exam & India Special',moretools:'More Tools',drop:'Tap to choose a file, or drop it here',exthelpTitle:'How to install the extension?',exthelpClose:'Close'},
+hi:{tagline:'सब टूल्स, एक पिटारा — फ्री, तेज़, प्राइवेट',login:'लॉगिन',loginBenefit:'फ्री है — सिर्फ 30 सेकंड लगते हैं।',fileNote:'Aap jo bhi file upload karte ho, wo hamare paas save nahi rehti — use ke baad delete ho jati hai.',freeline:'रोज़ 3 फ्री डाउनलोड। रात 12 बजे रीसेट।',hero:'PDF और फोटो के सारे काम, एक जगह — बिना अपलोड के',herosub:'फाइलें आपके डिवाइस से कभी बाहर नहीं जातीं। Merge, compress, OCR, form photo — सब ब्राउज़र में।',start:'टूल्स देखो ↓',extnote:'फ्री मैनुअल इंस्टॉल, कोई Web Store फीस नहीं।',mostused:'सबसे ज़्यादा इस्तेमाल होने वाले',pdftools:'PDF टूल्स',phototools:'फोटो टूल्स',indiaspecial:'एग्ज़ाम और इंडिया स्पेशल',moretools:'और टूल्स',drop:'फाइल चुनने के लिए टैप करें, या यहाँ छोड़ें',exthelpTitle:'Extension kaise install karein?',exthelpClose:'Band karo'},
+hing:{tagline:'Sab tools, ek pitara — free, fast, private',login:'Login',loginBenefit:'Free hai — sirf 30 second lagte hain.',fileNote:'Jo bhi file upload karoge, wo hamare paas save nahi rehti — use ke baad delete ho jati hai.',freeline:'Roz 3 free download. Raat 12 baje reset.',hero:'PDF aur Photo ke saare kaam, ek jagah — bina upload ke',herosub:'Files aapke device se kabhi bahar nahi jaati. Merge, compress, OCR, form photo — sab browser me.',start:'Tools dekho ↓',extnote:'Free manual install, no Web Store fee.',mostused:'Sabse zyada use hone wale',pdftools:'PDF Tools',phototools:'Photo Tools',indiaspecial:'Exam & India Special',moretools:'More Tools',drop:'Tap to choose a file, or drop it here',exthelpTitle:'Extension kaise install karein?',exthelpClose:'Band karo'},
+ur:{tagline:'سب ٹولز، ایک پٹارا — مفت، تیز، پرائیویٹ',login:'لاگ ان',loginBenefit:'مفت ہے — صرف 30 سیکنڈ لگتے ہیں۔',fileNote:'آپ جو بھی فائل اپ لوڈ کرتے ہیں، وہ ہمارے پاس محفوظ نہیں رہتی — استعمال کے بعد ڈیلیٹ ہو جاتی ہے۔',freeline:'روز 3 مفت ڈاؤن لوڈ۔ رات 12 بجے ری سیٹ۔',hero:'PDF اور فوٹو کے سارے کام، ایک جگہ — بغیر اپ لوڈ کے',herosub:'فائلیں آپ کے ڈیوائس سے کبھی باہر نہیں جاتیں۔ Merge, compress, OCR, form photo — سب براؤزر میں۔',start:'ٹولز دیکھیں ↓',extnote:'مفت مینوئل انسٹال، کوئی Web Store فیس نہیں۔',mostused:'سب سے زیادہ استعمال ہونے والے',pdftools:'PDF ٹولز',phototools:'فوٹو ٹولز',indiaspecial:'امتحان اور انڈیا اسپیشل',moretools:'مزید ٹولز',drop:'فائل منتخب کرنے کے لیے ٹیپ کریں',exthelpTitle:'Extension kaise install karen?',exthelpClose:'Band karen'},
+pa:{tagline:'ਸਭ ਟੂਲ, ਇੱਕ ਪਿਟਾਰਾ — ਫ੍ਰੀ, ਤੇਜ਼, ਪ੍ਰਾਈਵੇਟ',login:'ਲੌਗਿਨ',loginBenefit:'ਮੁਫ਼ਤ ਹੈ — ਸਿਰਫ਼ 30 ਸਕਿੰਟ ਲੱਗਦੇ ਹਨ।',fileNote:'ਤੁਸੀਂ ਜੋ ਵੀ ਫ਼ਾਈਲ ਅੱਪਲੋਡ ਕਰਦੇ ਹੋ, ਉਹ ਸਾਡੇ ਕੋਲ ਸੇਵ ਨਹੀਂ ਰਹਿੰਦੀ — ਵਰਤੋਂ ਤੋਂ ਬਾਅਦ ਡਿਲੀਟ ਹੋ ਜਾਂਦੀ ਹੈ।',freeline:'ਰੋਜ਼ 3 ਮੁਫ਼ਤ ਡਾਊਨਲੋਡ। ਰਾਤ 12 ਵਜੇ ਰੀਸੈਟ।',hero:'PDF ਅਤੇ ਫੋਟੋ ਦੇ ਸਾਰੇ ਕੰਮ, ਇੱਕ ਜਗ੍ਹਾ — ਬਿਨਾਂ ਅਪਲੋਡ ਦੇ',herosub:'ਫਾਈਲਾਂ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਤੋਂ ਕਦੇ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦੀਆਂ। Merge, compress, OCR, form photo — ਸਭ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ।',start:'ਟੂਲ ਵੇਖੋ ↓',extnote:'ਫ੍ਰੀ ਮੈਨੂਅਲ ਇੰਸਟਾਲ, ਕੋਈ Web Store ਫੀਸ ਨਹੀਂ।',mostused:'ਸਭ ਤੋਂ ਵੱਧ ਵਰਤੇ ਜਾਣ ਵਾਲੇ',pdftools:'PDF ਟੂਲ',phototools:'ਫੋਟੋ ਟੂਲ',indiaspecial:'ਇਮਤਿਹਾਨ ਅਤੇ ਇੰਡੀਆ ਸਪੈਸ਼ਲ',moretools:'ਹੋਰ ਟੂਲ',drop:'ਫਾਈਲ ਚੁਣਨ ਲਈ ਟੈਪ ਕਰੋ',exthelpTitle:'Extension kivein install kariye?',exthelpClose:'Band karo'},
+fr:{tagline:'Sab tools, ek pitara — free, fast, private, dost!',login:'Login',loginBenefit:'Free hai, dost — sirf 30 second.',fileNote:'Dost, jo bhi file upload karoge wo hamare paas save nahi rehti — kaam ho jaate hi delete ho jati hai. Bilkul fikar mat karo!',freeline:'Roz 3 free download, dost. Raat 12 baje reset.',hero:'PDF aur photo ke saare kaam, ek jagah — bina upload ke, dost!',herosub:'Teri files device se bahar kabhi nahi jaati. Merge, compress, OCR, form photo — sab browser me.',start:'Tools dekho ↓',extnote:'Free manual install, dost — koi Web Store fee nahi.',mostused:'Sabse zyada use hone wale',pdftools:'PDF Tools',phototools:'Photo Tools',indiaspecial:'Exam & India Special',moretools:'More Tools',drop:'File chunne ke liye tap karo, ya yahan chhod do',exthelpTitle:'Extension kaise install karein, dost?',exthelpClose:'Band karo'},
 };
 const FREELINE={en:n=>n+' free downloads every day. Resets at midnight.',
 hi:n=>'रोज़ '+n+' फ्री डाउनलोड। रात 12 बजे रीसेट।',
 hing:n=>'Roz '+n+' free download. Raat 12 baje reset.',
 ur:n=>'روز '+n+' مفت ڈاؤن لوڈ۔ رات 12 بجے ری سیٹ۔',
-pa:n=>'ਰੋਜ਼ '+n+' ਮੁਫ਼ਤ ਡਾਊਨਲੋਡ। ਰਾਤ 12 ਵਜੇ ਰੀਸੈਟ।'};
+pa:n=>'ਰੋਜ਼ '+n+' ਮੁਫ਼ਤ ਡਾਊਨਲੋਡ। ਰਾਤ 12 ਵਜੇ ਰੀਸੈਟ।',
+fr:n=>'Roz '+n+' free download, dost. Raat 12 baje reset.'};
 function freelineText(l){return (FREELINE[l]||FREELINE.en)(CONFIG.freePerDay||3);}
 /* ---------- Chrome Extension help dot (v2.6) ----------
    Steps verified against the real extension in extension/ : the site builds
@@ -28,11 +38,12 @@ function freelineText(l){return (FREELINE[l]||FREELINE.en)(CONFIG.freePerDay||3)
    the site tools + its own separate 3/day counter (chrome.storage.local).
    Steps are written to match that reality, not a generic install flow. */
 const EXT_STEPS={
-en:['Tap “Chrome Extension — Free Download” — the site builds the extension ZIP in your browser and downloads it.','Unzip the downloaded file — you will get manifest.json, popup.html and popup.js.','Open chrome://extensions in Chrome.','Turn ON Developer mode (top-right switch).','Click “Load unpacked” and pick the unzipped folder.','Pin the 🧺 icon (puzzle piece → pin) and tap it — quick links to Merge, Compress, Form Photo, OCR and Photo to PDF. Its 3/day counter is separate from the website’s.'],
-hi:['“Chrome Extension — Free Download” dabao — site aapke browser me hi extension ki ZIP bana kar download karegi.','Download ki hui file ko unzip karo — manifest.json, popup.html aur popup.js milenge.','Chrome me chrome://extensions kholo.','Upar right side Developer mode ON karo.','“Load unpacked” dabao aur unzipped folder chuno.','🧺 icon ko pin karo (puzzle icon → pin) aur dabao — Merge, Compress, Form Photo, OCR, Photo to PDF ke quick links milenge. Iska 3/day counter website se alag hai.'],
-hing:['“Chrome Extension — Free Download” dabao — site browser me hi extension ki ZIP bana ke download karegi.','Downloaded file ko unzip karo — manifest.json, popup.html aur popup.js milenge.','Chrome me chrome://extensions kholo.','Upar right side Developer mode ON karo.','“Load unpacked” dabao aur unzipped folder select karo.','🧺 icon pin karo (puzzle icon → pin) aur dabao — Merge, Compress, Form Photo, OCR, Photo to PDF ke quick links. Iska 3/day counter website se alag hai.'],
-ur:['“Chrome Extension — Free Download” dabayen — site aapke browser mein extension ki ZIP bana kar download karegi.','Download shuda file ko unzip karen — manifest.json, popup.html aur popup.js milenge.','Chrome mein chrome://extensions kholen.','Upar right side Developer mode ON karen.','“Load unpacked” dabayen aur unzipped folder chunen.','🧺 icon pin karen (puzzle icon → pin) aur dabayen — Merge, Compress, Form Photo, OCR, Photo to PDF ke quick links. Iska 3/day counter website se alag hai.'],
-pa:['“Chrome Extension — Free Download” dabao — site tuhade browser vich hi extension di ZIP bana ke download karegi.','Download kiti file nu unzip karo — manifest.json, popup.html ate popup.js milange.','Chrome vich chrome://extensions kholo.','Upar right side Developer mode ON karo.','“Load unpacked” dabao ate unzipped folder chuno.','🧺 icon pin karo (puzzle icon → pin) ate dabao — Merge, Compress, Form Photo, OCR, Photo to PDF de quick links. Ihda 3/day counter website ton alag hai.']};
+en:['Tap “Chrome Extension — Free Download” — the site builds the extension ZIP in your browser and downloads it. No login needed for the download itself.','Unzip the downloaded file — you will get manifest.json, popup.html and popup.js.','Open chrome://extensions in Chrome.','Turn ON Developer mode (top-right switch).','Click “Load unpacked” and pick the unzipped folder.','Pin the 🧺 icon (puzzle piece → pin) and tap it — quick links to Merge, Compress, Form Photo, OCR and Photo to PDF. Its 3/day counter is separate from the website’s.'],
+hi:['“Chrome Extension — Free Download” dabao — site aapke browser me hi extension ki ZIP bana kar download karegi. Download ke liye login ki zaroorat nahi hai.','Download ki hui file ko unzip karo — manifest.json, popup.html aur popup.js milenge.','Chrome me chrome://extensions kholo.','Upar right side Developer mode ON karo.','“Load unpacked” dabao aur unzipped folder chuno.','🧺 icon ko pin karo (puzzle icon → pin) aur dabao — Merge, Compress, Form Photo, OCR, Photo to PDF ke quick links milenge. Iska 3/day counter website se alag hai.'],
+hing:['“Chrome Extension — Free Download” dabao — site browser me hi extension ki ZIP bana ke download karegi. Download ke liye login ki zaroorat nahi hai.','Downloaded file ko unzip karo — manifest.json, popup.html aur popup.js milenge.','Chrome me chrome://extensions kholo.','Upar right side Developer mode ON karo.','“Load unpacked” dabao aur unzipped folder select karo.','🧺 icon pin karo (puzzle icon → pin) aur dabao — Merge, Compress, Form Photo, OCR, Photo to PDF ke quick links. Iska 3/day counter website se alag hai.'],
+ur:['“Chrome Extension — Free Download” dabayen — site aapke browser mein extension ki ZIP bana kar download karegi. Download ke liye login ki zaroorat nahi hai.','Download shuda file ko unzip karen — manifest.json, popup.html aur popup.js milenge.','Chrome mein chrome://extensions kholen.','Upar right side Developer mode ON karen.','“Load unpacked” dabayen aur unzipped folder chunen.','🧺 icon pin karen (puzzle icon → pin) aur dabayen — Merge, Compress, Form Photo, OCR, Photo to PDF ke quick links. Iska 3/day counter website se alag hai.'],
+pa:['“Chrome Extension — Free Download” dabao — site tuhade browser vich hi extension di ZIP bana ke download karegi. Download layi login di zaroorat nahi hai.','Download kiti file nu unzip karo — manifest.json, popup.html ate popup.js milange.','Chrome vich chrome://extensions kholo.','Upar right side Developer mode ON karo.','“Load unpacked” dabao ate unzipped folder chuno.','🧺 icon pin karo (puzzle icon → pin) ate dabao — Merge, Compress, Form Photo, OCR, Photo to PDF de quick links. Ihda 3/day counter website ton alag hai.'],
+fr:['Dost, “Chrome Extension — Free Download” dabao — site browser me hi extension ki ZIP bana ke download karegi. Download ke liye login ki zaroorat nahi hai.','Downloaded file ko unzip karo — manifest.json, popup.html aur popup.js milenge.','Chrome me chrome://extensions kholo.','Upar right side Developer mode ON karo.','“Load unpacked” dabao aur unzipped folder select karo.','🧺 icon pin karo (puzzle icon → pin) aur dabao — Merge, Compress, Form Photo, OCR, Photo to PDF ke quick links. Iska 3/day counter website se alag hai.']};
 function renderExtHelp(){
   const l=localStorage.getItem('tkp-lang')||'en';
   const steps=EXT_STEPS[l]||EXT_STEPS.en;
@@ -43,7 +54,7 @@ function renderExtHelp(){
     const c=pop.querySelector('[data-ext-close]');if(c)c.textContent='✕ '+(d.exthelpClose||'Close');
   });
 }
-function applyLang(l){const d=I18N[l]||I18N.en;const htmlLang={en:'en',hi:'hi',hing:'en',ur:'ur',pa:'pa'}[l]||'en';document.documentElement.lang=htmlLang;document.documentElement.dir=l==='ur'?'rtl':'ltr';$$('[data-i18n]').forEach(e=>{const k=e.dataset.i18n;if(d[k])e.textContent=d[k];});
+function applyLang(l){const d=I18N[l]||I18N.en;const htmlLang={en:'en',hi:'hi',hing:'en',ur:'ur',pa:'pa',fr:'en'}[l]||'en';document.documentElement.lang=htmlLang;document.documentElement.dir=l==='ur'?'rtl':'ltr';$$('[data-i18n]').forEach(e=>{const k=e.dataset.i18n;if(d[k])e.textContent=d[k];});
   const fl=document.querySelector('[data-i18n=freeline]');if(fl)fl.textContent=freelineText(l);
   localStorage.setItem('tkp-lang',l);renderFree();renderExtHelp(); /* keeps footer/extnote on CONFIG.freePerDay after a language switch */}
 function applyTheme(t){document.body.dataset.theme=t;localStorage.setItem('tkp-theme',t);}
@@ -72,34 +83,71 @@ function planPrice(p){const v=CONFIG.plans&&CONFIG.plans[p]&&CONFIG.plans[p].pri
    Every DB call is wrapped so a failure (schema not exposed, offline)
    falls back to the local behaviour instead of breaking the tools. */
 let sbUser=null, sbFreeLeft=null, sbReady=false;
+/* sbReachable (v2.6.1, B1): result of the sbOk() probe recorded by
+   initSbSession(). TRUE = Supabase pitara schema is reachable, so only a
+   real Supabase session counts as logged in; a local tkp-user on its own
+   is then stale/forged and must be ignored (and cleared). FALSE = offline
+   / schema not exposed, so the OFFLINE-mode local login still counts. */
+let sbReachable=false;
+/* M1: safe parse of the local login record — a corrupt tkp-user value must
+   never throw inside init/showLogin and brick the page. */
+function safeLocalUser(){ try{ return JSON.parse(localStorage.getItem('tkp-user')||'null'); }catch(e){ return null; } }
 function sbActive(){return sbReady && !!sbUser && typeof enabled==='function' && enabled();}
 /* ---------- login gate (v2.6, P0 — SOFT gate, owner rule) ----------
    Tools are visible/browsable logged out, but ANY tool action needs a
    login first: opening a tool, processing, downloading. Browsing the tool
    list, reading the blog, changing language/theme still work logged out.
    Logged in = Supabase session (sbUser) OR the local login (tkp-user) —
-   the OFFLINE-mode local login counts as logged in. The 3/day limit is
-   unchanged for logged-in users. */
+   the OFFLINE-mode local login counts as logged in ONLY while Supabase
+   is unreachable (sbReachable false). When Supabase IS reachable and
+   there is no Supabase session, a tkp-user value is ignored — it could
+   be forged in one line of localStorage — and initSbSession() clears it.
+   The 3/day limit is unchanged for logged-in users. */
 function isLoggedIn(){
   if(sbUser) return true;
-  try{ return !!JSON.parse(localStorage.getItem('tkp-user')||'null'); }catch(e){ return false; }
+  if(sbReachable) return false; // reachable + no session: ignore local tkp-user
+  return !!safeLocalUser();
 }
 function requireLogin(){
   if(isLoggedIn()) return true;
   showLogin();
   const m=$('#loginMsg');
-  if(m) m.textContent='Pehle login kar bhai — tools use karne ke liye pehle login karo.';
+  if(m){ const l=localStorage.getItem('tkp-lang')||'en';
+    const benefit=((I18N[l]||I18N.en).loginBenefit||'');
+    m.textContent='Pehle login kar bhai — tools use karne ke liye pehle login karo. '+benefit; }
   return false;
 }
 async function initSbSession(){
   try{
     if(typeof initSupabase!=='function')return;
-    if(!initSupabase())return; // supabase-js missing or keys empty
+    if(!initSupabase()){ sbReachable=false; return; } // supabase-js missing or keys empty
+    /* Probe FIRST and record it, before trusting any local login: a user
+       whose session exists but whose schema is not exposed must not feed
+       the DB paths, and a forged local login must not pass when the DB
+       is reachable (B1). getUser() is cheap when logged out (no session
+       in storage, no network), so it runs first; the probe itself is
+       capped at 2.5s — a hung network must never stall page init, since
+       rendering and button wiring wait on initSbSession(). */
     const u=await sbCurrentUser();
-    if(!u)return;
-    // Probe FIRST, then set sbUser+sbReady together: a user whose session
-    // exists but whose schema is not exposed must not feed the DB paths.
-    if(typeof sbOk==='function' && !(await sbOk())){ sbReady=false; return; } // pitara schema not exposed yet -> local mode
+    /* Only probe when there is something to validate or sync: a Supabase
+       session (u) or a local login claim (tkp-user). Anonymous browsing
+       makes NO network call at all — the probe exists to catch a forged
+       local login, and with no login claim there is nothing to forge. */
+    if(!u && !safeLocalUser()){ sbReachable=false; return; }
+    sbReachable=false;
+    if(typeof sbOk==='function'){
+      try{ sbReachable=!!(await Promise.race([sbOk(),new Promise(res=>setTimeout(()=>res(false),2500))])); }catch(e){ sbReachable=false; }
+    }
+    if(!u){
+      if(sbReachable){
+        // Reachable but no session: any tkp-user is stale/forged — clear
+        // it so the gate blocks until a real login happens.
+        sbUser=null; sbReady=false; sbFreeLeft=null;
+        try{ localStorage.removeItem('tkp-user'); }catch(e){}
+      }
+      return;
+    }
+    if(!sbReachable){ sbReady=false; return; } // pitara schema not exposed yet -> local mode
     sbUser=u;
     sbReady=true;
     try{const f=await sbGetFavourites(u.id);f.forEach(id=>favs.add(id));localStorage.setItem('tkp-fav',JSON.stringify([...favs]));}catch(e){}
@@ -147,8 +195,11 @@ function canDownload(){if(freeLeft()>0)return true;alert(limitMsg());return fals
 
 /* ---------- state ---------- */
 let files=[], currentTool=null, resultBlob=null, resultName='output', resultText='';
-const favs=new Set(JSON.parse(localStorage.getItem('tkp-fav')||'[]'));
-let recents=JSON.parse(localStorage.getItem('tkp-recent')||'[]');
+/* v2.6.1 blank-guard: a corrupt localStorage value must never kill init —
+   bad JSON falls back to empty instead of throwing at load. */
+function safeParseArray(key){ try{ const v=JSON.parse(localStorage.getItem(key)||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
+const favs=new Set(safeParseArray('tkp-fav'));
+let recents=safeParseArray('tkp-recent');
 
 /* ---------- tool registry ---------- */
 const TOOLS=[
@@ -206,6 +257,8 @@ function renderGrids(){
    Each page renders only its own grids (renderGrids skips missing ones). */
 const TOOL_PAGES={pdf:'pdf-tools.html',photo:'photo-tools.html',india:'exam-india.html',more:'index.html'};
 function pageForTool(id){const t=TOOLS.find(x=>x.id===id);if(!t)return 'index.html';return TOOL_PAGES[t.cat]||'index.html';}
+/* Tools that need pdf-lib / pdf.js — used for the CDN-failure warning. */
+const PDF_TOOLS=new Set(['merge','compress','exactkb','split','rotate','watermark','pdftophoto','pdftext','pdfword','pdfexcel','ocr','protect','unlock','sign','redact','removemeta','delpages','pdfeditor','photopdf','scan','officepdf']);
 function openTool(id){
   if(id==='resume'){window.open('https://roastmyresume.site','_blank');return;}
   if(!requireLogin())return; // soft gate: no tool opens without login
@@ -222,6 +275,9 @@ function openTool(id){
   if(id==='pdfeditor'){note.classList.remove('hidden');note.textContent='Replace-text uses a white patch over the old line — old text remains under the patch. Use Redact for full removal.';}
   if(id==='unlock'){note.classList.remove('hidden');note.textContent='Correct password only. No password-cracking / brute-force feature.';}
   if(id==='protect'){note.classList.remove('hidden');note.textContent='Standard PDF encryption (40-bit RC4, PDF 1.4). Protected file opens in any PDF reader with the password.';}
+  /* v2.6.1 blank-guard: a PDF tool with a failed PDF CDN warns instead of
+     crashing — photo tools that need no PDF library are unaffected. */
+  if(pdfLibMissing()&&PDF_TOOLS.has(id)){note.classList.remove('hidden');note.textContent=(note.textContent?note.textContent+' ':'')+'⚠️ PDF library did not load (internet / CDN issue) — reload the page and try again.';}
   buildOptions(id);window.scrollTo(0,0);
 }
 function buildOptions(id){
@@ -481,7 +537,11 @@ async function protectPdf(bytes,password){
 async function processTool(){
   if(!requireLogin())return; // soft gate: no processing without login
   if(!files.length){alert('Pehle file choose karo.');return;}
-  const id=currentTool.id;progress(0.1,'Working…');
+  const id=currentTool.id;
+  /* v2.6.1 blank-guard: never run a PDF tool with a dead PDF CDN — the
+     friendly message below replaces a cryptic 'PDFDocument is not defined'. */
+  if(pdfLibMissing()&&PDF_TOOLS.has(id)){alert('PDF library did not load (internet / CDN issue). Reload the page and try again — this tool needs it.');return;}
+  progress(0.1,'Working…');
   try{
     const f=files[0];
     if(id==='merge'){const out=await PDFDocument.create();for(const file of files){const b=await readBytes(file);const d=await loadPdf(b);const ps=await out.copyPages(d,d.getPageIndices());ps.forEach(p=>out.addPage(p));}setResult(new Blob([await out.save()],{type:'application/pdf'}),'merged.pdf','Merged '+files.length+' PDFs, '+out.getPageCount()+' pages.');}
@@ -680,12 +740,11 @@ function setLoginTheme(t){
 function isNetworkError(e){const m=String((e&&e.message)||e||'');return /failed to fetch|networkerror|network request failed|load failed/i.test(m);}
 function showLogin(){
   setLoginTheme(localStorage.getItem('tkp-login-theme')||'tilt');
-  const lo=$('#logoutBtn');if(lo)lo.classList.toggle('hidden',!(sbUser||JSON.parse(localStorage.getItem('tkp-user')||'null')));
-  /* Mode-aware login copy: never promise cross-device sync in local mode. */
-  const note=$('#loginSyncNote');
-  if(note)note.textContent=sbReady
-    ?'Login is powered by Supabase — your account, favourites and free-download count sync across devices. Files still never leave your device.'
-    :'Login is saved on this device for now — sync across devices turns on soon, once the database setting is enabled. Files still never leave your device.';
+  const lo=$('#logoutBtn');if(lo)lo.classList.toggle('hidden',!(sbUser||safeLocalUser()));
+  /* Login note (v2.6.1): NO database/sync talk — users have nothing to do
+     with our backend. Only the file promise, in the current language. */
+  const note=$('#loginFileNote');
+  if(note)note.textContent=(I18N[localStorage.getItem('tkp-lang')||'en']||I18N.en).fileNote;
   $('#loginPanel').classList.remove('hidden');
 }
 async function doLogin(mode){
@@ -712,24 +771,24 @@ async function doLogin(mode){
       try{const r=await sbGetRecents(user.id,6);if(r.length){recents=r;localStorage.setItem('tkp-recent',JSON.stringify(recents));}}catch(e){}
       try{sbFreeLeft=await sbDownloadsLeftToday(user.id,CONFIG.freePerDay||3);}catch(e){}
       renderGrids();renderFree();
-      finishLocal('Welcome, '+name+'! Login synced — favourites aur free count ab har device par milenge.');
+      finishLocal('Welcome, '+name+'!');
     }else{
       // Auth worked, but the pitara tables are not reachable yet: the user
       // IS logged in (Supabase session), sync is just pending. The local
       // display record below is legitimate — auth succeeded.
-      finishLocal('Welcome, '+name+'! Login ho gaya, par sync abhi available nahi hai (database setting pending) — is device par local mode chal raha hai.');
+      finishLocal('Welcome, '+name+'! Login ho gaya.');
     }
     const lo=$('#logoutBtn');if(lo)lo.classList.remove('hidden');
   };
   if(typeof initSupabase==='function'&&initSupabase()){
-    if(!pass||pass.length<6){$('#loginMsg').textContent='Password bharo (min 6 characters) — Supabase login ke liye password zaroori hai.';return;}
+    if(!pass||pass.length<6){$('#loginMsg').textContent='Password bharo (min 6 characters) — login ke liye password zaroori hai.';return;}
     $('#loginMsg').textContent=(mode==='signup'?'Creating account…':'Logging in…');
     try{
       if(mode==='signup'){
         let user;
         try{ user=await sbSignUp(email,pass,name,name.split(' ')[0]); }
         catch(e){
-          if(isNetworkError(e)){finishLocal('Welcome, '+name+'! (Supabase se connect nahi ho paya — OFFLINE mode: login is device par save hua hai.)');return;}
+          if(isNetworkError(e)){finishLocal('Welcome, '+name+'! (Internet se connect nahi ho paya — phir bhi login ho gaya.)');return;}
           const m=String(e.message||'');
           if(/already registered|already exists/i.test(m)){$('#loginMsg').textContent='Is email ka account pehle se hai — Login dabao.';return;}
           $('#loginMsg').textContent='Account nahi ban paya: '+m;return;
@@ -740,7 +799,7 @@ async function doLogin(mode){
       let user;
       try{ user=await sbSignIn(email,pass); }
       catch(e){
-        if(isNetworkError(e)){finishLocal('Welcome, '+name+'! (Supabase se connect nahi ho paya — OFFLINE mode: login is device par save hua hai.)');return;}
+        if(isNetworkError(e)){finishLocal('Welcome, '+name+'! (Internet se connect nahi ho paya — phir bhi login ho gaya.)');return;}
         const m=String(e.message||'');
         if(/email not confirmed/i.test(m)){$('#loginMsg').textContent='Email confirm karo (inbox/spam check karo), phir dobara login karo.';return;}
         if(/invalid login|invalid credentials/i.test(m)){$('#loginMsg').textContent='Login nahi ho paya — email ya password galat hai. Account nahi hai to "Create account" dabao.';return;}
@@ -749,16 +808,16 @@ async function doLogin(mode){
       }
       await afterAuth(user);return;
     }catch(e){
-      if(isNetworkError(e)){finishLocal('Welcome, '+name+'! (Supabase se connect nahi ho paya — OFFLINE mode: login is device par save hua hai.)');return;}
+      if(isNetworkError(e)){finishLocal('Welcome, '+name+'! (Internet se connect nahi ho paya — phir bhi login ho gaya.)');return;}
       $('#loginMsg').textContent='Login nahi ho paya: '+String((e&&e.message)||e);return;
     }
   }
-  finishLocal('Welcome, '+name+'! Login saved on THIS device only.');
+  finishLocal('Welcome, '+name+'!');
 }
 async function doForgotPassword(){
   const email=$('#loginEmail').value.trim();
   if(!email){$('#loginMsg').textContent='Forgot password ke liye pehle email bharo.';return;}
-  if(typeof initSupabase!=='function'||!initSupabase()){$('#loginMsg').textContent='Password reset ke liye Supabase chahiye — abhi local mode hai.';return;}
+  if(typeof initSupabase!=='function'||!initSupabase()){$('#loginMsg').textContent='Password reset abhi nahi ho paya — internet check karke phir try karo.';return;}
   $('#loginMsg').textContent='Reset link bhej rahe hain…';
   try{
     await sbResetPassword(email);
@@ -782,16 +841,14 @@ async function doLogout(){
 
 
 /* ---------- Plans section: renders CONFIG.plans live (Founder P0 fix) ---------- */
+/* ---------- Plans section (v2.6.1, F5): collapsed to ONE honest line ----------
+   Pro cannot be bought yet (no price in config.json) and there is no
+   "priority tools" feature, so no Pro benefit cards are shown at all.
+   The single line sits BELOW the tools (see index.html #plansSection).
+   No Pro upsell until the owner sets a real price. */
 function renderPlans(){
   const g=$('#plansGrid');if(!g)return;
-  const p=CONFIG.plans||{};
-  const freeN=CONFIG.freePerDay||3;
-  const cards=[
-    {name:(p.free&&p.free.name)||'Free',price:'₹0',per:'',desc:freeN+' free downloads every day. All tools, no upload.'},
-    {name:(p.proMonthly&&p.proMonthly.name)||'Pro Monthly',price:planPrice('proMonthly'),per:'/ month',desc:'More downloads every day + priority tools.'},
-    {name:(p.proYearly&&p.proYearly.name)||'Pro Yearly',price:planPrice('proYearly'),per:'/ year',desc:'Best value — full year of Pro.'},
-  ];
-  g.innerHTML=cards.map((c,i)=>`<div class="plan-card"><h3>${c.name}</h3><div class="plan-price">${c.price} <span class="muted">${c.price==='Coming soon'?'':c.per}</span></div><p class="muted">${c.desc}</p>${c.price==='Coming soon'?'<p class="muted">Price to be announced.</p>':i===0?'<button class="btn small" onclick="showTab(\'all\');document.getElementById(\'tools\').scrollIntoView({behavior:\'smooth\'})">See tools ↓</button>':'<button class="btn small" onclick="document.getElementById(\'loginBtn\').click()">Get Pro</button>'}</div>`).join('');
+  g.innerHTML='<p class="muted">Pro — coming soon, price to be announced.</p>';
 }
 /* ================= NEW: tabs, banners, blog, AI helper, settings, My Space ================= */
 const NEEDS=[
@@ -813,7 +870,11 @@ let currentTab='all';
 function showView(v){
   // single owner of main-view visibility: tools | workbench | blog | myspace
   // (guards: not every page has every view — blog/myspace live on own pages)
-  const t=$('#tools');if(t)t.classList.toggle('hidden',v!=='tools');
+  // M2 (v2.6.1): on myspace.html/blog.html the view lives INSIDE #tools,
+  // so hiding #tools would hide the view itself — keep #tools visible
+  // when the requested view is nested in it.
+  const inner=(v==='myspace'&&document.querySelector('#tools #viewMySpace'))||(v==='blog'&&document.querySelector('#tools #viewBlog'));
+  const t=$('#tools');if(t)t.classList.toggle('hidden',v!=='tools'&&!inner);
   const w=$('#workbench');if(w)w.classList.toggle('hidden',v!=='workbench');
   const b=$('#viewBlog');if(b)b.classList.toggle('hidden',v!=='blog');
   const m=$('#viewMySpace');if(m)m.classList.toggle('hidden',v!=='myspace');
@@ -842,7 +903,7 @@ function showTab(tab){
 /* ---------- banners: from config.json, fallback defaults ---------- */
 const DEFAULT_BANNERS=[
  {title:'🆕 New: PDF Editor is live',text:'Edit text, highlight, add pages — right in your browser.',cta:'Try PDF Editor',tool:'pdfeditor'},
- {title:'📰 Latest blog: Merge PDFs free',text:'Step-by-step guide — no upload, no signup needed.',cta:'Read the blog',blog:0},
+ {title:'📰 Latest blog: Merge PDFs free',text:'Step-by-step guide — free login, no upload.',cta:'Read the blog',blog:0},
  {title:'🎁 3 free downloads every day',text:'Resets at midnight.',cta:'See all tools',tab:'all'}];
 let bannerIdx=0,bannerTimer=null,bannerDir=1;
 /* Manual control pauses/resets the auto-rotate timer; the timer only runs
@@ -865,15 +926,19 @@ function getBanners(){if(CONFIG.banners&&CONFIG.banners.length)return CONFIG.ban
 function renderBanners(){
   const track=$('#bannerTrack');if(!track)return;const bs=getBanners();
   track.classList.remove('anim-next','anim-prev');track.classList.add(bannerDir>=0?'anim-next':'anim-prev');
+  /* window.__bannerMs is an INTENTIONAL test hook (v2.6.1, M7): the CDP
+     suite sets it to shorten the 5s auto-rotate timer for testing.
+     Production default is 5000ms; the hook changes timing only. */
   track.innerHTML=bs.map((b,i)=>`<div class="banner ${i===bannerIdx?'active':''}"><span class="banner-deco d1" aria-hidden="true">✨</span><span class="banner-deco d2" aria-hidden="true">📄</span><span class="banner-deco d3" aria-hidden="true">🖼️</span><h3>${b.title}</h3><p>${b.text||''}</p><button class="btn small banner-cta" data-i="${i}">${b.cta||'Open →'}</button><div class="banner-progress"><i style="animation-duration:${(window.__bannerMs||5000)}ms"></i></div></div>`).join('');
   const dots=$('#bannerDots');if(dots)dots.innerHTML=bs.map((_,i)=>`<button class="dot ${i===bannerIdx?'active':''}" data-i="${i}" aria-label="Banner ${i+1}"></button>`).join('');
   $$('#bannerTrack .banner-cta').forEach(btn=>btn.onclick=()=>{bannerAction(bs[+btn.dataset.i]);});
   $$('#bannerDots .dot').forEach(d=>d.onclick=()=>{goBanner(+d.dataset.i);});
 }
+/* See the __bannerMs note in renderBanners: intentional test hook. */
 function restartBannerTimer(){pauseBannerTimer();if(!document.querySelector('#bannerTrack'))return;bannerTimer=setInterval(()=>{const bs=getBanners();goBanner(bannerIdx+1,1);},(window.__bannerMs||5000));}
 /* ---------- blog ---------- */
 const BLOGS=[
- {tag:'PDF Guide',title:'How to merge PDFs free — no upload, no signup',body:'<p>Open <b>Merge PDF</b>, choose two or more PDF files, press Process, and download one combined PDF. Your files never leave your device — everything runs in your browser.</p><p>Tip: merge in the order you pick the files. If a file is large, compress it first with <b>Compress PDF</b>.</p>'},
+ {tag:'PDF Guide',title:'How to merge PDFs free — free login, no upload',body:'<p>Open <b>Merge PDF</b>, choose two or more PDF files, press Process, and download one combined PDF. Your files never leave your device — everything runs in your browser.</p><p>Tip: merge in the order you pick the files. If a file is large, compress it first with <b>Compress PDF</b>.</p>'},
  {tag:'Exam Guide',title:'Passport / UPSC / SSC photo size — the exact numbers',body:'<p>Use <b>Form Photo Size</b>: pick your preset (Passport 2×2 inch, UPSC 350×350 px, SSC 200×230 px) and the tool resizes your photo and squeezes it under the KB limit automatically.</p><p>Always check the final KB shown on the result screen before uploading it to the exam form.</p>'},
  {tag:'PDF Guide',title:'Compress a PDF without losing quality',body:'<p>Use <b>Compress PDF</b> at 85% quality for documents you will print, and 50–70% for sharing on WhatsApp or email. Need an exact size for a form? Use <b>Compress to Exact KB</b> and type the target KB.</p>'},
  {tag:'Privacy',title:'Hide your Aadhaar number before sharing a PDF',body:'<p>Open <b>Aadhaar Masking / Redact</b>, type the number or word to hide, and download the masked copy. Share only the masked copy — never the original — on WhatsApp or email.</p><p>Redaction rebuilds the affected pages as images, so the hidden text is fully removed and cannot be copied out of the file.</p>'}];
@@ -972,7 +1037,7 @@ function saveSettings(){
     // below is stored locally only, as the user's stated preference.
     sbUpsertProfile({id:sbUser.id,email:(sbUser.email||''),name:p.name||null,profession:p.profession||null,language:localStorage.getItem('tkp-lang')||'en'}).catch(()=>{});
   }
-  $('#settingsMsg').textContent='Saved ✓ — For You and My Space are updated.'+(sbActive()?' (Synced to your account.)':' (Saved on this device. Login to sync it across devices.)');
+  $('#settingsMsg').textContent='Saved ✓ — For You and My Space are updated.';
   renderGrids();renderMySpace();
 }
 function renderMySpace(){
@@ -1059,18 +1124,26 @@ async function init(){
   on('#aiInput','keydown',e=>{if(e.key==='Enter')renderAiResults(e.target.value);});
   click('#blogBack',renderBlog);
   const page=document.body.dataset.page||'home';
+  /* M2: currentTab starts as this page's own view, so Back from a tool
+     restores My Space / Blog instead of dropping to the home tab list. */
+  if(page==='myspace')currentTab='myspace';
+  else if(page==='blog')currentTab='blog';
+  else currentTab='all';
   if(page==='home')showTab('all');
   if(page==='blog'){renderBlog();const post=+((new URLSearchParams(location.search)).get('post')||-1);if(post>=0)openBlog(post);}
   if(page==='myspace')renderMySpace();
   /* Deep link from another page (e.g. My Space tool button on a page
      without a workbench): ?tool=merge opens that tool here. */
   const deepTool=(new URLSearchParams(location.search)).get('tool');
-  if(deepTool&&document.querySelector('#workbench'))openTool(deepTool);
+  /* M3: route ?tool= through openTool() even without a workbench —
+     openTool() itself redirects to the tool's own page. 'resume' is
+     excluded: it opens an external tab, which must never auto-open. */
+  if(deepTool&&deepTool!=='resume')openTool(deepTool);
   const lang=localStorage.getItem('tkp-lang')||'en';const langSel=$('#langSel');if(langSel)langSel.value=lang;applyLang(lang);
   const theme=localStorage.getItem('tkp-theme')||'dark';const themeSel=$('#themeSel');if(themeSel)themeSel.value=theme;applyTheme(theme);
   on('#langSel','change',e=>applyLang(e.target.value));
   on('#themeSel','change',e=>applyTheme(e.target.value));
-  const u=sbUser||JSON.parse(localStorage.getItem('tkp-user')||'null');const lb=$('#loginBtn');if(u&&lb)lb.innerHTML='👤 '+((u.user_metadata&&u.user_metadata.name)||u.name||'User').split(' ')[0];
+  const u=sbUser||safeLocalUser();const lb=$('#loginBtn');if(u&&lb)lb.innerHTML='👤 '+((u.user_metadata&&u.user_metadata.name)||u.name||'User').split(' ')[0];
   const loBtn=$('#logoutBtn');if(loBtn)loBtn.onclick=doLogout;
   $$('#loginPanel [data-login-theme]').forEach(b=>b.onclick=()=>setLoginTheme(b.dataset.loginTheme));
   const lc=$('#loginCard');

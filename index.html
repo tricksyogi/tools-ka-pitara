@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tools Ka Pitara — Free PDF & Photo Tools</title>
-<meta name="description" content="Tools Ka Pitara: free PDF & photo tools in your browser. Merge, compress, OCR, form photo size, PDF editor and more. No upload to any server — everything runs on your device.">
+<meta name="description" content="Tools Ka Pitara: free PDF & photo tools in your browser. Merge, compress, OCR, form photo size, PDF editor and more. No upload — everything runs on your device.">
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -40,7 +40,9 @@
       <option value="hing">Hinglish</option>
       <option value="ur">اردو</option>
       <option value="pa">ਪੰਜਾਬੀ</option>
+      <option value="fr">Friends</option>
     </select>
+    <label for="themeSel" class="theme-label" title="Theme">🎨</label>
     <select id="themeSel" aria-label="Theme">
       <option value="dark">Dark</option>
       <option value="light">Light</option>
@@ -85,19 +87,24 @@
   <p class="ext-note" data-i18n="extnote">Free manual install, no Web Store fee.</p>
 </section>
 
-<section class="plans" id="plansSection">
-  <h2>💳 Plans &amp; Pricing</h2>
-  <div class="plans-grid" id="plansGrid"></div>
-  <p class="muted" id="plansNote">Prices are set by the owner from the Admin page and update here automatically.</p>
-</section>
-
 <main id="tools">
   <section class="tool-sec hidden" data-cat="foryou" id="secForYou"><h2 class="section-title">✨ For You — based on your Settings</h2><div class="tool-grid" id="forYouGrid"></div><p class="muted">Set your profession &amp; daily needs in ⚙️ Settings to personalise this row.</p></section>
 
-  <section class="tool-sec" data-cat="most" id="secMost"><h2 class="section-title">⭐ <span data-i18n="mostused">Most used</span></h2><div class="tool-grid" id="mostUsed"></div></section>
+  <section class="tool-sec" data-cat="most" id="secMost"><h2 class="section-title">⭐ <span data-i18n="mostused">Most used</span></h2><div class="tool-grid" id="mostUsed">
+    <!-- v2.6.1 static fallback: if app.js or a CDN fails entirely, these 4 cards still show. renderGrids() clears innerHTML first, so no duplicates when JS runs. -->
+    <div class="tool-card" onclick="openTool('merge')"><span class="fav" data-fav="merge">☆</span><div class="ic">📄</div><h3>Merge PDF</h3><p>Many PDFs → one PDF</p></div>
+    <div class="tool-card" onclick="openTool('compress')"><span class="fav" data-fav="compress">☆</span><div class="ic">🗜️</div><h3>Compress PDF</h3><p>Smaller PDF, same pages</p></div>
+    <div class="tool-card" onclick="openTool('photopdf')"><span class="fav" data-fav="photopdf">☆</span><div class="ic">📷</div><h3>Photo to PDF</h3><p>Images → one PDF</p></div>
+    <div class="tool-card" onclick="openTool('formphoto')"><span class="fav" data-fav="formphoto">☆</span><div class="ic">🪪</div><h3>Form Photo Size</h3><p>Exact px / cm / KB for forms</p></div>
+  </div></section>
 
   <section class="tool-sec" data-cat="more" id="secMore"><h2 class="section-title">🔧 <span data-i18n="moretools">More Tools</span></h2><div class="tool-grid" id="moreGrid"></div></section>
 </main>
+
+<!-- Plans (v2.6.1, F5): single honest line BELOW the tools — Pro has no price yet, so no benefit cards. -->
+<section class="plans" id="plansSection">
+  <div class="plans-grid" id="plansGrid"></div>
+</section>
 
 <!-- @CHUNK workbench-start -->
 <section id="workbench" class="workbench hidden">
@@ -164,7 +171,7 @@
 <div id="settingsModal" class="hidden modal-backdrop">
   <div class="modal">
     <div class="ai-head"><h3>⚙️ Settings — My Space</h3><button class="btn small" id="settingsClose">✕</button></div>
-    <p class="muted">Saved on this device, and synced to your account when you are logged in. Used to personalise For You, My Space and the Tool Helper.</p>
+    <p class="muted">Used to personalise For You, My Space and the Tool Helper.</p>
     <label>Your name <input id="setName" placeholder="Your name"></label>
     <label>Profession
       <select id="setProfession">
@@ -186,7 +193,7 @@
       </select>
     </label>
     <button class="btn primary big" id="settingsSave">Save Settings</button>
-    <button class="btn small" id="settingsClear">Clear my data on this device</button>
+    <button class="btn small" id="settingsClear">Clear my data</button>
     <p id="settingsMsg" class="muted"></p>
   </div>
 </div>
@@ -198,9 +205,9 @@
   <div class="login-card" id="loginCard">
     <button class="btn small login-close" id="loginClose" aria-label="Close login">✕</button>
     <div class="pitara" style="margin:0 auto"><div class="pitara-lid">🧺</div><div class="pitara-tools"><span>📄</span><span>🖼️</span><span>🔍</span><span>✂️</span></div></div>
-    <h2>Welcome Back!</h2>
-    <p class="muted">Login to continue — your files stay on your device.</p>
-    <p class="muted" style="font-size:12px" id="loginSyncNote">Login is saved on this device for now — sync across devices turns on soon, once the database setting is enabled. Files still never leave your device.</p>
+    <h2>Login / Create account</h2>
+    <p class="muted" id="loginBenefit" data-i18n="loginBenefit">Free — takes 30 seconds.</p>
+    <p class="muted" style="font-size:12px" id="loginFileNote" data-i18n="fileNote">Any file you upload is never saved with us — it is deleted after use.</p>
     <input id="loginName" placeholder="Your name">
     <input id="loginEmail" placeholder="Email" type="email" autocomplete="email">
     <input id="loginPass" placeholder="Password (min 6 characters)" type="password" autocomplete="current-password">

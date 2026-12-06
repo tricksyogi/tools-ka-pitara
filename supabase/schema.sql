@@ -212,5 +212,15 @@ grant select, insert, update, delete on all tables in schema pitara to anon, aut
 grant usage, select on all sequences in schema pitara to anon, authenticated;
 alter default privileges in schema pitara grant select, insert, update, delete on tables to anon, authenticated;
 alter default privileges in schema pitara grant usage, select on sequences to anon, authenticated;
+-- F4 (v2.6.1): EXPLICIT grants for service_role too — the admin page reads
+-- pitara with the service_role key, so the role must have USAGE on the
+-- schema and SELECT on the tables/sequences (it bypasses RLS, but grants
+-- are still required for the schema to be reachable at all). Harmless and
+-- explicit; RLS policies above are unchanged.
+grant usage on schema pitara to service_role;
+grant select, insert, update, delete on all tables in schema pitara to service_role;
+grant usage, select on all sequences in schema pitara to service_role;
+alter default privileges in schema pitara grant select, insert, update, delete on tables to service_role;
+alter default privileges in schema pitara grant usage, select on sequences to service_role;
 -- The atomic download counter is called by the client with the anon key.
 grant execute on function pitara.record_download(uuid, date, int) to anon, authenticated;
