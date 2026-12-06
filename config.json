@@ -8,8 +8,8 @@
     },
     "proMonthly": {
       "name": "Pro Monthly",
-      "price": 99,
-      "note": "TEST PRICE \u2014 Founder review proof, revert after live check"
+      "price": null,
+      "note": "Price not set yet \u2014 set it from the Admin page"
     },
     "proYearly": {
       "name": "Pro Yearly",

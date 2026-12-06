@@ -35,12 +35,12 @@ main{padding:8px 16px 30px;max-width:1100px;margin:auto}
 .tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .tool-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 10px;text-align:center;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;animation:fadein .4s ease;position:relative}
 .tool-card:hover{transform:translateY(-6px) scale(1.04);border-color:var(--accent);box-shadow:0 10px 24px rgba(0,0,0,.35),0 0 0 2px var(--accent)}
-.tool-card .ic{font-size:30px;display:inline-block;animation:iconFloat 2.8s ease-in-out infinite}
+.tool-card .ic{font-size:30px;display:inline-block;animation:iconFloat 2.4s ease-in-out infinite}
 .tool-card:nth-child(3n+2) .ic{animation-delay:.4s}
 .tool-card:nth-child(3n+3) .ic{animation-delay:.8s}
 .tool-card:hover .ic{animation:iconPop .55s ease-in-out infinite}
 @keyframes iconPop{0%{transform:scale(1) rotate(0deg)}30%{transform:scale(1.35) rotate(-10deg) translateY(-4px)}60%{transform:scale(1.25) rotate(8deg)}100%{transform:scale(1.2) rotate(0deg)}}
-@keyframes iconFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-5px) rotate(-4deg)}}
+@keyframes iconFloat{0%,100%{transform:translateY(0) rotate(0deg) scale(1)}50%{transform:translateY(-7px) rotate(-5deg) scale(1.08)}}
 @keyframes iconWiggle{0%,100%{transform:scale(1) rotate(0deg)}25%{transform:scale(1.18) rotate(-8deg)}75%{transform:scale(1.18) rotate(8deg)}}
 @media (prefers-reduced-motion: reduce){.tool-card .ic,.pitara,.pitara-lid,.pitara-tools{animation:none!important}}
 .tool-card h3{margin:8px 0 4px;font-size:15px}
@@ -116,7 +116,9 @@ footer{text-align:center;color:var(--muted);padding:24px 16px;font-size:14px}
 .login-overlay{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
 .login-overlay[data-logintheme="tilt"]{background:linear-gradient(120deg,#0d1117,#1a2340,#0d1117);background-size:300% 300%;animation:loginGradient 9s ease infinite}
 .login-overlay[data-logintheme="neon"]{background:linear-gradient(120deg,#12041f,#3b0764,#0e7490,#12041f);background-size:300% 300%;animation:loginGradient 7s ease infinite}
-.login-overlay[data-logintheme="pitara"]{background:linear-gradient(120deg,#1d0f14,#3d2129,#0d1117,#1d0f14);background-size:300% 300%;animation:loginGradient 11s ease infinite}
+.login-overlay[data-logintheme="pitara"]{background:linear-gradient(120deg,#e0d4fc,#fbc2eb,#ffd9a0,#e0d4fc);background-size:300% 300%;animation:loginGradient 11s ease infinite}
+.login-overlay[data-logintheme="pitara"] .login-card{color:#1e1b4b}.login-overlay[data-logintheme="pitara"] .muted{color:#555}
+.login-overlay[data-logintheme="pitara"] .login-card input{background:#fff;color:#1e1b4b;border-color:#e5d5f7}
 @keyframes loginGradient{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 .login-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .login-bg .blob{position:absolute;font-size:34px;opacity:.7;animation:blobFloat 6s ease-in-out infinite}
@@ -132,7 +134,11 @@ footer{text-align:center;color:var(--muted);padding:24px 16px;font-size:14px}
 .login-overlay[data-logintheme="neon"] .login-card{background:rgba(22,27,34,.72);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.25);box-shadow:0 0 0 2px rgba(245,166,35,.35),0 20px 50px rgba(0,0,0,.5)}
 .login-overlay[data-logintheme="pitara"] .login-card{animation:cardIn .45s ease,pitaraBounce 3s ease-in-out 1s infinite}
 @keyframes pitaraBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-.login-card input{display:block;width:100%;margin:8px 0}
+.login-card input{display:block;width:100%;margin:8px 0;border-radius:999px;padding:12px 16px}
+.login-card .btn.primary{background:linear-gradient(90deg,#ec4899,#8b5cf6);border:0;color:#fff}
+.login-bg .cube{display:none;position:absolute;font-size:64px;top:16%;left:12%;animation:cubeSpin 7s ease-in-out infinite}
+.login-overlay[data-logintheme="neon"] .login-bg .cube{display:block}
+@keyframes cubeSpin{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-26px) rotate(10deg)}}
 .login-close{position:absolute;top:10px;right:10px}
 .login-themes{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
 .login-themes .btn.active{background:var(--accent);color:#111;border-color:var(--accent);font-weight:700}
