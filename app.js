@@ -397,7 +397,7 @@ async function processTool(){
     else if(id==='split'){
       const src=await loadPdf(await readBytes(f));const spec=($('#optSplit')?.value||'each').trim();
       if(spec==='each'){const n=src.getPageCount();const zip=new JSZip();for(let i=0;i<n;i++){const d=await PDFDocument.create();const ps=await d.copyPages(src,[i]);ps.forEach(p=>d.addPage(p));zip.file('page-'+(i+1)+'.pdf',await d.save());}const blob=await zip.generateAsync({type:'blob'});setResult(blob,'split-pages.zip','Split: all '+n+' pages — one ZIP (page-1.pdf … page-'+n+'.pdf).');}
-      else{const m=spec.match(/(\d+)-(\d+)/);const idx=m?Array.from({length:+m[2]-+m[1]+1},(_,i)=>+m[1]-1+i):spec.split(',').map(x=>+x.trim()-1);const d=await PDFDocument.create();const ps=await d.copyPages(src,idx);ps.forEach(p=>d.addPage(p));setResult(new Blob([await d.save()],{type:'application/pdf'}),'split.pdf','Split: '+idx.length+' pages.');}
+      else{const idx=[];spec.split(',').forEach(part=>{part=part.trim();const m=part.match(/^(\d+)-(\d+)$/);if(m){for(let i=+m[1];i<=+m[2];i++)idx.push(i-1);}else if(/^\d+$/.test(part))idx.push(+part-1);});const valid=idx.filter(i=>i>=0&&i<src.getPageCount());const d=await PDFDocument.create();const ps=await d.copyPages(src,valid);ps.forEach(p=>d.addPage(p));setResult(new Blob([await d.save()],{type:'application/pdf'}),'split.pdf','Split: '+valid.length+' pages ('+valid.map(i=>i+1).join(', ')+').');}
     }
     else if(id==='rotate'){const src=await loadPdf(await readBytes(f));const deg=+($('#optRot')?.value||90);src.getPages().forEach(p=>p.setRotation(degrees((p.getRotation().angle+deg)%360)));setResult(new Blob([await src.save()],{type:'application/pdf'}),'rotated.pdf','Rotated '+deg+'°.');}
     else if(id==='watermark'){const src=await loadPdf(await readBytes(f));const wm=$('#optWm')?.value||'CONFIDENTIAL';const font=await src.embedFont(StandardFonts.HelveticaBold);src.getPages().forEach(p=>{const {width,height}=p.getSize();p.drawText(wm,{x:width/2-80,y:height/2,size:36,font,color:rgb(0.8,0.8,0.8),opacity:0.35,rotate:degrees(45)});});setResult(new Blob([await src.save()],{type:'application/pdf'}),'watermarked.pdf','Watermark added: '+wm);}
@@ -420,13 +420,19 @@ async function processTool(){
       const out=await PDFDocument.create();let hits=0,hitPages=0;const digits=word.replace(/\D/g,'');
       for(let pi=1;pi<=doc.numPages;pi++){
         const page=await doc.getPage(pi);const tc=await page.getTextContent();const vp=page.getViewport({scale:2});
-        const boxes=[];
+        const boxes=[];const seen=new Set();
+        const boxFor=it=>{const m=pdfjsLib.Util.transform(vp.transform,it.transform);const w=(it.width||10)*vp.scale,h=(it.height||10)*vp.scale;const b={x:m[4],y:vp.height-m[5]-h,w,h};const k=b.x.toFixed(1)+','+b.y.toFixed(1);if(!seen.has(k)){seen.add(k);boxes.push(b);}};
+        // per-item match first
         tc.items.forEach(it=>{if(!it.str)return;const s=it.str.toLowerCase();
           const match=s.includes(word.toLowerCase())||(digits.length>=4&&it.str.replace(/\D/g,'').includes(digits));
-          if(!match)return;
-          const m=pdfjsLib.Util.transform(vp.transform,it.transform);
-          const w=(it.width||10)*vp.scale,h=(it.height||10)*vp.scale;
-          boxes.push({x:m[4],y:vp.height-m[5]-h,w,h});
+          if(match)boxFor(it);
+        });
+        // then same-line accumulation: a number split across text items (e.g. "1234" + "5678")
+        const lines={};
+        tc.items.forEach(it=>{if(!it.str)return;const y=Math.round(it.transform[5]);(lines[y]=lines[y]||[]).push(it);});
+        Object.values(lines).forEach(items=>{
+          const joined=items.map(i=>i.str).join('');
+          if(joined.toLowerCase().includes(word.toLowerCase())||(digits.length>=4&&joined.replace(/\D/g,'').includes(digits)))items.forEach(boxFor);
         });
         if(!boxes.length){const ps=await out.copyPages(src,[pi-1]);ps.forEach(p=>out.addPage(p));continue;}
         hits+=boxes.length;hitPages++;
@@ -692,7 +698,7 @@ function aiSuggest(q){
   }).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,3);
   // direction matters: "word file ko pdf banao" = Word -> PDF (officepdf), "pdf ko word banao" = PDF -> Word (pdfword)
   const wi=ql.search(/\b(word|docx?)\b/),pi=ql.search(/\bpdf\b/);
-  const intent=(wi>=0&&pi>=0&&wi<pi&&/\b(banao|banana|banaye|convert|badlo)\b/.test(ql))?'officepdf':((wi>=0&&pi>=0&&pi<wi)?'pdfword':null);
+  const intent=(wi>=0&&pi>=0&&wi<pi&&/\b(banao|banana|banaye|convert|badlo|to)\b/.test(ql))?'officepdf':((wi>=0&&pi>=0&&pi<wi)?'pdfword':null);
   if(intent){const i=scored.findIndex(x=>x.t.id===intent);if(i>0){const h=scored.splice(i,1)[0];scored.unshift(h);}else if(i<0){const t=TOOLS.find(t=>t.id===intent);if(t){scored.unshift({t,sc:99});scored=scored.slice(0,3);}}}
   return scored;
 }
