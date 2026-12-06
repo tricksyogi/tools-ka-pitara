@@ -195,4 +195,5 @@ Nothing else changed. 3/day limit, Pro "coming soon", no checkout added.
         (request aborted — no account created, no email sent).
   - [ ] Confirmation-link target — only provable by owner step 2 in §5
         (one real signup + click the link in the inbox).
-- Report completion commit: _SHA to be filled after the follow-up push_.
+- Report completion commit: `4eb5fd0955cb9f6660a5bab29d13e01a4e5de0dd`
+  (https://github.com/tricksyogi/tools-ka-pitara/commit/4eb5fd0955cb9f6660a5bab29d13e01a4e5de0dd).
