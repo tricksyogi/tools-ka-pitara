@@ -33,7 +33,9 @@ async function loadConfig(){
   const timeout=new Promise(res=>setTimeout(()=>res(null),2500));
   try{
     const r=await Promise.race([fetch('config.json?'+Date.now()),timeout]);
-    if(r&&r.ok){const j=await r.json();CONFIG={...CONFIG,...j};return;}
+    if(r&&r.ok){const j=await r.json();CONFIG={...CONFIG,...j};
+      if(localStorage.getItem('tkp-config-preview')==='1'){const local=JSON.parse(localStorage.getItem('tkp-config')||'null');if(local)CONFIG={...CONFIG,...local};}
+      return;}
   }catch(e){/* offline / file:// -> fall through to local override */}
   try{const local=JSON.parse(localStorage.getItem('tkp-config')||'null');if(local)CONFIG={...CONFIG,...local};}
   catch(e){}
@@ -46,7 +48,7 @@ function planPrice(p){const v=CONFIG.plans&&CONFIG.plans[p]&&CONFIG.plans[p].pri
 function track(ev,toolId){
   try{const a=JSON.parse(localStorage.getItem('tkp-analytics')||'{}');
     a.events=a.events||{};a.events[ev]=(a.events[ev]||0)+1;
-    if(toolId){a.tools=a.tools||{};const t=a.tools[toolId];a.tools[toolId]=(typeof t==='object'&&t)?t:{open:0,download:0,fav:0};a.tools[toolId][ev]=(a.tools[toolId][ev]||0)+1;}
+    if(toolId){a.tools=a.tools||{};const t=a.tools[toolId];a.tools[toolId]=(typeof t==='object'&&t)?t:{open:(typeof t==='number'?t:0),download:0,fav:0};a.tools[toolId][ev]=(a.tools[toolId][ev]||0)+1;}
     a.region=a.region||{tz:Intl.DateTimeFormat().resolvedOptions().timeZone,lang:navigator.language};
     a.updated=new Date().toISOString();
     localStorage.setItem('tkp-analytics',JSON.stringify(a));}catch(e){}
@@ -56,7 +58,10 @@ function track(ev,toolId){
 function istToday(){return new Date(Date.now()+ (330+new Date().getTimezoneOffset())*60000).toISOString().slice(0,10);}
 function freeLeft(){const s=JSON.parse(localStorage.getItem('tkp-free')||'{}');const n=CONFIG.freePerDay||3;if(s.day!==istToday())return n;return Math.max(0,n-(s.used||0));}
 function useFree(){const s=JSON.parse(localStorage.getItem('tkp-free')||'{}');const day=istToday();const used=(s.day===day?s.used||0:0)+1;localStorage.setItem('tkp-free',JSON.stringify({day,used}));renderFree();}
-function renderFree(){$('#freeCount').textContent=freeLeft();const fl=document.querySelector('[data-i18n=freeline]');if(fl)fl.textContent=freelineText(localStorage.getItem('tkp-lang')||'en');}
+function renderFree(){$('#freeCount').textContent=freeLeft();const fl=document.querySelector('[data-i18n=freeline]');if(fl)fl.textContent=freelineText(localStorage.getItem('tkp-lang')||'en');
+  const n=CONFIG.freePerDay||3;
+  const ff=$('#footerFree');if(ff)ff.textContent='Tools Ka Pitara — free '+n+' downloads/day. Files never leave your device. Made for daily use in India.';
+  const en=document.querySelector('[data-i18n=extnote]');if(en)en.textContent=en.textContent.replace(/\b3\b/,String(n));}
 function canDownload(){if(freeLeft()>0)return true;const u=JSON.parse(localStorage.getItem('tkp-user')||'null');if(u)return true;alert('Aaj ke '+ (CONFIG.freePerDay||3) +' free download khatam. Login karo ya Pro lo. (Static version me login sirf is device par hai.)');return false;}
 
 /* ---------- state ---------- */
@@ -576,7 +581,7 @@ const DEFAULT_BANNERS=[
  {title:'📰 Latest blog: Merge PDFs free',text:'Step-by-step guide — no upload, no signup needed.',cta:'Read the blog',blog:0},
  {title:'🎁 3 free downloads every day',text:'Resets at midnight. Login or get Pro after that.',cta:'See all tools',tab:'all'}];
 let bannerIdx=0,bannerTimer=null;
-function getBanners(){return (CONFIG.banners&&CONFIG.banners.length?CONFIG.banners:DEFAULT_BANNERS);}
+function getBanners(){if(CONFIG.banners&&CONFIG.banners.length)return CONFIG.banners;const n=CONFIG.freePerDay||3;return DEFAULT_BANNERS.map(b=>({...b,title:(b.title||'').replace(/3 free/g,n+' free'),text:(b.text||'').replace(/3 free/g,n+' free')}));}
 function renderBanners(){
   const track=$('#bannerTrack');if(!track)return;const bs=getBanners();
   track.innerHTML=bs.map((b,i)=>`<div class="banner ${i===bannerIdx?'active':''}"><h3>${b.title}</h3><p>${b.text||''}</p><button class="btn small banner-cta" data-i="${i}">${b.cta||'Open →'}</button></div>`).join('');
@@ -659,6 +664,7 @@ function openSettings(){
   $('#setName').value=p.name||'';
   $('#setProfession').value=p.profession||'';
   $('#setPlan').value=p.plan||'';
+  const po=$('#setPlan option[value=free]');if(po)po.textContent='Free ('+(CONFIG.freePerDay||3)+'/day) is enough for me';
   const needs=$('#setNeeds');needs.innerHTML=NEEDS.map(n=>`<label class="chk"><input type="checkbox" value="${n.id}" ${((p.needs||[]).includes(n.id))?'checked':''}> ${n.label}</label>`).join('');
   const daily=$('#setDaily');daily.innerHTML=TOOLS.filter(t=>t.id!=='resume').map(t=>`<label class="chk"><input type="checkbox" value="${t.id}" ${((p.daily||[]).includes(t.id))?'checked':''}> ${t.ic} ${t.name}</label>`).join('');
   $('#settingsMsg').textContent='';

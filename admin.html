@@ -156,18 +156,20 @@ function renderAll(){
   const user=get('tkp-user',null);
   const opens=a.events?.open||0, dls=a.events?.download||0, favsN=a.events?.fav||0;
   const tools=a.tools||{};
-  const topTool=Object.entries(tools).sort((x,y)=>y[1]-x[1])[0];
+  const score=v=>(typeof v==='object'&&v)?((v.open||0)+(v.download||0)):((+v)||0);
+  const breakdown=v=>(typeof v==='object'&&v)?('open '+(v.open||0)+' · downloads '+(v.download||0)+' · fav '+(v.fav||0)):('opens '+((+v)||0));
+  const topTool=Object.entries(tools).sort((x,y)=>score(y[1])-score(x[1]))[0];
   const users=(user||prof.name)?1:0;
   $('#statGrid').innerHTML=[
     [users,'Users (this device)'],[opens,'Tool opens (this device)'],[dls,'Downloads (this device)'],
     [favsN,'Favourites tapped'],[topTool?TOOL_NAMES[topTool[0]]||topTool[0]:'—','Most used tool'],
     [prof.plan||'—','Plan interest (this device)']
   ].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
-  const max=Math.max(1,...Object.values(tools));
-  $('#toolUsage').innerHTML=Object.entries(tools).sort((x,y)=>y[1]-x[1]).map(([id,n])=>
-    `<div style="margin:6px 0">${TOOL_NAMES[id]||id} — <b>${n}</b><div class="bar"><i style="width:${Math.round(n/max*100)}%"></i></div></div>`).join('')||'<p class="muted">No tool use recorded on this device yet.</p>';
+  const max=Math.max(1,...Object.values(tools).map(score));
+  $('#toolUsage').innerHTML=Object.entries(tools).sort((x,y)=>score(y[1])-score(x[1])).map(([id,v])=>
+    `<div style="margin:6px 0">${TOOL_NAMES[id]||id} — <b>${score(v)}</b> <span class="muted">(${breakdown(v)})</span><div class="bar"><i style="width:${Math.round(score(v)/max*100)}%"></i></div></div>`).join('')||'<p class="muted">No tool use recorded on this device yet.</p>';
   const favIds=get('tkp-fav',[]);
-  $('#favStats').innerHTML=favIds.length?favIds.map(id=>`<div>⭐ ${TOOL_NAMES[id]||id} <span class="muted">(${(tools[id]||0)} opens)</span></div>`).join(''):'<p class="muted">No favourites on this device yet.</p>';
+  $('#favStats').innerHTML=favIds.length?favIds.map(id=>`<div>⭐ ${TOOL_NAMES[id]||id} <span class="muted">(${breakdown(tools[id]||0)})</span></div>`).join(''):'<p class="muted">No favourites on this device yet.</p>';
   const r=a.region||{tz:Intl.DateTimeFormat().resolvedOptions().timeZone,lang:navigator.language};
   $('#regionBox').textContent='Timezone: '+(r.tz||'—')+' · Browser language: '+(r.lang||'—')+' · (Static site: no GPS/IP location is collected. Real region data needs the server build.)';
   $('#userList').innerHTML=(user||prof.name)?`<table><tr><th>Name</th><th>Profession</th><th>Daily needs</th><th>Plan interest</th></tr><tr><td>${esc(prof.name||user.name||'—')}</td><td>${esc(prof.profession||'—')}</td><td>${(prof.needs||[]).join(', ')||'—'}</td><td>${prof.plan||'—'}</td></tr></table>`:'<p class="muted">No user profile on this device yet. (Static site: only this device is visible here.)</p>';
@@ -206,8 +208,8 @@ function buildCfg(){
   const pm=$('#cfgProM').value, py=$('#cfgProY').value;
   base.plans=base.plans||{};
   base.plans.free={name:'Free',price:0,note:base.freePerDay+' downloads a day'};
-  base.plans.proMonthly={name:'Pro Monthly',price:pm===''?null:+pm};
-  base.plans.proYearly={name:'Pro Yearly',price:py===''?null:+py};
+  base.plans.proMonthly={...(base.plans.proMonthly||{}),name:'Pro Monthly',price:pm===''?null:+pm};
+  base.plans.proYearly={...(base.plans.proYearly||{}),name:'Pro Yearly',price:py===''?null:+py};
   base.banners=[];
   for(let i=1;i<=3;i++){
     const t=$('#cfgB'+i+'t').value.trim();if(!t)continue;
@@ -218,6 +220,8 @@ function buildCfg(){
     else if(act.startsWith('blog:')){b.blog=+act.slice(5);b.cta='Read the blog';}
     base.banners.push(b);
   }
+  const extra=((_loadedCfg&&_loadedCfg.banners)||[]).slice(3); // hand-added banners beyond the first 3 survive a publish
+  if(extra.length)base.banners=base.banners.concat(extra);
   return base;
 }
 function b64(s){return btoa(unescape(encodeURIComponent(s)));}
@@ -236,7 +240,7 @@ async function publish(){
       body:JSON.stringify({message:'Admin: update plans/prices/banners',content:b64(JSON.stringify(cfg,null,2)+'\n'),sha:curJ.sha,branch:REPO.branch})});
     if(!res.ok)throw new Error('GitHub write failed: '+res.status+' — '+(await res.text()).slice(0,200));
     const j=await res.json();
-    localStorage.removeItem('tkp-config'); // published config is now the truth — drop the stale local override
+    localStorage.removeItem('tkp-config');localStorage.removeItem('tkp-config-preview'); // published config is now the truth — drop the stale local override + preview flag
     $('#cfgMsg').textContent='✅ Published! Commit '+String(j.commit.sha).slice(0,7)+' — Pages redeploys in ~1–2 min, then every visitor sees the new prices/plans/banners.';
   }catch(e){$('#cfgMsg').textContent='❌ Publish failed: '+e.message+' — changes are still saved on THIS device; use Download config.json as backup.';}
 }
@@ -257,7 +261,7 @@ $('#finExport').onclick=()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='pitara-finance.csv';a.click();
 };
 $('#finClear').onclick=()=>{if(confirm('Clear the whole ledger on this device?')){set('tkp-finance',[]);renderFinance();}};
-$('#cfgSaveLocal').onclick=()=>{set('tkp-config',buildCfg());$('#cfgMsg').textContent='Saved on this device ✓ — main site on THIS browser now uses the new prices/plans. Publish to make it live for everyone.';};
+$('#cfgSaveLocal').onclick=()=>{set('tkp-config',buildCfg());localStorage.setItem('tkp-config-preview','1');$('#cfgMsg').textContent='Preview saved on this device ✓ — open the main site in THIS browser to see the new prices/plans now. Publish to make it live for everyone.';};
 $('#cfgDownload').onclick=()=>{
   const cfg=buildCfg();
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(cfg,null,2)],{type:'application/json'}));a.download='config.json';a.click();
