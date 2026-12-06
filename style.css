@@ -35,7 +35,13 @@ main{padding:8px 16px 30px;max-width:1100px;margin:auto}
 .tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .tool-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 10px;text-align:center;cursor:pointer;transition:transform .15s,border-color .15s;animation:fadein .4s ease}
 .tool-card:hover{transform:translateY(-3px);border-color:var(--accent)}
-.tool-card .ic{font-size:30px}
+.tool-card .ic{font-size:30px;display:inline-block;animation:iconFloat 2.8s ease-in-out infinite}
+.tool-card:nth-child(3n+2) .ic{animation-delay:.4s}
+.tool-card:nth-child(3n+3) .ic{animation-delay:.8s}
+.tool-card:hover .ic{animation:iconWiggle .6s ease-in-out infinite}
+@keyframes iconFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-5px) rotate(-4deg)}}
+@keyframes iconWiggle{0%,100%{transform:scale(1) rotate(0deg)}25%{transform:scale(1.18) rotate(-8deg)}75%{transform:scale(1.18) rotate(8deg)}}
+@media (prefers-reduced-motion: reduce){.tool-card .ic,.pitara,.pitara-lid,.pitara-tools{animation:none!important}}
 .tool-card h3{margin:8px 0 4px;font-size:15px}
 .tool-card p{margin:0;font-size:12px;color:var(--muted)}
 .tool-card .fav{float:right;cursor:pointer}
