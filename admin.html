@@ -74,10 +74,52 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
     <label>Pro Yearly price (₹, blank = not set) <input id="cfgProY" type="number" min="0" placeholder="e.g. 799"></label>
     <label>Banner 1 — title <input id="cfgB1t" placeholder="e.g. 🎁 Pro launch offer — 50% off this month"></label>
     <label>Banner 1 — text <input id="cfgB1x" placeholder="Short line under the title"></label>
+    <label>Banner 1 — tapping it opens
+      <select id="cfgB1a">
+        <option value="all">See all tools</option>
+        <option value="tool:pdfeditor">Tool: PDF Editor</option>
+        <option value="tool:merge">Tool: Merge PDF</option>
+        <option value="tool:compress">Tool: Compress PDF</option>
+        <option value="tool:ocr">Tool: OCR</option>
+        <option value="tool:formphoto">Tool: Form Photo Size</option>
+        <option value="blog:0">Blog: How to merge PDFs</option>
+        <option value="blog:1">Blog: Passport/UPSC/SSC photo sizes</option>
+        <option value="blog:2">Blog: Compress without quality loss</option>
+        <option value="blog:3">Blog: Hide your Aadhaar number</option>
+      </select>
+    </label>
     <label>Banner 2 — title <input id="cfgB2t" placeholder="e.g. 🆕 New tool just launched"></label>
     <label>Banner 2 — text <input id="cfgB2x" placeholder="Short line under the title"></label>
+    <label>Banner 2 — tapping it opens
+      <select id="cfgB2a">
+        <option value="all">See all tools</option>
+        <option value="tool:pdfeditor">Tool: PDF Editor</option>
+        <option value="tool:merge">Tool: Merge PDF</option>
+        <option value="tool:compress">Tool: Compress PDF</option>
+        <option value="tool:ocr">Tool: OCR</option>
+        <option value="tool:formphoto">Tool: Form Photo Size</option>
+        <option value="blog:0">Blog: How to merge PDFs</option>
+        <option value="blog:1">Blog: Passport/UPSC/SSC photo sizes</option>
+        <option value="blog:2">Blog: Compress without quality loss</option>
+        <option value="blog:3">Blog: Hide your Aadhaar number</option>
+      </select>
+    </label>
     <label>Banner 3 — title <input id="cfgB3t" placeholder="e.g. 📰 Latest blog post"></label>
     <label>Banner 3 — text <input id="cfgB3x" placeholder="Short line under the title"></label>
+    <label>Banner 3 — tapping it opens
+      <select id="cfgB3a">
+        <option value="all">See all tools</option>
+        <option value="tool:pdfeditor">Tool: PDF Editor</option>
+        <option value="tool:merge">Tool: Merge PDF</option>
+        <option value="tool:compress">Tool: Compress PDF</option>
+        <option value="tool:ocr">Tool: OCR</option>
+        <option value="tool:formphoto">Tool: Form Photo Size</option>
+        <option value="blog:0">Blog: How to merge PDFs</option>
+        <option value="blog:1">Blog: Passport/UPSC/SSC photo sizes</option>
+        <option value="blog:2">Blog: Compress without quality loss</option>
+        <option value="blog:3">Blog: Hide your Aadhaar number</option>
+      </select>
+    </label>
     <p class="muted">Leave a banner blank and it is skipped. If all three are blank, the site shows its default banners.</p>
     <div class="row">
       <button id="cfgSaveLocal">Save on this device (instant here)</button>
@@ -142,24 +184,41 @@ function renderFinance(){
   $('#finRows').innerHTML=fin.map((e,i)=>`<tr><td>${e.date||''}</td><td>${esc(e.desc)}</td><td>${esc(e.type)}</td><td>₹${esc(e.amount)}</td><td><button class="ghost" data-del="${i}">✕</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted">No entries yet.</td></tr>';
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const f=get('tkp-finance',[]);f.splice(+b.dataset.del,1);set('tkp-finance',f);renderFinance();});
 }
+let _loadedCfg=null;
 async function loadCfgForm(){
   let cfg={freePerDay:3,plans:{proMonthly:{price:null},proYearly:{price:null}},banners:[]};
   try{const r=await fetch('config.json?'+Date.now());if(r.ok)cfg={...cfg,...await r.json()};}catch(e){}
   const local=get('tkp-config',null); if(local)cfg={...cfg,...local};
+  _loadedCfg=JSON.parse(JSON.stringify(cfg));
   $('#cfgFree').value=cfg.freePerDay??3;
   $('#cfgProM').value=cfg.plans?.proMonthly?.price??'';
   $('#cfgProY').value=cfg.plans?.proYearly?.price??'';
   const bs=cfg.banners||[];
-  for(let i=0;i<3;i++){const b=bs[i]||{};const t=$('#cfgB'+(i+1)+'t'),x=$('#cfgB'+(i+1)+'x');if(t)t.value=b.title||'';if(x)x.value=b.text||'';}
+  for(let i=0;i<3;i++){const b=bs[i]||{};const t=$('#cfgB'+(i+1)+'t'),x=$('#cfgB'+(i+1)+'x'),sel=$('#cfgB'+(i+1)+'a');
+    if(t)t.value=b.title||'';if(x)x.value=b.text||'';
+    if(sel)sel.value=b.tool?('tool:'+b.tool):(b.blog!==undefined&&b.blog!==null)?('blog:'+b.blog):'all';}
   const tok=get('tkp-gh-token',''); if(tok)$('#ghToken').value=tok;
 }
 function buildCfg(){
+  const base=_loadedCfg?JSON.parse(JSON.stringify(_loadedCfg)):{freePerDay:3,plans:{},banners:[]};
+  const fv=parseInt($('#cfgFree').value,10);
+  base.freePerDay=Number.isNaN(fv)?3:Math.max(0,fv);
   const pm=$('#cfgProM').value, py=$('#cfgProY').value;
-  const cfg={freePerDay:+$('#cfgFree').value||3,
-    plans:{free:{name:'Free',price:0,note:'Free downloads a day'},proMonthly:{name:'Pro Monthly',price:pm===''?null:+pm},proYearly:{name:'Pro Yearly',price:py===''?null:+py}},
-    banners:[]};
-  for(let i=1;i<=3;i++){const t=$('#cfgB'+i+'t').value.trim();if(t)cfg.banners.push({title:t,text:$('#cfgB'+i+'x').value.trim(),cta:'See all tools',tab:'all'});}
-  return cfg;
+  base.plans=base.plans||{};
+  base.plans.free={name:'Free',price:0,note:base.freePerDay+' downloads a day'};
+  base.plans.proMonthly={name:'Pro Monthly',price:pm===''?null:+pm};
+  base.plans.proYearly={name:'Pro Yearly',price:py===''?null:+py};
+  base.banners=[];
+  for(let i=1;i<=3;i++){
+    const t=$('#cfgB'+i+'t').value.trim();if(!t)continue;
+    const act=$('#cfgB'+i+'a').value;
+    const b={title:t,text:$('#cfgB'+i+'x').value.trim(),cta:'Open →'};
+    if(act==='all'){b.cta='See all tools';b.tab='all';}
+    else if(act.startsWith('tool:')){b.tool=act.slice(5);b.cta='Try it →';}
+    else if(act.startsWith('blog:')){b.blog=+act.slice(5);b.cta='Read the blog';}
+    base.banners.push(b);
+  }
+  return base;
 }
 function b64(s){return btoa(unescape(encodeURIComponent(s)));}
 async function publish(){
@@ -177,6 +236,7 @@ async function publish(){
       body:JSON.stringify({message:'Admin: update plans/prices/banners',content:b64(JSON.stringify(cfg,null,2)+'\n'),sha:curJ.sha,branch:REPO.branch})});
     if(!res.ok)throw new Error('GitHub write failed: '+res.status+' — '+(await res.text()).slice(0,200));
     const j=await res.json();
+    localStorage.removeItem('tkp-config'); // published config is now the truth — drop the stale local override
     $('#cfgMsg').textContent='✅ Published! Commit '+String(j.commit.sha).slice(0,7)+' — Pages redeploys in ~1–2 min, then every visitor sees the new prices/plans/banners.';
   }catch(e){$('#cfgMsg').textContent='❌ Publish failed: '+e.message+' — changes are still saved on THIS device; use Download config.json as backup.';}
 }
@@ -186,13 +246,14 @@ $('#pinReset').onclick=()=>{if(confirm('Reset the admin PIN on THIS device?')){l
 $('#lockBtn').onclick=()=>{location.reload();};
 $('#finAdd').onclick=()=>{
   const desc=$('#finDesc').value.trim(), amt=+$('#finAmt').value;
-  if(!desc||!amt){alert('Description aur amount bharo.');return;}
+  if(!desc||Number.isNaN(amt)){alert('Description aur amount bharo.');return;}
   const f=get('tkp-finance',[]); f.push({date:$('#finDate').value||new Date().toISOString().slice(0,10),desc,amount:amt,type:$('#finType').value});
   set('tkp-finance',f); $('#finDesc').value=''; $('#finAmt').value=''; renderFinance();
 };
 $('#finExport').onclick=()=>{
   const f=get('tkp-finance',[]);
-  const csv='date,description,type,amount\n'+f.map(e=>[e.date,e.desc.replace(/,/g,' '),e.type,e.amount].join(',')).join('\n');
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const csv='date,description,type,amount\n'+f.map(e=>[e.date,q(e.desc),e.type,e.amount].join(',')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='pitara-finance.csv';a.click();
 };
 $('#finClear').onclick=()=>{if(confirm('Clear the whole ledger on this device?')){set('tkp-finance',[]);renderFinance();}};

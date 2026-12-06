@@ -13,7 +13,15 @@ hing:{tagline:'Sab tools, ek pitara — free, fast, private',login:'Login',freel
 ur:{tagline:'سب ٹولز، ایک پٹارا — مفت، تیز، پرائیویٹ',login:'لاگ ان',freeline:'روز 3 مفت ڈاؤن لوڈ۔ رات 12 بجے ری سیٹ۔ 3 کے بعد لاگ ان یا Pro لیں۔',hero:'PDF اور فوٹو کے سارے کام، ایک جگہ — بغیر اپ لوڈ کے',herosub:'فائلیں آپ کے ڈیوائس سے کبھی باہر نہیں جاتیں۔ Merge, compress, OCR, form photo — سب براؤزر میں۔',start:'ٹولز دیکھیں ↓',extnote:'مفت مینوئل انسٹال، کوئی Web Store فیس نہیں۔',mostused:'سب سے زیادہ استعمال ہونے والے',pdftools:'PDF ٹولز',phototools:'فوٹو ٹولز',indiaspecial:'امتحان اور انڈیا اسپیشل',moretools:'مزید ٹولز',drop:'فائل منتخب کرنے کے لیے ٹیپ کریں'},
 pa:{tagline:'ਸਭ ਟੂਲ, ਇੱਕ ਪਿਟਾਰਾ — ਫ੍ਰੀ, ਤੇਜ਼, ਪ੍ਰਾਈਵੇਟ',login:'ਲੌਗਿਨ',freeline:'ਰੋਜ਼ 3 ਮੁਫ਼ਤ ਡਾਊਨਲੋਡ। ਰਾਤ 12 ਵਜੇ ਰੀਸੈਟ। 3 ਤੋਂ ਬਾਅਦ ਲੌਗਿਨ ਜਾਂ Pro ਲਓ।',hero:'PDF ਅਤੇ ਫੋਟੋ ਦੇ ਸਾਰੇ ਕੰਮ, ਇੱਕ ਜਗ੍ਹਾ — ਬਿਨਾਂ ਅਪਲੋਡ ਦੇ',herosub:'ਫਾਈਲਾਂ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਤੋਂ ਕਦੇ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦੀਆਂ। Merge, compress, OCR, form photo — ਸਭ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ।',start:'ਟੂਲ ਵੇਖੋ ↓',extnote:'ਫ੍ਰੀ ਮੈਨੂਅਲ ਇੰਸਟਾਲ, ਕੋਈ Web Store ਫੀਸ ਨਹੀਂ।',mostused:'ਸਭ ਤੋਂ ਵੱਧ ਵਰਤੇ ਜਾਣ ਵਾਲੇ',pdftools:'PDF ਟੂਲ',phototools:'ਫੋਟੋ ਟੂਲ',indiaspecial:'ਇਮਤਿਹਾਨ ਅਤੇ ਇੰਡੀਆ ਸਪੈਸ਼ਲ',moretools:'ਹੋਰ ਟੂਲ',drop:'ਫਾਈਲ ਚੁਣਨ ਲਈ ਟੈਪ ਕਰੋ'},
 };
-function applyLang(l){const d=I18N[l]||I18N.en;const htmlLang={en:'en',hi:'hi',hing:'en',ur:'ur',pa:'pa'}[l]||'en';document.documentElement.lang=htmlLang;document.documentElement.dir=l==='ur'?'rtl':'ltr';$$('[data-i18n]').forEach(e=>{const k=e.dataset.i18n;if(d[k])e.textContent=d[k];});localStorage.setItem('tkp-lang',l);}
+const FREELINE={en:n=>n+' free downloads every day. Resets at midnight. After '+n+', login or get Pro.',
+hi:n=>'रोज़ '+n+' फ्री डाउनलोड। रात 12 बजे रीसेट। '+n+' के बाद लॉगिन या Pro लें।',
+hing:n=>'Roz '+n+' free download. Raat 12 baje reset. '+n+' ke baad login ya Pro lo.',
+ur:n=>'روز '+n+' مفت ڈاؤن لوڈ۔ رات 12 بجے ری سیٹ۔ '+n+' کے بعد لاگ ان یا Pro لیں۔',
+pa:n=>'ਰੋਜ਼ '+n+' ਮੁਫ਼ਤ ਡਾਊਨਲੋਡ। ਰਾਤ 12 ਵਜੇ ਰੀਸੈਟ। '+n+' ਤੋਂ ਬਾਅਦ ਲੌਗਿਨ ਜਾਂ Pro ਲਓ।'};
+function freelineText(l){return (FREELINE[l]||FREELINE.en)(CONFIG.freePerDay||3);}
+function applyLang(l){const d=I18N[l]||I18N.en;const htmlLang={en:'en',hi:'hi',hing:'en',ur:'ur',pa:'pa'}[l]||'en';document.documentElement.lang=htmlLang;document.documentElement.dir=l==='ur'?'rtl':'ltr';$$('[data-i18n]').forEach(e=>{const k=e.dataset.i18n;if(d[k])e.textContent=d[k];});
+  const fl=document.querySelector('[data-i18n=freeline]');if(fl)fl.textContent=freelineText(l);
+  localStorage.setItem('tkp-lang',l);}
 function applyTheme(t){document.body.dataset.theme=t;localStorage.setItem('tkp-theme',t);}
 
 /* ---------- site config: plans / prices / banners live in config.json ----------
@@ -22,11 +30,13 @@ function applyTheme(t){document.body.dataset.theme=t;localStorage.setItem('tkp-t
    admin's edits also apply instantly via localStorage override (tkp-config). */
 let CONFIG={freePerDay:3,plans:{free:{name:'Free',price:0},proMonthly:{name:'Pro Monthly',price:null},proYearly:{name:'Pro Yearly',price:null}},banners:[]};
 async function loadConfig(){
+  const timeout=new Promise(res=>setTimeout(()=>res(null),2500));
+  try{
+    const r=await Promise.race([fetch('config.json?'+Date.now()),timeout]);
+    if(r&&r.ok){const j=await r.json();CONFIG={...CONFIG,...j};return;}
+  }catch(e){/* offline / file:// -> fall through to local override */}
   try{const local=JSON.parse(localStorage.getItem('tkp-config')||'null');if(local)CONFIG={...CONFIG,...local};}
   catch(e){}
-  try{const r=await fetch('config.json?'+Date.now());if(r.ok){const j=await r.json();CONFIG={...CONFIG,...j};}}
-  catch(e){/* offline / file:// -> defaults + local override stand */}
-  const local2=JSON.parse(localStorage.getItem('tkp-config')||'null');if(local2)CONFIG={...CONFIG,...local2};
 }
 function planPrice(p){const v=CONFIG.plans&&CONFIG.plans[p]&&CONFIG.plans[p].price;return (v===null||v===undefined||v==='')?'Coming soon':'₹'+v;}
 
@@ -36,7 +46,7 @@ function planPrice(p){const v=CONFIG.plans&&CONFIG.plans[p]&&CONFIG.plans[p].pri
 function track(ev,toolId){
   try{const a=JSON.parse(localStorage.getItem('tkp-analytics')||'{}');
     a.events=a.events||{};a.events[ev]=(a.events[ev]||0)+1;
-    if(toolId){a.tools=a.tools||{};a.tools[toolId]=(a.tools[toolId]||0)+1;}
+    if(toolId){a.tools=a.tools||{};const t=a.tools[toolId];a.tools[toolId]=(typeof t==='object'&&t)?t:{open:0,download:0,fav:0};a.tools[toolId][ev]=(a.tools[toolId][ev]||0)+1;}
     a.region=a.region||{tz:Intl.DateTimeFormat().resolvedOptions().timeZone,lang:navigator.language};
     a.updated=new Date().toISOString();
     localStorage.setItem('tkp-analytics',JSON.stringify(a));}catch(e){}
@@ -46,7 +56,7 @@ function track(ev,toolId){
 function istToday(){return new Date(Date.now()+ (330+new Date().getTimezoneOffset())*60000).toISOString().slice(0,10);}
 function freeLeft(){const s=JSON.parse(localStorage.getItem('tkp-free')||'{}');const n=CONFIG.freePerDay||3;if(s.day!==istToday())return n;return Math.max(0,n-(s.used||0));}
 function useFree(){const s=JSON.parse(localStorage.getItem('tkp-free')||'{}');const day=istToday();const used=(s.day===day?s.used||0:0)+1;localStorage.setItem('tkp-free',JSON.stringify({day,used}));renderFree();}
-function renderFree(){$('#freeCount').textContent=freeLeft();const fl=document.querySelector('[data-i18n=freeline]');if(fl&&CONFIG.freePerDay)fl.textContent=CONFIG.freePerDay+' free downloads every day. Resets at midnight. After '+CONFIG.freePerDay+', login or get Pro.';}
+function renderFree(){$('#freeCount').textContent=freeLeft();const fl=document.querySelector('[data-i18n=freeline]');if(fl)fl.textContent=freelineText(localStorage.getItem('tkp-lang')||'en');}
 function canDownload(){if(freeLeft()>0)return true;const u=JSON.parse(localStorage.getItem('tkp-user')||'null');if(u)return true;alert('Aaj ke '+ (CONFIG.freePerDay||3) +' free download khatam. Login karo ya Pro lo. (Static version me login sirf is device par hai.)');return false;}
 
 /* ---------- state ---------- */
@@ -100,14 +110,14 @@ function renderGrids(){
   const f=TOOLS.filter(t=>favs.has(t.id));put('#favGrid',f);
   const fe=$('#favEmpty');if(fe)fe.style.display=f.length?'none':'block';
   const fc=$('#favCount');if(fc)fc.textContent=f.length?'('+f.length+')':'';
-  const r=recents.map(id=>TOOLS.find(t=>t.id===id)).filter(Boolean);$('#recents').classList.toggle('hidden',!r.length);put('#recentGrid',r);
+  const r=recents.map(id=>TOOLS.find(t=>t.id===id)).filter(Boolean);put('#recentGrid',r);
   renderForYou();
 }
 function openTool(id){
   if(id==='resume'){window.open('https://roastmyresume.site','_blank');return;}
   currentTool=TOOLS.find(t=>t.id===id);files=[];resultBlob=null;resultText='';track('open',id);
   recents=[id,...recents.filter(x=>x!==id)].slice(0,6);localStorage.setItem('tkp-recent',JSON.stringify(recents));renderGrids();
-  $('#tools').classList.add('hidden');$('#workbench').classList.remove('hidden');$('#result').classList.add('hidden');$('#fileList').innerHTML='';
+  showView('workbench');$('#result').classList.add('hidden');$('#fileList').innerHTML='';
   $('#wbTitle').textContent=currentTool.ic+' '+currentTool.name;$('#wbDesc').textContent=currentTool.desc;
   const note=$('#wbNote');note.classList.add('hidden');note.textContent='';
   $('#ocrExtra').classList.toggle('hidden',id!=='ocr');
@@ -482,8 +492,17 @@ async function runOcr(){
   $('#resultArea').value=txt;
 }
 
+
+/* ---------- Login themes: 3 animated styles, user picks (Pinterest 3D login idea) ---------- */
+const LOGIN_THEMES=['tilt','neon','pitara'];
+function setLoginTheme(t){
+  if(!LOGIN_THEMES.includes(t))t='tilt';
+  const p=$('#loginPanel');if(p)p.dataset.logintheme=t;
+  localStorage.setItem('tkp-login-theme',t);
+  $$('#loginPanel [data-login-theme]').forEach(b=>b.classList.toggle('active',b.dataset.loginTheme===t));
+}
 /* ---------- login (LOCAL ONLY — static build has no server) ---------- */
-function showLogin(){$('#loginPanel').classList.remove('hidden');$('#loginPanel').scrollIntoView({behavior:'smooth'});}
+function showLogin(){setLoginTheme(localStorage.getItem('tkp-login-theme')||'tilt');$('#loginPanel').classList.remove('hidden');}
 function doLogin(){
   const name=$('#loginName').value.trim(),email=$('#loginEmail').value.trim(),phone=$('#loginPhone').value.trim();
   if(!name||!email){$('#loginMsg').textContent='Name aur email bharo.';return;}
@@ -523,20 +542,25 @@ function renderForYou(){
   el.innerHTML='';uniq.forEach(t=>el.appendChild(card(t)));
 }
 let currentTab='all';
+function showView(v){
+  // single owner of main-view visibility: tools | workbench | blog | myspace
+  $('#tools').classList.toggle('hidden',v!=='tools');
+  $('#workbench').classList.toggle('hidden',v!=='workbench');
+  $('#viewBlog').classList.toggle('hidden',v!=='blog');
+  $('#viewMySpace').classList.toggle('hidden',v!=='myspace');
+}
 function showTab(tab){
   currentTab=tab;
   $$('#tabBar .tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
   const blog=tab==='blog', space=tab==='myspace';
-  $('#viewBlog').classList.toggle('hidden',!blog);
-  $('#viewMySpace').classList.toggle('hidden',!space);
-  $('#tools').classList.toggle('hidden',blog||space);
+  showView(blog?'blog':space?'myspace':'tools');
   if(blog)renderBlog();
   if(space)renderMySpace();
   if(!blog&&!space){
     $$('#tools .tool-sec').forEach(sec=>{
       const c=sec.dataset.cat;
       let show=false;
-      if(tab==='all')show=(c==='most'||c==='pdf'||c==='photo'||c==='india'||c==='more'||c==='recent');
+      if(tab==='all')show=(c==='most'||c==='pdf'||c==='photo'||c==='india'||c==='more')||(c==='recent'&&recents.length>0);
       else if(tab==='fav')show=(c==='fav');
       else show=(c===tab);
       if(c==='foryou')show=(tab==='all')&&!!$('#forYouGrid').children.length;
@@ -576,9 +600,50 @@ function openBlog(i){const b=BLOGS[i];if(!b)return;$('#blogGrid').classList.add(
 /* ---------- AI helper (offline keyword matching — no server, no API key) ---------- */
 const AI_CHIPS=['Merge PDFs','Passport photo','Compress a photo','Scan to text (OCR)','Make a QR code','Protect PDF with password'];
 function aiSuggest(q){
-  const s=(q||'').toLowerCase();
-  const keys={merge:['merge','join','combine'],compress:['compress','smaller','reduce size','shrink'],exactkb:['exact kb','exact size','200 kb','kb limit'],split:['split','separate','divide'],rotate:['rotate','sideways','upside down'],watermark:['watermark'],pdftophoto:['pdf to photo','pdf to image','pdf to jpg'],pdftext:['pdf to text','extract text'],pdfword:['pdf to word','word'],pdfexcel:['pdf to excel','excel','spreadsheet'],ocr:['ocr','scan','handwriting','photo to text','image to text'],protect:['protect','password','lock'],unlock:['unlock','locked pdf'],sign:['sign','signature'],redact:['redact','aadhaar','mask','hide number'],removemeta:['metadata','remove metadata'],delpages:['delete page','remove page','reorder'],pdfeditor:['edit pdf','editor','highlight'],photopdf:['photo to pdf','image to pdf','jpg to pdf'],scan:['scan'],photocompress:['photo compress','compress photo','compress image','reduce photo'],photoconvert:['convert photo','jpg to png','png to jpg','webp'],photoresize:['resize photo','resize image'],enhancer:['enhance','brighten','dull photo','improve photo'],heic:['heic','iphone photo'],formphoto:['passport photo','form photo','photo size','upsc photo','ssc photo'],examphoto:['exam photo','signature size'],hindifont:['hindi font','kruti'],qr:['qr','upi'],officepdf:['word to pdf','excel to pdf','ppt to pdf','office to pdf'],resume:['resume','cv']};
-  const scored=TOOLS.map(t=>{let sc=0;const hay=(t.name+' '+t.desc).toLowerCase();(keys[t.id]||[]).forEach(k=>{if(s.includes(k))sc+=3;});s.split(/\s+/).forEach(w=>{if(w.length>3&&hay.includes(w))sc+=1;});return {t,sc};}).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,3);
+  const toks=((q||'').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu)||[]).filter(w=>w.length>1);
+  if(!toks.length)return [];
+  // token sets per tool: English + Hinglish + Hindi (order-insensitive, bag-of-words)
+  const KW={
+   merge:['merge','join','combine','jodna','jodo','ek','saath','milana'],
+   compress:['compress','smaller','shrink','reduce','chota','chhota','chhoto','kam','size','छोटा'],
+   exactkb:['exact','kb','target','limit','200kb','size'],
+   split:['split','separate','divide','alag','todna','tukde'],
+   rotate:['rotate','sideways','ulta','seedha','ghumana','rotation'],
+   watermark:['watermark'],
+   pdftophoto:['photo','image','jpg','png','picture','tasveer','फोटो'],
+   pdftext:['text','extract','nikalna','likha'],
+   pdfword:['word','doc','docx'],
+   pdfexcel:['excel','spreadsheet','sheet','xlsx','csv','hisab','हिसाब'],
+   ocr:['ocr','scan','handwriting','text','photo','image','likha','padhna','पढ़ना','हस्तलिखित'],
+   protect:['protect','password','lock','band','secure'],
+   unlock:['unlock','locked','kholo','password'],
+   sign:['sign','signature','hastakshar','dastakhat'],
+   redact:['redact','aadhaar','aadhar','mask','hide','chhupana','number','आधार'],
+   removemeta:['metadata','meta','remove'],
+   delpages:['delete','remove','page','reorder','hatana'],
+   pdfeditor:['edit','editor','highlight','badlo','change','edit'],
+   photopdf:['photo','image','jpg','pdf','tasveer','फोटो'],
+   scan:['scan','scanner'],
+   photocompress:['photo','image','compress','smaller','chota','chhota','छोटा','फोटो'],
+   photoconvert:['convert','jpg','png','webp','badlo'],
+   photoresize:['resize','size','px','pixel','chota','bada'],
+   enhancer:['enhance','brighten','bright','dull','saaf','clear','improve','quality'],
+   heic:['heic','iphone','apple'],
+   formphoto:['passport','photo','form','upsc','ssc','pan','size','फोटो','पासपोर्ट'],
+   examphoto:['exam','photo','signature','upsc','ssc','passport','फोटो'],
+   hindifont:['hindi','font','kruti','krutidev','unicode','हिंदी'],
+   qr:['qr','upi','code','payment'],
+   officepdf:['word','excel','ppt','office','docx','xlsx'],
+   resume:['resume','cv','naukri','job']};
+  const scored=TOOLS.map(t=>{
+    const hay=(t.name+' '+t.desc).toLowerCase();
+    const keys=KW[t.id]||[];
+    let sc=0;
+    toks.forEach(w=>{ if(keys.includes(w))sc+=3; else if(hay.includes(w))sc+=1; });
+    // noun bonus: query mentions the tool's own name words
+    t.name.toLowerCase().split(/\s+/).forEach(w=>{if(w.length>3&&toks.includes(w))sc+=2;});
+    return {t,sc};
+  }).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,3);
   return scored;
 }
 function renderAiResults(q){
@@ -605,9 +670,9 @@ function saveSettings(){
     daily:$$('#setDaily input:checked').map(i=>i.value),
     plan:$('#setPlan').value};
   saveProfile(p);
-  const u=JSON.parse(localStorage.getItem('tkp-user')||'null')||{};
-  if(p.name){u.name=p.name;localStorage.setItem('tkp-user',JSON.stringify(u));$('#loginBtn').innerHTML='👤 '+p.name.split(' ')[0];}
-  $('#settingsMsg').textContent='Saved on this device ✓ — For You and My Space are updated.';
+  // NOTE: Settings deliberately does NOT create a tkp-user login — a typed name
+  // must never grant unlimited downloads (that would bypass the free limit).
+  $('#settingsMsg').textContent='Saved on this device ✓ — For You and My Space are updated. (Settings does not log you in — use Login for extra downloads.)';
   renderGrids();renderMySpace();
 }
 function renderMySpace(){
@@ -627,8 +692,8 @@ function renderMySpace(){
 }
 /* ---------- wire up ---------- */
 async function init(){
-  await loadConfig();
   renderFree();renderGrids();renderPlans();renderBanners();restartBannerTimer();
+  loadConfig().then(()=>{renderFree();renderPlans();renderBanners();}); // config arrives later, never blocks first paint
   $('#bannerPrev').onclick=()=>{const bs=getBanners();bannerIdx=(bannerIdx-1+bs.length)%bs.length;renderBanners();restartBannerTimer();};
   $('#bannerNext').onclick=()=>{const bs=getBanners();bannerIdx=(bannerIdx+1)%bs.length;renderBanners();restartBannerTimer();};
   $$('#tabBar .tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
@@ -648,12 +713,17 @@ async function init(){
   $('#langSel').onchange=e=>applyLang(e.target.value);
   $('#themeSel').onchange=e=>applyTheme(e.target.value);
   const u=JSON.parse(localStorage.getItem('tkp-user')||'null');if(u)$('#loginBtn').innerHTML='👤 '+u.name.split(' ')[0];
+  $$('#loginPanel [data-login-theme]').forEach(b=>b.onclick=()=>setLoginTheme(b.dataset.loginTheme));
+  const lc=$('#loginCard');
+  if(lc){lc.addEventListener('mousemove',e=>{if(($('#loginPanel').dataset.logintheme||'tilt')!=='tilt')return;const r=lc.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-0.5,y=(e.clientY-r.top)/r.height-0.5;lc.style.transform=`perspective(900px) rotateY(${x*10}deg) rotateX(${-y*10}deg)`;});
+  lc.addEventListener('mouseleave',()=>{lc.style.transform='';});}
+  const lclose=$('#loginClose');if(lclose)lclose.onclick=()=>$('#loginPanel').classList.add('hidden');
   $('#loginBtn').onclick=showLogin;
   $('#heroLoginBtn').onclick=showLogin;
   $('#footerLoginBtn').onclick=showLogin;
   $('#doLogin').onclick=doLogin;
   $('#createAccountBtn').onclick=doLogin;
-  $('#backBtn').onclick=()=>{$('#workbench').classList.add('hidden');$('#tools').classList.remove('hidden');};
+  $('#backBtn').onclick=()=>showTab(currentTab);
   $('#chooseBtn').onclick=()=>$('#fileInput').click();
   $('#dropZone').onclick=e=>{if(e.target.id!=='chooseBtn')$('#fileInput').click();};
   $('#fileInput').onchange=e=>{files=[...e.target.files];showFiles();};

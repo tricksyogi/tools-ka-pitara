@@ -111,3 +111,29 @@ footer{text-align:center;color:var(--muted);padding:24px 16px;font-size:14px}
 .plan-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center}
 .plan-card h3{margin:0 0 6px}
 .plan-price{font-size:24px;font-weight:700;color:var(--accent)}
+
+/* ---- v2.2: animated login — 3 moving themes, user picks (Pinterest 3D login idea) ---- */
+.login-overlay{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.login-overlay[data-logintheme="tilt"]{background:linear-gradient(120deg,#0d1117,#1a2340,#0d1117);background-size:300% 300%;animation:loginGradient 9s ease infinite}
+.login-overlay[data-logintheme="neon"]{background:linear-gradient(120deg,#12041f,#3b0764,#0e7490,#12041f);background-size:300% 300%;animation:loginGradient 7s ease infinite}
+.login-overlay[data-logintheme="pitara"]{background:linear-gradient(120deg,#1d0f14,#3d2129,#0d1117,#1d0f14);background-size:300% 300%;animation:loginGradient 11s ease infinite}
+@keyframes loginGradient{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.login-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.login-bg .blob{position:absolute;font-size:34px;opacity:.7;animation:blobFloat 6s ease-in-out infinite}
+.login-bg .b1{top:12%;left:8%}.login-bg .b2{top:20%;right:10%;animation-delay:1s}.login-bg .b3{bottom:18%;left:14%;animation-delay:2s}.login-bg .b4{bottom:12%;right:8%;animation-delay:.5s}.login-bg .b5{top:55%;left:45%;animation-delay:1.5s;font-size:26px}
+@keyframes blobFloat{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-22px) rotate(8deg)}}
+.login-bg .orb{position:absolute;border-radius:50%;filter:blur(2px);opacity:.5;animation:orbDrift 8s ease-in-out infinite}
+.login-bg .o1{width:120px;height:120px;background:#f5a623;top:8%;right:22%}
+.login-bg .o2{width:80px;height:80px;background:#4da3ff;bottom:10%;left:20%;animation-delay:2s}
+.login-bg .o3{width:60px;height:60px;background:#4caf50;top:60%;right:30%;animation-delay:1s}
+@keyframes orbDrift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(24px,-18px) scale(1.15)}}
+.login-card{position:relative;z-index:2;width:min(430px,100%);background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5);transition:transform .15s ease;animation:cardIn .45s ease}
+@keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+.login-overlay[data-logintheme="neon"] .login-card{background:rgba(22,27,34,.72);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.25);box-shadow:0 0 0 2px rgba(245,166,35,.35),0 20px 50px rgba(0,0,0,.5)}
+.login-overlay[data-logintheme="pitara"] .login-card{animation:cardIn .45s ease,pitaraBounce 3s ease-in-out 1s infinite}
+@keyframes pitaraBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.login-card input{display:block;width:100%;margin:8px 0}
+.login-close{position:absolute;top:10px;right:10px}
+.login-themes{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+.login-themes .btn.active{background:var(--accent);color:#111;border-color:var(--accent);font-weight:700}
+@media (prefers-reduced-motion: reduce){.login-bg .blob,.login-bg .orb,.login-overlay,.login-card{animation:none!important}}
