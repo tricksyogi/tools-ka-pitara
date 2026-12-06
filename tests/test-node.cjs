@@ -80,6 +80,34 @@ eval(helpers); // defines loadPdf, pdfText, textToPdf, stripMetadata, md5hex, rc
   const edDoc = await PDFDocument.load(edBytes);
   check('PDF Editor (add text, re-open)', edDoc.getPageCount() === 1, 'saved + reloaded OK');
 
+  // 8. v2.6.4 — QR Maker must not be blocked by the file guard (no-file tool)
+  const CLIENT = fs.readFileSync('/home/hatch/workspace/tools-ka-pitara/supabase/client.js', 'utf8');
+  const hasNoFile = /NO_FILE_TOOLS\s*=\s*new Set\(\[.*'qr'.*'hindifont'.*\]\)/.test(APP);
+  const guardExempts = /!files\.length\s*&&\s*!\s*\(\s*currentTool\s*&&\s*NO_FILE_TOOLS\.has\(currentTool\.id\)\s*\)/.test(APP);
+  check('v2.6.4 QR: processTool file guard exempts no-file tools (qr, hindifont)', hasNoFile && guardExempts, hasNoFile ? 'guard exempts NO_FILE_TOOLS' : 'NO_FILE_TOOLS set missing');
+  check('v2.6.4 QR: missing qrcode library shows a message instead of throwing', /typeof qrcode\s*===\s*'undefined'/.test(APP) && /QR library load nahi hui/.test(APP), 'typeof qrcode guard present');
+
+  // 9. v2.6.4 — limit message localised in all 6 languages, wired to renderFree + download
+  const langs = ['en', 'hi', 'hing', 'ur', 'pa', 'fr'];
+  const limitBlock = APP.slice(APP.indexOf('const LIMITMSG='), APP.indexOf('function limitMsg'));
+  const langsOk = langs.every(l => new RegExp('^' + l + ':', 'm').test(limitBlock) && limitBlock.includes(l + ':'));
+  const limitFnOk = /function limitMsg\(\)\{const l=localStorage\.getItem\('tkp-lang'\)/.test(APP);
+  check('v2.6.4 limit: message localised in all 6 languages (en/hi/hing/ur/pa/fr)', langsOk && limitFnOk, langsOk ? 'LIMITMSG covers ' + langs.join('/') : 'LIMITMSG missing a language');
+  const renderFreeOk = /const left=freeLeft\(\);[\s\S]*?#limitNote[\s\S]*?#downloadBtn[\s\S]*?disabled=\(left===0\)\|\|dlBusy/.test(APP);
+  check('v2.6.4 limit: renderFree() shows #limitNote and disables Download at 0', renderFreeOk, 'limitNote toggle + disabled=(left===0)||dlBusy');
+  const finallyOk = /finally\{dlBusy=false;renderFree\(\);/.test(APP) && !/finally\{if\(btn\)btn\.disabled=false;\}/.test(APP);
+  check('v2.6.4 limit: download finally restores via renderFree() (no blind re-enable)', finallyOk, 'finally{dlBusy=false;renderFree();}');
+  const htmlOk = ['index.html', 'pdf-tools.html', 'photo-tools.html', 'exam-india.html', 'myspace.html']
+    .every(f => fs.readFileSync('/home/hatch/workspace/tools-ka-pitara/' + f, 'utf8').includes('id="limitNote"'));
+  const cssOk = fs.readFileSync('/home/hatch/workspace/tools-ka-pitara/style.css', 'utf8').includes('.btn:disabled') &&
+    fs.readFileSync('/home/hatch/workspace/tools-ka-pitara/style.css', 'utf8').includes('.limit-note');
+  check('v2.6.4 limit: #limitNote element on all 5 workbench pages + disabled CSS', htmlOk && cssOk, htmlOk ? '5 pages + style.css' : 'limitNote missing somewhere');
+
+  // 10. v2.6.4 — confirmation email must redirect to the site directory, not the Pages root
+  const redirectOk = /emailRedirectTo:\s*dir/.test(CLIENT) && /pathname\.replace\(\/\[\^\/\]\*\$\/, ''\)/.test(CLIENT) &&
+    /sb\.auth\.signUp\(\{ email, password, options: \{ emailRedirectTo: dir \} \}\)/.test(CLIENT);
+  check('v2.6.4 confirm: sbSignUp passes emailRedirectTo = page directory', redirectOk, 'signUp({ email, password, options: { emailRedirectTo: dir } })');
+
   console.log('\n' + results.filter(r => r.ok).length + '/' + results.length + ' node tests passed');
   fs.writeFileSync('/tmp/tkp-test/node-results.json', JSON.stringify(results, null, 2));
 })().catch(e => { console.error('HARNESS ERROR', e); process.exit(1); });

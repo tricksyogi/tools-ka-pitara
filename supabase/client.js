@@ -43,8 +43,21 @@ function sbIstToday() {
 }
 
 /* ---------- auth (Supabase Auth holds passwords; we never see them) ---------- */
+/* v2.6.4: explicit emailRedirectTo. Without it Supabase falls back to the
+ * dashboard Site URL, and the confirmation link landed on the GitHub Pages
+ * ROOT (tricksyogi.github.io/ -> 404) instead of the site. The directory
+ * of the page the user signed up from IS the site root on Pages
+ * (…/tools-ka-pitara/), so the link now lands there. That URL must stay
+ * allowlisted in Dashboard -> Authentication -> URL Configuration ->
+ * Redirect URLs, or Supabase ignores it and falls back to Site URL. */
 async function sbSignUp(email, password, name, callName) {
-  const { data, error } = await sb.auth.signUp({ email, password });
+  const dir = window.location.origin + window.location.pathname.replace(/[^/]*$/, '');
+  /* NOTE: supabase-js v2.120 takes ONE argument — options nest inside the
+     credentials object. The old two-arg form signUp({email,password},
+     {emailRedirectTo}) is silently ignored by this version (verified in
+     the bundled auth-js: signUp destructures {email,password,options}),
+     so a top-level second argument would send NO redirect_to at all. */
+  const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: dir } });
   if (error) throw error;
   if (data.user) {
     const { error: pErr } = await sb.from('profiles').upsert({ id: data.user.id, email, name, call_name: callName });

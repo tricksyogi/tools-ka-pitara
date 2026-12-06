@@ -290,11 +290,30 @@ function useFree(){const s=safeParseObject('tkp-free');const day=istToday();cons
 function renderFree(){const fc=$('#freeCount');if(fc)fc.textContent=freeLeft();const fl=document.querySelector('[data-i18n=freeline]');if(fl)fl.textContent=freelineText(localStorage.getItem('tkp-lang')||'en');
   const n=CONFIG.freePerDay||3;
   const ff=$('#footerFree');if(ff)ff.textContent='Tools Ka Pitara — free '+n+' downloads/day. Files never leave your device. Made for daily use in India.';
-  const en=document.querySelector('[data-i18n=extnote]');if(en)en.textContent=en.textContent.replace(/\b3\b/,String(n));}
+  const en=document.querySelector('[data-i18n=extnote]');if(en)en.textContent=en.textContent.replace(/\b3\b/,String(n));
+  /* v2.6.4: visible limit state — the message shows and Download goes
+     disabled while 0 are left. dlBusy (in-flight download) also keeps it
+     disabled so renderFree() can never re-enable the button mid-flight
+     and break the double-click guard in downloadResult(). */
+  const left=freeLeft();
+  const ln=$('#limitNote');if(ln){if(left===0){ln.textContent=limitMsg();ln.classList.remove('hidden');}else{ln.textContent='';ln.classList.add('hidden');}}
+  const db=$('#downloadBtn');if(db)db.disabled=(left===0)||dlBusy;}
 /* Pro exists only once the owner actually prices it (config.json). Until
    then the limit message must not sell a product that does not exist. */
 function proAvailable(){const p=CONFIG.plans||{};return [p.proMonthly&&p.proMonthly.price,p.proYearly&&p.proYearly.price].some(v=>v!==null&&v!==undefined&&v!=='');}
-function limitMsg(){return 'Aaj ke '+(CONFIG.freePerDay||3)+' free download khatam. '+(proAvailable()?'Pro lo ya kal phir try karo.':'Kal phir try karo.');}
+/* v2.6.4: limit message in the user's language (all 6 languages, same
+   pattern as FREELINE). The old Hinglish-only alert was missed, so the
+   message now ALSO shows in-page at #limitNote and the Download button
+   goes disabled while at 0 — the alert stays as a second channel. */
+const LIMITMSG={
+en:n=>'Today\u2019s '+n+' free downloads are used up. Try again tomorrow after midnight.',
+hi:n=>'Aaj ke '+n+' free download khatam ho gaye. Kal raat 12 baje ke baad phir try karo.',
+hing:n=>'Aaj ke '+n+' free download khatam. Kal raat 12 baje ke baad phir try karo.',
+ur:n=>'Aaj ke '+n+' muft download khatam ho gaye. Kal raat 12 baje ke baad phir try karen.',
+pa:n=>'Aaj de '+n+' muft download khatam ho gaye. Kal raat 12 baje ton baad phir try karo.',
+fr:n=>'Aaj ke '+n+' free download khatam, dost. Kal raat 12 baje ke baad phir try kar, dost.'};
+const LIMITPRO={en:'Get Pro for unlimited downloads.',hi:'Pro lo — unlimited downloads.',hing:'Pro lo — unlimited downloads.',ur:'Pro lein — unlimited downloads.',pa:'Pro lo — unlimited downloads.',fr:'Pro le le, dost — unlimited downloads.'};
+function limitMsg(){const l=localStorage.getItem('tkp-lang')||'en';const base=(LIMITMSG[l]||LIMITMSG.en)(CONFIG.freePerDay||3);return proAvailable()?base+' '+(LIMITPRO[l]||LIMITPRO.en):base;}
 /* The free limit applies to EVERYONE on the free plan — logged in or not.
    (v2.5 bug: any logged-in user bypassed it entirely, so the limit was
    anonymous-only.) A verified Pro plan is the only bypass, and only the
@@ -303,6 +322,7 @@ function canDownload(){if(freeLeft()>0)return true;alert(limitMsg());return fals
 
 /* ---------- state ---------- */
 let files=[], currentTool=null, resultBlob=null, resultName='output', resultText='';
+let dlBusy=false; // v2.6.4: true while a download is in flight (double-click guard; renderFree() honours it)
 /* v2.6.1 blank-guard: a corrupt localStorage value must never kill init —
    bad JSON falls back to empty instead of throwing at load. */
 function safeParseArray(key){ try{ const v=JSON.parse(localStorage.getItem(key)||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
@@ -422,11 +442,13 @@ function setResult(blob,name,text,imgUrl){
   const ta=$('#resultArea');if(text){ta.classList.remove('hidden');ta.value=text;}else ta.classList.add('hidden');
   const im=$('#resultImg');if(imgUrl){im.classList.remove('hidden');im.src=imgUrl;}else im.classList.add('hidden');
   $('#dlNote').textContent='Download uses 1 free (today: '+freeLeft()+' left).';
+  renderFree(); // v2.6.4: refresh limit note + Download disabled state for this result
 }
 async function downloadResult(){
   if(!requireLogin())return; // soft gate: no download without login
   if(!resultBlob)return;
   const btn=$('#downloadBtn');if(btn)btn.disabled=true; // in-flight guard: no double-click double-download
+  dlBusy=true;
   try{
     /* Supabase users: the download count lives in the DB (pitara.usage_daily),
        so the 3/day limit follows the user across devices. The DB call throws
@@ -443,7 +465,10 @@ async function downloadResult(){
         const a=document.createElement('a');a.href=URL.createObjectURL(resultBlob);a.download=resultName;a.click();
         return;
       }catch(e){
-        if(/free daily limit/i.test(e.message||'')){alert(limitMsg());return;}
+        /* v2.6.4: the server just said 0 are left — sync the cache so the
+           in-page limit message shows and Download stays disabled even if
+           the cached counter was stale. */
+        if(/free daily limit/i.test(e.message||'')){sbFreeLeft=0;renderFree();alert(limitMsg());return;}
         alert('Download count save nahi ho paya — dobara try karo. (Download block kar diya gaya hai, free download waste nahi hua.)');
         return;
       }
@@ -451,7 +476,7 @@ async function downloadResult(){
     if(!canDownload())return;
     track('download',currentTool&&currentTool.id);useFree();
     const a=document.createElement('a');a.href=URL.createObjectURL(resultBlob);a.download=resultName;a.click();
-  }finally{if(btn)btn.disabled=false;}
+  }finally{dlBusy=false;renderFree(); /* v2.6.4: renderFree() — not a blind re-enable — restores the button only if downloads remain */}
 }
 function progress(p,t){$('#progress').classList.remove('hidden');$('#barFill').style.width=(p*100)+'%';$('#progText').textContent=t||'';}
 function doneProgress(){$('#progress').classList.add('hidden');}
@@ -642,9 +667,14 @@ async function protectPdf(bytes,password){
 }
 
 /* ---------- main process dispatcher ---------- */
+/* v2.6.4: tools that need NO file — QR Maker builds from typed text, Hindi
+   Font Fix converts pasted text. The file guard below used to block both:
+   QR's Process did nothing (just the "choose a file" alert) even though
+   its branch never touches files. */
+const NO_FILE_TOOLS=new Set(['qr','hindifont']);
 async function processTool(){
   if(!requireLogin())return; // soft gate: no processing without login
-  if(!files.length){alert('Pehle file choose karo.');return;}
+  if(!files.length&&!(currentTool&&NO_FILE_TOOLS.has(currentTool.id))){alert('Pehle file choose karo.');return;}
   const id=currentTool.id;
   /* v2.6.1 blank-guard: never run a PDF tool with a dead PDF CDN — the
      friendly message below replaces a cryptic 'PDFDocument is not defined'. */
@@ -765,7 +795,8 @@ async function processTool(){
       const b=Array.isArray(blob)?blob[0]:blob;setResult(b,'converted.jpg','HEIC → JPG done.');
     }
     else if(id==='qr'){
-      const txt=$('#optQr')?.value||'https://roastmyresume.site';const qr=qrcode(0,'M');qr.addData(txt);qr.make();
+      if(typeof qrcode==='undefined'){alert('QR library load nahi hui — internet check karo, page reload karo, phir try karo.');return;}
+      const txt=($('#optQr')?.value||'').trim()||'https://roastmyresume.site';const qr=qrcode(0,'M');qr.addData(txt);qr.make();
       const c=document.createElement('canvas');const n=qr.getModuleCount(),cell=8;c.width=c.height=n*cell;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';
       for(let r=0;r<n;r++)for(let col=0;col<n;col++)if(qr.isDark(r,col))x.fillRect(col*cell,r*cell,cell,cell);
       const blob=await new Promise(r=>c.toBlob(r,'image/png'));setResult(blob,'qr.png','QR code for: '+txt,c.toDataURL());
