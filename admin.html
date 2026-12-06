@@ -156,8 +156,8 @@ function renderAll(){
   const user=get('tkp-user',null);
   const opens=a.events?.open||0, dls=a.events?.download||0, favsN=a.events?.fav||0;
   const tools=a.tools||{};
-  const score=v=>(typeof v==='object'&&v)?((v.open||0)+(v.download||0)):((+v)||0);
-  const breakdown=v=>(typeof v==='object'&&v)?('open '+(v.open||0)+' · downloads '+(v.download||0)+' · fav '+(v.fav||0)):('opens '+((+v)||0));
+  const score=v=>(v&&typeof v==='object')?((v.open||0)+(v.download||0)):((+v)||0);
+  const breakdown=v=>(v&&typeof v==='object')?('open '+(v.open||0)+' · downloads '+(v.download||0)+' · fav '+(v.fav||0)):('opens '+((+v)||0));
   const topTool=Object.entries(tools).sort((x,y)=>score(y[1])-score(x[1]))[0];
   const users=(user||prof.name)?1:0;
   $('#statGrid').innerHTML=[

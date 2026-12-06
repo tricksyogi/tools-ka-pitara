@@ -21,7 +21,7 @@ pa:n=>'ਰੋਜ਼ '+n+' ਮੁਫ਼ਤ ਡਾਊਨਲੋਡ। ਰਾਤ 12 
 function freelineText(l){return (FREELINE[l]||FREELINE.en)(CONFIG.freePerDay||3);}
 function applyLang(l){const d=I18N[l]||I18N.en;const htmlLang={en:'en',hi:'hi',hing:'en',ur:'ur',pa:'pa'}[l]||'en';document.documentElement.lang=htmlLang;document.documentElement.dir=l==='ur'?'rtl':'ltr';$$('[data-i18n]').forEach(e=>{const k=e.dataset.i18n;if(d[k])e.textContent=d[k];});
   const fl=document.querySelector('[data-i18n=freeline]');if(fl)fl.textContent=freelineText(l);
-  localStorage.setItem('tkp-lang',l);}
+  localStorage.setItem('tkp-lang',l);renderFree(); /* keeps footer/extnote on CONFIG.freePerDay after a language switch */}
 function applyTheme(t){document.body.dataset.theme=t;localStorage.setItem('tkp-theme',t);}
 
 /* ---------- site config: plans / prices / banners live in config.json ----------
