@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tools Ka Pitara — Free PDF & Photo Tools</title>
+<meta name="description" content="Tools Ka Pitara: free PDF & photo tools in your browser. Merge, compress, OCR, photo to PDF, form photo size, PDF editor and more. No upload to any server — everything runs on your device.">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+</head>
+<body data-theme="dark">
+<header class="topbar">
+  <div class="brand">
+    <div class="pitara" id="pitaraLogo" title="Tools Ka Pitara">
+      <div class="pitara-lid">🧺</div>
+      <div class="pitara-tools"><span>📄</span><span>🖼️</span><span>🔍</span><span>✂️</span></div>
+    </div>
+    <div>
+      <h1>Tools Ka Pitara</h1>
+      <p class="tagline" data-i18n="tagline">Sab tools, ek pitara — free, fast, private</p>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="free-ring" id="freeRing" title="Free downloads today"><span id="freeCount">3</span></div>
+    <select id="langSel" aria-label="Language">
+      <option value="en">English</option>
+      <option value="hi">हिन्दी</option>
+      <option value="hing">Hinglish</option>
+      <option value="ur">اردو</option>
+      <option value="pa">ਪੰਜਾਬੀ</option>
+    </select>
+    <select id="themeSel" aria-label="Theme">
+      <option value="dark">Dark</option>
+      <option value="light">Light</option>
+      <option value="midnight">Midnight Blue</option>
+      <option value="forest">Forest</option>
+      <option value="sunset">Sunset</option>
+    </select>
+    <button id="loginBtn" class="btn small login-btn">🔐 <span data-i18n="login">Login</span></button>
+  </div>
+</header>
+
+<div class="free-line" data-i18n="freeline">Har download = 1 free, roz raat 12 baje reset; 3 ke baad login/Pro.</div>
+
+<section class="hero">
+  <h2 data-i18n="hero">PDF aur Photo ke saare kaam, ek jagah — bina upload ke</h2>
+  <p data-i18n="herosub">Files aapke device se kabhi bahar nahi jaati. Merge, compress, OCR, form photo — sab browser me.</p>
+  <div class="hero-cta">
+    <a class="btn primary" href="#tools" data-i18n="start">Tools dekho ↓</a>
+    <button class="btn" id="heroLoginBtn">🔐 Login / Sign up</button>
+    <a class="btn" href="extension/tools-ka-pitara-extension.zip" download>🧩 Chrome Extension — Free Download</a>
+  </div>
+  <p class="ext-note" data-i18n="extnote">Free manual install, no Web Store fee. Same login, same 3 free/day.</p>
+</section>
+
+<main id="tools">
+  <h2 class="section-title">⭐ <span data-i18n="mostused">Sabse zyada use hone wale</span></h2>
+  <div class="tool-grid" id="mostUsed"></div>
+
+  <h2 class="section-title">📄 <span data-i18n="pdftools">PDF Tools</span></h2>
+  <div class="tool-grid" id="pdfGrid"></div>
+
+  <h2 class="section-title">🖼️ <span data-i18n="phototools">Photo Tools</span></h2>
+  <div class="tool-grid" id="photoGrid"></div>
+
+  <h2 class="section-title">🇮🇳 <span data-i18n="indiaspecial">Exam &amp; India Special</span></h2>
+  <div class="tool-grid" id="indiaGrid"></div>
+
+  <h2 class="section-title">🔧 <span data-i18n="moretools">More Tools</span></h2>
+  <div class="tool-grid" id="moreGrid"></div>
+
+  <div id="favs" class="hidden"><h2 class="section-title">⭐ Favourites</h2><div class="tool-grid" id="favGrid"></div></div>
+  <div id="recents" class="hidden"><h2 class="section-title">🕐 Recent Tools</h2><div class="tool-grid" id="recentGrid"></div></div>
+</main>
+
+<section id="workbench" class="workbench hidden">
+  <button class="btn small" id="backBtn">← Back</button>
+  <h2 id="wbTitle"></h2>
+  <p id="wbDesc" class="muted"></p>
+  <p id="wbNote" class="note hidden"></p>
+  <div id="wbOptions"></div>
+  <div class="drop" id="dropZone">
+    <div class="cam">📷</div>
+    <p data-i18n="drop">Tap to choose a file, or drop it here</p>
+    <input type="file" id="fileInput" hidden multiple>
+    <button class="btn" id="chooseBtn">Choose file</button>
+  </div>
+  <div id="fileList"></div>
+  <div id="ocrExtra" class="hidden">
+    <label>Text language
+      <select id="ocrLang">
+        <option value="hin+eng" selected>Hindi + English (hin+eng)</option>
+        <option value="eng">English only</option>
+        <option value="hin">Hindi only</option>
+        <option value="urd">Urdu</option>
+        <option value="pan">Punjabi</option>
+        <option value="urd+eng">Urdu + English</option>
+        <option value="pan+eng">Punjabi + English</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="autoRotate" checked> Auto-detect rotation</label>
+    <div class="rotate-row">
+      <button class="btn small" data-rot="-90">⟲ 90°</button>
+      <button class="btn small" data-rot="90">⟳ 90°</button>
+      <button class="btn small" data-rot="180">180°</button>
+      <button class="btn small" data-rot="0">0°</button>
+    </div>
+    <p class="muted">Preview — check the text is upright, then press Process</p>
+    <canvas id="ocrPreview" class="preview"></canvas>
+  </div>
+  <button class="btn primary big" id="processBtn">Process</button>
+  <div id="progress" class="hidden"><div class="bar"><div id="barFill"></div></div><p id="progText"></p></div>
+  <div id="result" class="hidden">
+    <h3>✅ Done!</h3>
+    <div id="resultText"></div>
+    <textarea id="resultArea" class="hidden" rows="10"></textarea>
+    <img id="resultImg" class="hidden preview" alt="result preview">
+    <br><button class="btn primary" id="downloadBtn">⬇ Download</button>
+    <p class="muted" id="dlNote"></p>
+  </div>
+</section>
+
+<section class="login hidden" id="loginPanel">
+  <h2>🔐 Login</h2>
+  <p class="muted">Static version: login is stored only on this device (localStorage). There is no server and no owner user-list in this build — the Muse app version keeps the registered-users list.</p>
+  <input id="loginName" placeholder="Your name">
+  <input id="loginEmail" placeholder="Email">
+  <input id="loginPhone" placeholder="Phone (optional)">
+  <button class="btn primary big" id="createAccountBtn">Create account</button>
+  <button class="btn primary" id="doLogin">Login / Create account</button>
+  <p id="loginMsg"></p>
+</section>
+
+<footer>
+  <p>Tools Ka Pitara — free 3 downloads/day. Files never leave your device. Made for daily use in India.</p>
+  <p><button class="btn small" id="footerLoginBtn">🔐 Login / Sign up</button></p>
+  <p><a href="https://roastmyresume.site" target="_blank" rel="noopener">Resume banwana hai? → RoastMyResume</a></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

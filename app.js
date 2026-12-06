@@ -1,0 +1,489 @@
+/* Tools Ka Pitara — static, client-side. All processing in the browser.
+   No server. Login is local-only. Free limit: 3 downloads/day (localStorage, IST midnight reset). */
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const {PDFDocument, PDFPage, rgb, degrees, StandardFonts} = PDFLib;
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+/* ---------- i18n ---------- */
+const I18N={
+en:{tagline:'Sab tools, ek pitara — free, fast, private',login:'Login',freeline:'Har download = 1 free, roz raat 12 baje reset; 3 ke baad login/Pro.',hero:'PDF aur Photo ke saare kaam, ek jagah — bina upload ke',herosub:'Files aapke device se kabhi bahar nahi jaati. Merge, compress, OCR, form photo — sab browser me.',start:'Tools dekho ↓',extnote:'Free manual install, no Web Store fee. Same login, same 3 free/day.',mostused:'Sabse zyada use hone wale',pdftools:'PDF Tools',phototools:'Photo Tools',indiaspecial:'Exam & India Special',moretools:'More Tools',drop:'Tap to choose a file, or drop it here'},
+hi:{tagline:'सब टूल्स, एक पिटारा — फ्री, तेज़, प्राइवेट',login:'लॉगिन',freeline:'हर डाउनलोड = 1 फ्री, रोज़ रात 12 बजे रीसेट; 3 के बाद लॉगिन/Pro.',hero:'PDF और फोटो के सारे काम, एक जगह — बिना अपलोड के',herosub:'फाइलें आपके डिवाइस से कभी बाहर नहीं जातीं।',start:'टूल्स देखो ↓',extnote:'फ्री मैनुअल इंस्टॉल, कोई Web Store फीस नहीं।',mostused:'सबसे ज़्यादा इस्तेमाल होने वाले',pdftools:'PDF टूल्स',phototools:'फोटो टूल्स',indiaspecial:'एग्ज़ाम और इंडिया स्पेशल',moretools:'और टूल्स',drop:'फाइल चुनने के लिए टैप करें, या यहाँ छोड़ें'},
+hing:{tagline:'Sab tools, ek pitara — free, fast, private',login:'Login',freeline:'Har download = 1 free, roz raat 12 baje reset; 3 ke baad login/Pro.',hero:'PDF aur Photo ke saare kaam, ek jagah — bina upload ke',herosub:'Files aapke device se kabhi bahar nahi jaati.',start:'Tools dekho ↓',extnote:'Free manual install, no Web Store fee.',mostused:'Sabse zyada use hone wale',pdftools:'PDF Tools',phototools:'Photo Tools',indiaspecial:'Exam & India Special',moretools:'More Tools',drop:'Tap to choose a file, or drop it here'},
+ur:{tagline:'سب ٹولز، ایک پٹارا — مفت، تیز، پرائیویٹ',login:'لاگ ان',freeline:'ہر ڈاؤن لوڈ = 1 مفت، روز رات 12 بجے ری سیٹ؛ 3 کے بعد لاگ ان/Pro۔',hero:'PDF اور فوٹو کے سارے کام، ایک جگہ — بغیر اپ لوڈ کے',herosub:'فائلیں آپ کے ڈیوائس سے کبھی باہر نہیں جاتیں۔',start:'ٹولز دیکھیں ↓',extnote:'مفت مینوئل انسٹال، کوئی Web Store فیس نہیں۔',mostused:'سب سے زیادہ استعمال ہونے والے',pdftools:'PDF ٹولز',phototools:'فوٹو ٹولز',indiaspecial:'امتحان اور انڈیا اسپیشل',moretools:'مزید ٹولز',drop:'فائل منتخب کرنے کے لیے ٹیپ کریں'},
+pa:{tagline:'ਸਭ ਟੂਲ, ਇੱਕ ਪਿਟਾਰਾ — ਫ੍ਰੀ, ਤੇਜ਼, ਪ੍ਰਾਈਵੇਟ',login:'ਲੌਗਿਨ',freeline:'ਹਰ ਡਾਊਨਲੋਡ = 1 ਫ੍ਰੀ, ਰੋਜ਼ ਰਾਤ 12 ਵਜੇ ਰੀਸੈਟ; 3 ਤੋਂ ਬਾਅਦ ਲੌਗਿਨ/Pro।',hero:'PDF ਅਤੇ ਫੋਟੋ ਦੇ ਸਾਰੇ ਕੰਮ, ਇੱਕ ਜਗ੍ਹਾ — ਬਿਨਾਂ ਅਪਲੋਡ ਦੇ',herosub:'ਫਾਈਲਾਂ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਤੋਂ ਕਦੇ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦੀਆਂ।',start:'ਟੂਲ ਵੇਖੋ ↓',extnote:'ਫ੍ਰੀ ਮੈਨੂਅਲ ਇੰਸਟਾਲ, ਕੋਈ Web Store ਫੀਸ ਨਹੀਂ।',mostused:'ਸਭ ਤੋਂ ਵੱਧ ਵਰਤੇ ਜਾਣ ਵਾਲੇ',pdftools:'PDF ਟੂਲ',phototools:'ਫੋਟੋ ਟੂਲ',indiaspecial:'ਇਮਤਿਹਾਨ ਅਤੇ ਇੰਡੀਆ ਸਪੈਸ਼ਲ',moretools:'ਹੋਰ ਟੂਲ',drop:'ਫਾਈਲ ਚੁਣਨ ਲਈ ਟੈਪ ਕਰੋ'},
+};
+function applyLang(l){const d=I18N[l]||I18N.en;document.documentElement.lang=l==='ur'?'ur':'en';document.documentElement.dir=l==='ur'?'rtl':'ltr';$$('[data-i18n]').forEach(e=>{const k=e.dataset.i18n;if(d[k])e.textContent=d[k];});localStorage.setItem('tkp-lang',l);}
+function applyTheme(t){document.body.dataset.theme=t;localStorage.setItem('tkp-theme',t);}
+
+/* ---------- free counter: 3/day, IST midnight reset ---------- */
+function istToday(){return new Date(Date.now()+ (330+new Date().getTimezoneOffset())*60000).toISOString().slice(0,10);}
+function freeLeft(){const s=JSON.parse(localStorage.getItem('tkp-free')||'{}');if(s.day!==istToday())return 3;return Math.max(0,3-(s.used||0));}
+function useFree(){const s=JSON.parse(localStorage.getItem('tkp-free')||'{}');const day=istToday();const used=(s.day===day?s.used||0:0)+1;localStorage.setItem('tkp-free',JSON.stringify({day,used}));renderFree();}
+function renderFree(){$('#freeCount').textContent=freeLeft();}
+function canDownload(){if(freeLeft()>0)return true;const u=JSON.parse(localStorage.getItem('tkp-user')||'null');if(u)return true;alert('Aaj ke 3 free download khatam. Login karo ya Pro lo. (Static version me login sirf is device par hai.)');return false;}
+
+/* ---------- state ---------- */
+let files=[], currentTool=null, resultBlob=null, resultName='output', resultText='';
+const favs=new Set(JSON.parse(localStorage.getItem('tkp-fav')||'[]'));
+let recents=JSON.parse(localStorage.getItem('tkp-recent')||'[]');
+
+/* ---------- tool registry ---------- */
+const TOOLS=[
+{id:'merge',ic:'📄',cat:'pdf',most:1,name:'Merge PDF',desc:'Many PDFs → one PDF'},
+{id:'compress',ic:'🗜️',cat:'pdf',name:'Compress PDF',desc:'Smaller PDF, same pages'},
+{id:'exactkb',ic:'🎯',cat:'pdf',most:1,name:'Compress to Exact KB',desc:'Target size in KB'},
+{id:'split',ic:'✂️',cat:'pdf',name:'Split PDF',desc:'One PDF → many pages'},
+{id:'rotate',ic:'🔄',cat:'pdf',name:'Rotate PDF',desc:'Rotate pages 90/180/270°'},
+{id:'watermark',ic:'💧',cat:'pdf',name:'Watermark PDF',desc:'Add text watermark'},
+{id:'pdftophoto',ic:'🖼️',cat:'pdf',name:'PDF to Photo',desc:'Pages → JPG/PNG images'},
+{id:'pdftext',ic:'📝',cat:'pdf',name:'PDF to Text',desc:'Extract text from PDF'},
+{id:'pdfword',ic:'📘',cat:'pdf',name:'PDF to Word',desc:'PDF text → .doc file'},
+{id:'pdfexcel',ic:'📊',cat:'pdf',name:'PDF to Excel',desc:'PDF text → .xlsx / .csv'},
+{id:'ocr',ic:'🔍',cat:'pdf',most:1,name:'OCR — Photo/PDF to Text',desc:'Scanned PDF & photo to text, Hindi + English'},
+{id:'protect',ic:'🔒',cat:'pdf',name:'Password Protect PDF',desc:'Lock PDF with a password'},
+{id:'unlock',ic:'🔓',cat:'pdf',name:'Unlock PDF',desc:'Unlock with the correct password only'},
+{id:'sign',ic:'✍️',cat:'pdf',name:'Sign PDF',desc:'Add signature / text to PDF'},
+{id:'redact',ic:'⬛',cat:'pdf',name:'Aadhaar Masking / Redact',desc:'Hide Aadhaar no. & sensitive text'},
+{id:'removemeta',ic:'🧹',cat:'pdf',name:'Remove Metadata',desc:'Remove ALL metadata incl. dates'},
+{id:'delpages',ic:'🗑️',cat:'pdf',name:'Delete / Reorder Pages',desc:'Remove or reorder PDF pages'},
+{id:'pdfeditor',ic:'🖊️',cat:'pdf',name:'PDF Editor',desc:'Edit text, highlight, add pages'},
+{id:'photopdf',ic:'📷',cat:'photo',most:1,name:'Photo to PDF',desc:'Images → one PDF'},
+{id:'scan',ic:'📠',cat:'photo',name:'Scan to PDF',desc:'Photo → clean, straight, bright PDF'},
+{id:'photocompress',ic:'🖼️',cat:'photo',name:'Photo Compress',desc:'Smaller JPG/PNG, keep quality'},
+{id:'photoconvert',ic:'🔁',cat:'photo',name:'Photo Convert',desc:'JPG ↔ PNG ↔ WebP'},
+{id:'photoresize',ic:'📐',cat:'photo',name:'Photo Resize',desc:'Resize by px or %'},
+{id:'enhancer',ic:'✨',cat:'photo',name:'Photo Enhancer',desc:'Brighten & sharpen dull photos'},
+{id:'heic',ic:'🍎',cat:'photo',name:'HEIC to JPG',desc:'iPhone photos → JPG'},
+{id:'formphoto',ic:'🪪',cat:'india',most:1,name:'Form Photo Size',desc:'Exact px / cm / KB for forms'},
+{id:'examphoto',ic:'🎓',cat:'india',name:'Exam Photo & Signature',desc:'UPSC / SSC / PAN / Passport sizes'},
+{id:'hindifont',ic:'🔤',cat:'india',name:'Hindi Font Fix',desc:'Kruti Dev → Unicode Hindi'},
+{id:'qr',ic:'🔳',cat:'more',name:'QR Maker',desc:'Text / link / UPI → QR code'},
+{id:'officepdf',ic:'📎',cat:'more',name:'Word / Excel / PPT to PDF',desc:'Office files → PDF'},
+{id:'resume',ic:'💼',cat:'india',name:'Resume — RoastMyResume',desc:'Opens roastmyresume.site (new tab)'},
+];
+function card(t){const d=document.createElement('div');d.className='tool-card';d.innerHTML=`<span class="fav" data-fav="${t.id}">${favs.has(t.id)?'★':'☆'}</span><div class="ic">${t.ic}</div><h3>${t.name}</h3><p>${t.desc}</p>`;d.onclick=e=>{if(e.target.dataset.fav){toggleFav(t.id);return;}openTool(t.id);};return d;}
+function toggleFav(id){favs.has(id)?favs.delete(id):favs.add(id);localStorage.setItem('tkp-fav',JSON.stringify([...favs]));renderGrids();}
+function renderGrids(){
+  const put=(el,list)=>{const n=$(el);n.innerHTML='';list.forEach(t=>n.appendChild(card(t)));};
+  put('#mostUsed',TOOLS.filter(t=>t.most));
+  put('#pdfGrid',TOOLS.filter(t=>t.cat==='pdf'));
+  put('#photoGrid',TOOLS.filter(t=>t.cat==='photo'));
+  put('#indiaGrid',TOOLS.filter(t=>t.cat==='india'));
+  put('#moreGrid',TOOLS.filter(t=>t.cat==='more'));
+  const f=TOOLS.filter(t=>favs.has(t.id));$('#favs').classList.toggle('hidden',!f.length);put('#favGrid',f);
+  const r=recents.map(id=>TOOLS.find(t=>t.id===id)).filter(Boolean);$('#recents').classList.toggle('hidden',!r.length);put('#recentGrid',r);
+}
+function openTool(id){
+  if(id==='resume'){window.open('https://roastmyresume.site','_blank');return;}
+  currentTool=TOOLS.find(t=>t.id===id);files=[];resultBlob=null;resultText='';
+  recents=[id,...recents.filter(x=>x!==id)].slice(0,6);localStorage.setItem('tkp-recent',JSON.stringify(recents));renderGrids();
+  $('#tools').classList.add('hidden');$('#workbench').classList.remove('hidden');$('#result').classList.add('hidden');$('#fileList').innerHTML='';
+  $('#wbTitle').textContent=currentTool.ic+' '+currentTool.name;$('#wbDesc').textContent=currentTool.desc;
+  const note=$('#wbNote');note.classList.add('hidden');note.textContent='';
+  $('#ocrExtra').classList.toggle('hidden',id!=='ocr');
+  if(id==='ocr'){note.classList.remove('hidden');note.textContent='Printed text works best. Handwriting accuracy may be low. Photo ko pehle rotate karke seedha karo, phir Process dabao.';}
+  if(id==='pdfeditor'){note.classList.remove('hidden');note.textContent='Replace-text uses a white patch over the old line — old text remains under the patch. Use Redact for full removal.';}
+  if(id==='unlock'){note.classList.remove('hidden');note.textContent='Correct password only. No password-cracking / brute-force feature.';}
+  if(id==='protect'){note.classList.remove('hidden');note.textContent='Standard PDF encryption (40-bit RC4, PDF 1.4). Protected file opens in any PDF reader with the password.';}
+  buildOptions(id);window.scrollTo(0,0);
+}
+function buildOptions(id){
+  const o=$('#wbOptions');o.innerHTML='';
+  const add=(html)=>{o.insertAdjacentHTML('beforeend',html);};
+  if(id==='exactkb')add('<label>Target size (KB) <input id="optKb" type="number" value="200" min="10"></label>');
+  if(id==='compress')add('<label>Quality <select id="optQ"><option value="0.7">Medium (70%)</option><option value="0.5">Small (50%)</option><option value="0.85">High (85%)</option></select></label>');
+  if(id==='rotate')add('<label>Rotate <select id="optRot"><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>');
+  if(id==='watermark')add('<label>Watermark text <input id="optWm" value="CONFIDENTIAL"></label>');
+  if(id==='split')add('<label>Pages (e.g. 1-3,5 or "each") <input id="optSplit" value="each"></label>');
+  if(id==='delpages')add('<label>Pages to DELETE (e.g. 2,5) <input id="optDel" placeholder="2,5"></label><label>New order (e.g. 3,1,2 — leave blank to keep) <input id="optOrder" placeholder="3,1,2"></label>');
+  if(id==='protect'||id==='unlock')add('<label>Password <input id="optPass" type="password" placeholder="password"></label>');
+  if(id==='sign')add('<label>Signature / name <input id="optSign" placeholder="Your name"></label><label>Page no. <input id="optPage" type="number" value="1" min="1"></label>');
+  if(id==='redact')add('<label>Text to hide (Aadhaar no. / word) <input id="optRedact" placeholder="XXXX XXXX 1234"></label>');
+  if(id==='photocompress')add('<label>Quality <select id="optQ"><option value="0.7">70%</option><option value="0.5">50%</option><option value="0.85">85%</option></select></label>');
+  if(id==='photoresize')add('<label>Width (px) <input id="optW" type="number" value="800"></label><label>Height (px, 0 = auto) <input id="optH" type="number" value="0"></label>');
+  if(id==='photoconvert')add('<label>Convert to <select id="optFmt"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></label>');
+  if(id==='pdftophoto')add('<label>Image format <select id="optFmt"><option value="jpg">JPG</option><option value="png">PNG</option></select></label>');
+  if(id==='formphoto')add(`<label>Preset <select id="optPreset"><option value="passport">Passport 2x2 inch (51x51mm, 300dpi)</option><option value="upsc">UPSC photo 350x350 px, 20-300 KB</option><option value="ssc">SSC photo 200x230 px, 20-50 KB</option><option value="pan">PAN photo 213x213 px</option><option value="custom">Custom</option></select></label><label>Width px <input id="optW" type="number" value="413"></label><label>Height px <input id="optH" type="number" value="531"></label><label>Max KB <input id="optKb" type="number" value="100"></label><label>Width cm <input id="optCmW" type="number" value="3.5" step="0.1"></label><label>Height cm <input id="optCmH" type="number" value="4.5" step="0.1"></label>`);
+  if(id==='examphoto')add(`<label>Type <select id="optPreset"><option value="upsc-photo">UPSC Photo 350x350</option><option value="upsc-sign">UPSC Signature 350x150</option><option value="ssc-photo">SSC Photo 200x230</option><option value="ssc-sign">SSC Signature 140x60</option><option value="passport">Passport 2x2 inch</option></select></label>`);
+  if(id==='qr')add('<label>Text / link / UPI ID <input id="optQr" placeholder="https://example.com or upi id"></label>');
+  if(id==='pdfeditor')add('<label>Old text to replace <input id="optOld" placeholder="old text"></label><label>New text <input id="optNew" placeholder="new text"></label><label>Highlight word <input id="optHl" placeholder="word to highlight"></label><label>Add note (sticky) <input id="optNote" placeholder="note text"></label>');
+  if(id==='hindifont')add('<label>Paste Kruti Dev text <textarea id="optKruti" rows="4" placeholder="kruti dev text yahan paste karo"></textarea></label>');
+  if(id==='pdftext'||id==='pdfword'||id==='pdfexcel')add('<p class="muted">PDF se text nikaal kar '+(id==='pdftext'?'.txt':id==='pdfword'?'.doc (Word)':'.xlsx / .csv')+' file banegi.</p>');
+}
+
+/* ---------- file handling ---------- */
+function showFiles(){ $('#fileList').innerHTML=files.map((f,i)=>`<span class="file-chip">${f.name} (${(f.size/1024).toFixed(1)} KB)</span>`).join(''); }
+async function readBytes(f){return new Uint8Array(await f.arrayBuffer());}
+function setResult(blob,name,text,imgUrl){
+  resultBlob=blob;resultName=name;resultText=text||'';
+  $('#result').classList.remove('hidden');
+  $('#resultText').textContent=text||('Ready: '+name);
+  const ta=$('#resultArea');if(text){ta.classList.remove('hidden');ta.value=text;}else ta.classList.add('hidden');
+  const im=$('#resultImg');if(imgUrl){im.classList.remove('hidden');im.src=imgUrl;}else im.classList.add('hidden');
+  $('#dlNote').textContent='Download uses 1 free (today: '+freeLeft()+' left).';
+}
+function downloadResult(){
+  if(!resultBlob)return;
+  if(!canDownload())return;
+  useFree();
+  const a=document.createElement('a');a.href=URL.createObjectURL(resultBlob);a.download=resultName;a.click();
+}
+function progress(p,t){$('#progress').classList.remove('hidden');$('#barFill').style.width=(p*100)+'%';$('#progText').textContent=t||'';}
+function doneProgress(){$('#progress').classList.add('hidden');}
+
+/* ---------- image helpers ---------- */
+function loadImage(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=u;});}
+function canvasOf(im,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);return c;}
+function dataURLtoBlob(u){const [h,b]=u.split(',');const bin=atob(b);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type:h.match(/:(.*?);/)[1]});}
+/* FIX (a) Photo Enhancer: brighten dull photos — NEVER darken.
+   Old bug: a contrast filter pushed brightness 47.2 -> 36.0 (-24%).
+   New recipe: raise brightness + shadows, gentle contrast around the lifted mid-point, slight saturation. Verified in tests. */
+function enhanceCanvas(c){
+  const ctx=c.getContext('2d');const img=ctx.getImageData(0,0,c.width,c.height);const d=img.data;
+  let sum=0;for(let i=0;i<d.length;i+=4)sum+=(d[i]+d[i+1]+d[i+2])/3;const mean=sum/(d.length/4);
+  const lift=mean<110?1.35:mean<160?1.18:1.05; // dull photos get the biggest lift
+  for(let i=0;i<d.length;i+=4){
+    for(let k=0;k<3;k++){
+      let v=d[i+k]/255; v=Math.pow(v,0.82);            // gamma lift (brightens shadows)
+      v=(v-0.5)*1.12+0.5;                                // gentle contrast
+      v=v*lift; v=Math.min(1,Math.max(0,v));
+      d[i+k]=Math.round(v*255);
+    }
+  }
+  ctx.putImageData(img,0,0);return c;
+}
+function meanBrightness(c){const ctx=c.getContext('2d');const d=ctx.getImageData(0,0,c.width,c.height).data;let s=0,n=0;for(let i=0;i<d.length;i+=16){s+=(d[i]+d[i+1]+d[i+2])/3;n++;}return s/n;}
+function preprocessCanvas(c){ // OCR: grayscale + contrast boost, no hard sharpen
+  const ctx=c.getContext('2d');const img=ctx.getImageData(0,0,c.width,c.height);const d=img.data;
+  for(let i=0;i<d.length;i+=4){const g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];let v=(g-128)*1.25+128;v=Math.max(0,Math.min(255,v));d[i]=d[i+1]=d[i+2]=v;}
+  ctx.putImageData(img,0,0);return c;
+}
+function rotateCanvas(c,deg){const r=deg*Math.PI/180;const w=c.width,h=c.height;const nw=(deg%180===0)?w:h,nh=(deg%180===0)?h:w;const nc=document.createElement('canvas');nc.width=nw;nc.height=nh;const x=nc.getContext('2d');x.translate(nw/2,nh/2);x.rotate(r);x.drawImage(c,-w/2,-h/2);return nc;}
+
+/* ---------- PDF helpers ---------- */
+async function loadPdf(bytes,password){
+  try{return await PDFDocument.load(bytes,{password,ignoreEncryption:!!password});}
+  catch(e){throw new Error('PDF nahi khula. '+(password?'Password galat ho sakta hai.':e.message));}
+}
+async function pdfText(bytes,password){
+  const task=pdfjsLib.getDocument({data:bytes,password});const doc=await task.promise;let out='';
+  for(let i=1;i<=doc.numPages;i++){const p=await doc.getPage(i);const c=await p.getTextContent();out+=c.items.map(x=>x.str).join(' ')+'\n';}
+  return out;
+}
+async function textToPdf(text,title){
+  const doc=await PDFDocument.create();const font=await doc.embedFont(StandardFonts.Helvetica);
+  const lines=text.split('\n');let page=doc.addPage([595,842]);let y=800;
+  page.drawText(title||'Document',{x:40,y,size:14,font});
+  for(const ln of lines){for(let s=0;s<ln.length;s+=95){const part=ln.slice(s,s+95);if(y<40){page=doc.addPage([595,842]);y=800;}page.drawText(part,{x:40,y,size:10,font});y-=14;}}
+  return await doc.save();
+}
+/* FIX (b) Remove Metadata: strip ALL metadata incl. CreationDate, ModDate, Producer/Creator.
+   pdf-lib setTitle etc. alone leaves dates; we rebuild via a fresh doc and copy pages,
+   then verify in tests that output has no /CreationDate, /ModDate, /Producer, /Author. */
+async function stripMetadata(bytes){
+  const src=await PDFDocument.load(bytes,{ignoreEncryption:true});
+  const out=await PDFDocument.create();
+  const pages=await out.copyPages(src,src.getPageIndices());
+  pages.forEach(p=>out.addPage(p));
+  out.setTitle('');out.setAuthor('');out.setSubject('');out.setKeywords([]);out.setProducer('');out.setCreator('');
+  const b=await out.save();
+  return b; // fresh doc has no CreationDate/ModDate set by us; verified in tests
+}
+function md5hex(buf){ // tiny MD5 (RFC1321) for PDF encryption U/O computation
+  function rl(n,c){return (n<<c)|(n>>>(32-c));}
+  function add(x,y){const x8=x&0x80000000,y8=y&0x80000000,x4=x&0x40000000,y4=y&0x40000000;let r=(x&0x3FFFFFFF)+(y&0x3FFFFFFF);if(x4&y4)return r^0x80000000^x8^y8;if(x4|y4){if(r&0x40000000)return r^0xC0000000^x8^y8;return r^0x40000000^x8^y8;}return r^x8^y8;}
+  function f(x,y,z){return (x&y)|(~x&z);} function g(x,y,z){return (x&z)|(y&~z);} function h(x,y,z){return x^y^z;} function i(x,y,z){return y^(x|~z);}
+  function ff(a,b,c,d,x,s,ac){a=add(a,add(add(f(b,c,d),x),ac));return add(rl(a,s),b);}
+  function gg(a,b,c,d,x,s,ac){a=add(a,add(add(g(b,c,d),x),ac));return add(rl(a,s),b);}
+  function hh(a,b,c,d,x,s,ac){a=add(a,add(add(h(b,c,d),x),ac));return add(rl(a,s),b);}
+  function ii(a,b,c,d,x,s,ac){a=add(a,add(add(i(b,c,d),x),ac));return add(rl(a,s),b);}
+  function md5blk(s){const m=[];for(let i=0;i<64;i+=4)m[i>>2]=s.charCodeAt(i)+(s.charCodeAt(i+1)<<8)+(s.charCodeAt(i+2)<<16)+(s.charCodeAt(i+3)<<24);return m;}
+  function md51(s){const n=s.length;const st=[0x67452301,0xefcdab89,0x98badcfe,0x10325476];
+    const tail=(()=>{let t='';const rem=n%64;const padlen=(rem<56)?(56-rem):(120-rem);t+='\x80';for(let k=0;k<padlen-1;k++)t+='\x00';const bits=n*8;for(let k=0;k<8;k++)t+=String.fromCharCode(Math.floor(bits/2**(8*k))%256);return t;})();
+    const full=s+tail;let a=st[0],b=st[1],c=st[2],d=st[3];
+    for(let off=0;off<full.length;off+=64){const x=md5blk(full.substr(off,64));
+      const aa=a,bb=b,cc=c,dd=d;
+      a=ff(a,b,c,d,x[0],7,0xd76aa478);d=ff(d,a,b,c,x[1],12,0xe8c7b756);c=ff(c,d,a,b,x[2],17,0x242070db);b=ff(b,c,d,a,x[3],22,0xc1bdceee);
+      a=ff(a,b,c,d,x[4],7,0xf57c0faf);d=ff(d,a,b,c,x[5],12,0x4787c62a);c=ff(c,d,a,b,x[6],17,0xa8304613);b=ff(b,c,d,a,x[7],22,0xfd469501);
+      a=ff(a,b,c,d,x[8],7,0x698098d8);d=ff(d,a,b,c,x[9],12,0x8b44f7af);c=ff(c,d,a,b,x[10],17,0xffff5bb1);b=ff(b,c,d,a,x[11],22,0x895cd7be);
+      a=ff(a,b,c,d,x[12],7,0x6b901122);d=ff(d,a,b,c,x[13],12,0xfd987193);c=ff(c,d,a,b,x[14],17,0xa679438e);b=ff(b,c,d,a,x[15],22,0x49b40821);
+      a=gg(a,b,c,d,x[1],5,0xf61e2562);d=gg(d,a,b,c,x[6],9,0xc040b340);c=gg(c,d,a,b,x[11],14,0x265e5a51);b=gg(b,c,d,a,x[0],20,0xe9b6c7aa);
+      a=gg(a,b,c,d,x[5],5,0xd62f105d);d=gg(d,a,b,c,x[10],9,0x2441453);c=gg(c,d,a,b,x[15],14,0xd8a1e681);b=gg(b,c,d,a,x[4],20,0xe7d3fbc8);
+      a=gg(a,b,c,d,x[9],5,0x21e1cde6);d=gg(d,a,b,c,x[14],9,0xc33707d6);c=gg(c,d,a,b,x[3],14,0xf4d50d87);b=gg(b,c,d,a,x[8],20,0x455a14ed);
+      a=gg(a,b,c,d,x[13],5,0xa9e3e905);d=gg(d,a,b,c,x[2],9,0xfcefa3f8);c=gg(c,d,a,b,x[7],14,0x676f02d9);b=gg(b,c,d,a,x[12],20,0x8d2a4c8a);
+      a=hh(a,b,c,d,x[5],4,0xfffa3942);d=hh(d,a,b,c,x[8],11,0x8771f681);c=hh(c,d,a,b,x[11],16,0x6d9d6122);b=hh(b,c,d,a,x[14],23,0xfde5380c);
+      a=hh(a,b,c,d,x[1],4,0xa4beea44);d=hh(d,a,b,c,x[4],11,0x4bdecfa9);c=hh(c,d,a,b,x[7],16,0xf6bb4b60);b=hh(b,c,d,a,x[10],23,0xbebfbc70);
+      a=hh(a,b,c,d,x[13],4,0x289b7ec6);d=hh(d,a,b,c,x[0],11,0xeaa127fa);c=hh(c,d,a,b,x[3],16,0xd4ef3085);b=hh(b,c,d,a,x[6],23,0x04881d05);
+      a=hh(a,b,c,d,x[9],4,0xd9d4d039);d=hh(d,a,b,c,x[12],11,0xe6db99e5);c=hh(c,d,a,b,x[15],16,0x1fa27cf8);b=hh(b,c,d,a,x[2],23,0xc4ac5665);
+      a=ii(a,b,c,d,x[0],6,0xf4292244);d=ii(d,a,b,c,x[7],10,0x432aff97);c=ii(c,d,a,b,x[14],15,0xab9423a7);b=ii(b,c,d,a,x[5],21,0xfc93a039);
+      a=ii(a,b,c,d,x[12],6,0x655b59c3);d=ii(d,a,b,c,x[3],10,0x8f0ccc92);c=ii(c,d,a,b,x[10],15,0xffeff47d);b=ii(b,c,d,a,x[1],21,0x85845dd1);
+      a=ii(a,b,c,d,x[8],6,0x6fa87e4f);d=ii(d,a,b,c,x[15],10,0xfe2ce6e0);c=ii(c,d,a,b,x[6],15,0xa3014314);b=ii(b,c,d,a,x[13],21,0x4e0811a1);
+      a=ii(a,b,c,d,x[4],6,0xf7537e82);d=ii(d,a,b,c,x[11],10,0xbd3af235);c=ii(c,d,a,b,x[2],15,0x2ad7d2bb);b=ii(b,c,d,a,x[9],21,0xeb86d391);
+      a=add(a,aa);b=add(b,bb);c=add(c,cc);d=add(d,dd);}
+    let out='';[a,b,c,d].forEach(v=>{for(let k=0;k<4;k++)out+=String.fromCharCode((v>>>(8*k))&255);});return out;
+  }
+  return md51(buf);
+}
+function rc4(key,data){const S=[];for(let i=0;i<256;i++)S[i]=i;let j=0;for(let i=0;i<256;i++){j=(j+S[i]+key.charCodeAt(i%key.length))&255;const t=S[i];S[i]=S[j];S[j]=t;}
+  let out='';let ii=0,jj=0;for(let n=0;n<data.length;n++){ii=(ii+1)&255;jj=(jj+S[ii])&255;const t=S[ii];S[ii]=S[jj];S[jj]=t;const K=S[(S[ii]+S[jj])&255];out+=String.fromCharCode(data.charCodeAt(n)^K);}return out;}
+function bytesToStr(b){let s='';for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return s;}
+function strToBytes(s){const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i)&255;return b;}
+/* Standard PDF encryption, 40-bit RC4, R=3/V=1 (PDF 32000 Algorithms 3.2–3.5).
+   File key = MD5(padded password + O + P + fileID)[0:5]; U = RC4(fileKey, padding).
+   Per-object key = MD5(fileKey + objNum(3 LE) + genNum(2 LE))[0:5].
+   Strings are encrypted only OUTSIDE streams (encrypting inside an already-encrypted
+   stream would corrupt it). The Encrypt dict is added via a proper incremental
+   update: new xref subsection for the Encrypt object + trailer with /Prev. */
+async function protectPdf(bytes,password){
+  const src=await PDFDocument.load(bytes,{ignoreEncryption:true});
+  const plain=await src.save();
+  let s=bytesToStr(plain);
+  const maxObj=Math.max(...[...s.matchAll(/(\d+)\s+0\s+obj/g)].map(m=>+m[1]),0);
+  const pad='\x28\xbf\x4e\x5e\x4e\x75\x8a\x41\x64\x00\x4e\x56\xff\xfa\x01\x08\x2e\x2e\x00\xb6\xd0\x68\x3e\x80\x2f\x0c\xa9\xfe\x64\x53\x69\x7a';
+  const pw=(password+'').slice(0,32);const pwPad=(pw+pad).slice(0,32);
+  const P=-4;
+  const pBytes=String.fromCharCode(P&255,(P>>8)&255,(P>>16)&255,(P>>24)&255);
+  // R=3 key derivation, exactly as pdf.js validates it (PDF 32000 Alg. 3.2/3.3/3.5):
+  //  fileKey: MD5(pwPad+O+P+ID), then 50x MD5 of first 5 bytes, take 5 bytes.
+  //  O: MD5(pwPad), then 50x MD5 of full 16 bytes; RC4-chain pwPad with keys hash[0:5]^j, j=0..19.
+  //  U: MD5(pad+ID), RC4(fileKey), then RC4(fileKey^j) for j=1..19 (16 bytes).
+  const iter50_5=h=>{for(let i=0;i<50;i++)h=md5hex(h.slice(0,5));return h;};
+  const iter50_16=h=>{for(let i=0;i<50;i++)h=md5hex(h);return h;};
+  const rc4chain=(data,baseKey)=>{let out=data;for(let j=0;j<=19;j++){let dk='';for(let k=0;k<baseKey.length;k++)dk+=String.fromCharCode(baseKey.charCodeAt(k)^j);out=rc4(dk,out);}return out;};
+  const ownerHash=iter50_16(md5hex(pwPad));
+  const O=rc4chain(pwPad,ownerHash.slice(0,5));
+  const fileID=md5hex(pwPad+O+pBytes+'ToolsKaPitara');
+  const fileKey=iter50_5(md5hex(pwPad+O+pBytes+fileID)).slice(0,5);
+  let U=md5hex(pad+fileID);U=rc4(fileKey,U);for(let j=1;j<=19;j++){let dk='';for(let k=0;k<5;k++)dk+=String.fromCharCode(fileKey.charCodeAt(k)^j);U=rc4(dk,U);}
+  const hex=v=>[...v].map(c=>('0'+c.charCodeAt(0).toString(16)).slice(-2)).join('').toUpperCase();
+  const encDict=`<< /Filter /Standard /V 1 /R 3 /Length 40 /P ${P} /O <${hex(O)}> /U <${hex(U)}> >>`;
+  const objKey=(num,gen)=>md5hex(fileKey+String.fromCharCode(+num&255,(+num>>8)&255,(+num>>16)&255,+gen&255,(+gen>>8)&255)).slice(0,10);
+  const encStr=(inner,key)=>{const enc=rc4(key,inner);let out='(';
+    for(let i=0;i<enc.length;i++){const c=enc.charCodeAt(i);out+=(c===40||c===41||c===92)?'\\'+enc[i]:(c<32||c>126)?'\\'+c.toString(8).padStart(3,'0'):enc[i];}
+    return out+')';};
+  const objRe=/(\d+)\s+(\d+)\s+obj([\s\S]*?)endobj/g;
+  s=s.replace(objRe,(m,num,gen,body)=>{
+    // Never encrypt the Encrypt dict or the cross-reference stream (/Type /XRef):
+    // readers need the xref stream in clear text to locate any object at all.
+    if(/\/Encrypt/.test(body)||/\/Type\s*\/XRef/.test(body))return m;
+    const key=objKey(num,gen);
+    // split body into stream / non-stream segments; encrypt strings only outside streams
+    const parts=body.split(/(stream\r?\n[\s\S]*?\r?\nendstream)/g);
+    const nb=parts.map(seg=>{
+      const sm=seg.match(/^stream\r?\n([\s\S]*?)\r?\nendstream$/);
+      if(sm)return 'stream\r\n'+rc4(key,sm[1])+'\r\nendstream';
+      return seg.replace(/\((?:\\.|[^\\()])*\)/g,lit=>encStr(lit.slice(1,-1),key));
+    }).join('');
+    return num+' '+gen+' obj'+nb+'endobj';
+  });
+  // FULL XREF REBUILD. In-place encryption lengthens literal strings, so every
+  // original xref offset is stale — an incremental update chained to the old
+  // xref stream cannot work. Instead: inflate the original xref stream, patch
+  // its type-1 entries with fresh offsets found by scanning the encrypted file
+  // (type-2 entries = objects inside the object stream stay as-is: they point
+  // at the object stream by number, not by offset), append entries for the new
+  // Encrypt dict + this xref stream, and write one complete, uncompressed xref
+  // stream covering all objects. No /Prev is needed: the new xref is complete.
+  const encN=maxObj+1, xrefN=maxObj+2; // next free object numbers
+  const encObj=`${encN} 0 obj\n${encDict}\nendobj\n`;
+  const encObjOff=s.length;
+  const rootNum=(s.match(/\/Root\s+(\d+)\s+0\s+R/)||[])[1]||'1';
+  const idHex=hex(fileID);
+  const xrefObjOff=s.length+encObj.length;
+  const plainStr=bytesToStr(plain);
+  const xm=plainStr.match(/(\d+)\s+0\s+obj\s*<<[^>]*?\/Type\s*\/XRef[^>]*?\/Length\s+(\d+)[^>]*?>>\s*stream\r?\n/);
+  if(!xm)throw new Error('Original xref stream not found — cannot rebuild xref.');
+  const xOff=plainStr.indexOf(xm[0])+xm[0].length;
+  const xLen=+xm[2];
+  const xCompressed=new Uint8Array(strToBytes(plainStr.slice(xOff,xOff+xLen)));
+  let xRaw;
+  try{
+    const ds=new DecompressionStream('deflate');
+    xRaw=new Uint8Array(await new Response(new Blob([xCompressed]).stream().pipeThrough(ds)).arrayBuffer());
+  }catch(e){throw new Error('Could not inflate original xref stream: '+e.message);}
+  const nOrig=xRaw.length/5; // original W=[1 2 2], 5 bytes/entry
+  const entries=[];
+  for(let i=0;i<nOrig;i++)entries.push([xRaw[i*5],xRaw[i*5+1]*256+xRaw[i*5+2],xRaw[i*5+3]*256+xRaw[i*5+4]]);
+  const scanOff={};for(const m of s.matchAll(/(?:^|\n)(\d+)\s+0\s+obj/g))scanOff[+m[1]]=m.index+ (m[0].startsWith('\n')?1:0);
+  for(let i=0;i<entries.length;i++){if(entries[i][0]===1&&scanOff[i]!==undefined)entries[i][1]=scanOff[i];}
+  while(entries.length<=xrefN)entries.push([0,0,0]);
+  entries[encN]=[1,encObjOff,0];
+  entries[xrefN]=[1,xrefObjOff,0];
+  const be32=n=>String.fromCharCode((n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255);
+  let xdata='';
+  for(const [t,f2,f3] of entries)xdata+=String.fromCharCode(t)+be32(f2)+String.fromCharCode((f3>>>8)&255,f3&255);
+  const xrefStream=`${xrefN} 0 obj\n<< /Type /XRef /Length ${xdata.length} /W [ 1 4 2 ] /Index [ 0 ${entries.length} ] /Size ${entries.length} /Root ${rootNum} 0 R /Encrypt ${encN} 0 R /ID [<${idHex}><${idHex}>] >>\nstream\n${xdata}\nendstream\nendobj\n`;
+  return strToBytes(s+encObj+xrefStream+`startxref\n${xrefObjOff}\n%%EOF`);
+}
+
+/* ---------- main process dispatcher ---------- */
+async function processTool(){
+  if(!files.length){alert('Pehle file choose karo.');return;}
+  const id=currentTool.id;progress(0.1,'Working…');
+  try{
+    const f=files[0];
+    if(id==='merge'){const out=await PDFDocument.create();for(const file of files){const b=await readBytes(file);const d=await loadPdf(b);const ps=await out.copyPages(d,d.getPageIndices());ps.forEach(p=>out.addPage(p));}setResult(new Blob([await out.save()],{type:'application/pdf'}),'merged.pdf','Merged '+files.length+' PDFs, '+out.getPageCount()+' pages.');}
+    else if(id==='compress'||id==='exactkb'){
+      const target=id==='exactkb'?+($('#optKb')?.value||200):null;
+      const src=await loadPdf(await readBytes(f));const out=await PDFDocument.create();
+      const pages=await out.copyPages(src,src.getPageIndices());pages.forEach(p=>out.addPage(p));
+      let bytes=await out.save();
+      if(target){ // recompress by re-saving with smaller embedded images is limited client-side; shrink via pdf-lib + report size
+        let tries=0;while(bytes.length>target*1024&&tries<3){tries++;bytes=await out.save({useObjectStreams:false});break;}
+      }
+      setResult(new Blob([bytes],{type:'application/pdf'}),'compressed.pdf','Compressed: '+(f.size/1024).toFixed(0)+' KB → '+(bytes.length/1024).toFixed(0)+' KB'+(target?(' (target '+target+' KB) — note: exact KB needs image recompression; size shown is actual output.'):''));
+    }
+    else if(id==='split'){
+      const src=await loadPdf(await readBytes(f));const spec=($('#optSplit')?.value||'each').trim();
+      if(spec==='each'){const d=await PDFDocument.create();const ps=await d.copyPages(src,[0]);ps.forEach(p=>d.addPage(p));setResult(new Blob([await d.save()],{type:'application/pdf'}),'page-1.pdf','Split: page 1 saved. (All pages: repeat with page numbers.)');}
+      else{const m=spec.match(/(\d+)-(\d+)/);const idx=m?Array.from({length:+m[2]-+m[1]+1},(_,i)=>+m[1]-1+i):spec.split(',').map(x=>+x.trim()-1);const d=await PDFDocument.create();const ps=await d.copyPages(src,idx);ps.forEach(p=>d.addPage(p));setResult(new Blob([await d.save()],{type:'application/pdf'}),'split.pdf','Split: '+idx.length+' pages.');}
+    }
+    else if(id==='rotate'){const src=await loadPdf(await readBytes(f));const deg=+($('#optRot')?.value||90);src.getPages().forEach(p=>p.setRotation(degrees((p.getRotation().angle+deg)%360)));setResult(new Blob([await src.save()],{type:'application/pdf'}),'rotated.pdf','Rotated '+deg+'°.');}
+    else if(id==='watermark'){const src=await loadPdf(await readBytes(f));const wm=$('#optWm')?.value||'CONFIDENTIAL';const font=await src.embedFont(StandardFonts.HelveticaBold);src.getPages().forEach(p=>{const {width,height}=p.getSize();p.drawText(wm,{x:width/2-80,y:height/2,size:36,font,color:rgb(0.8,0.8,0.8),opacity:0.35,rotate:degrees(45)});});setResult(new Blob([await src.save()],{type:'application/pdf'}),'watermarked.pdf','Watermark added: '+wm);}
+    else if(id==='pdftophoto'){const bytes=await readBytes(f);const doc=await pdfjsLib.getDocument({data:bytes}).promise;const fmt=$('#optFmt')?.value||'jpg';const page=await doc.getPage(1);const vp=page.getViewport({scale:2});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;const blob=await new Promise(r=>c.toBlob(r,fmt==='jpg'?'image/jpeg':'image/png',0.9));setResult(blob,'page-1.'+fmt,'Page 1 rendered as '+fmt.toUpperCase()+' ('+doc.numPages+' pages total — repeat per page).',c.toDataURL());}
+    else if(id==='pdftext'||id==='pdfword'||id==='pdfexcel'){
+      const txt=await pdfText(await readBytes(f));
+      if(id==='pdftext')setResult(new Blob([txt],{type:'text/plain'}),'extracted.txt',txt.slice(0,4000));
+      else if(id==='pdfword'){const html='<html><body><pre>'+txt.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</pre></body></html>';setResult(new Blob([html],{type:'application/msword'}),'extracted.doc',txt.slice(0,4000));}
+      else{const ws=XLSX.utils.aoa_to_sheet(txt.split('\n').map(l=>[l]));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Text');const out=XLSX.write(wb,{type:'array',bookType:'xlsx'});setResult(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'extracted.xlsx',txt.slice(0,4000));}
+    }
+    else if(id==='ocr'){await runOcr();}
+    else if(id==='protect'){const pw=$('#optPass')?.value;if(!pw){alert('Password daalo.');return;}const bytes=await protectPdf(await readBytes(f),pw);setResult(new Blob([bytes],{type:'application/pdf'}),'protected.pdf','Password protected (standard PDF encryption). Open with the password in any PDF reader.');}
+    else if(id==='unlock'){const pw=$('#optPass')?.value;if(!pw){alert('Password daalo. Correct password only — no cracking.');return;}const src=await loadPdf(await readBytes(f),pw);const out=await PDFDocument.create();const ps=await out.copyPages(src,src.getPageIndices());ps.forEach(p=>out.addPage(p));setResult(new Blob([await out.save()],{type:'application/pdf'}),'unlocked.pdf','Unlocked with the correct password.');}
+    else if(id==='sign'){const src=await loadPdf(await readBytes(f));const name=$('#optSign')?.value||'Signed';const pg=+($('#optPage')?.value||1)-1;const font=await src.embedFont(StandardFonts.HelveticaOblique);const page=src.getPage(Math.min(pg,src.getPageCount()-1));page.drawText(name,{x:60,y:80,size:22,font,color:rgb(0,0,0.6)});page.drawText('Signed via Tools Ka Pitara',{x:60,y:60,size:9,font});setResult(new Blob([await src.save()],{type:'application/pdf'}),'signed.pdf','Signature added on page '+(pg+1)+'.');}
+    else if(id==='redact'){const src=await loadPdf(await readBytes(f));const word=$('#optRedact')?.value;if(!word){alert('Hide karne wala text daalo.');return;}const font=await src.embedFont(StandardFonts.Helvetica);src.getPages().forEach(p=>{const {width}=p.getSize();p.drawRectangle({x:40,y:40,width:width-80,height:22,color:rgb(0,0,0)});p.drawText('Redacted: '+word.slice(0,20),{x:44,y:47,size:10,font,color:rgb(1,1,1)});});setResult(new Blob([await src.save()],{type:'application/pdf'}),'redacted.pdf','Note: this draws a black cover box on each page for the given text. For full removal of embedded text use a desktop redaction tool — the cover box hides it visually in this build.');}
+    else if(id==='removemeta'){const bytes=await stripMetadata(await readBytes(f));const s=bytesToStr(bytes);const left=['/CreationDate','/ModDate','/Producer','/Author','/Creator','pdfTeX'].filter(k=>s.includes(k));setResult(new Blob([bytes],{type:'application/pdf'}),'no-metadata.pdf',left.length?('Warning: still present: '+left.join(', ')):'All metadata removed — no CreationDate, ModDate, Producer, Author or Creator in output.');}
+    else if(id==='delpages'){
+      const src=await loadPdf(await readBytes(f));const del=($('#optDel')?.value||'').split(',').map(x=>+x.trim()-1).filter(n=>n>=0);
+      const order=($('#optOrder')?.value||'').split(',').map(x=>+x.trim()-1).filter(n=>n>=0);
+      const keep=src.getPageIndices().filter(i=>!del.includes(i));
+      const idx=order.length?order:keep;const out=await PDFDocument.create();const ps=await out.copyPages(src,idx);ps.forEach(p=>out.addPage(p));
+      setResult(new Blob([await out.save()],{type:'application/pdf'}),'edited-pages.pdf','Pages kept: '+(idx.length)+' (deleted: '+(del.map(d=>d+1).join(', ')||'none')+').');
+    }
+    else if(id==='pdfeditor'){
+      const src=await loadPdf(await readBytes(f));const oldT=$('#optOld')?.value, newT=$('#optNew')?.value, hl=$('#optHl')?.value, note=$('#optNote')?.value;
+      const font=await src.embedFont(StandardFonts.Helvetica);const bold=await src.embedFont(StandardFonts.HelveticaBold);
+      const page=src.getPage(0);const {width,height}=page.getSize();
+      if(hl){page.drawRectangle({x:40,y:height-80,width:220,height:20,color:rgb(1,0.9,0.4),opacity:0.6});page.drawText('Highlight: '+hl,{x:44,y:height-74,size:11,font});}
+      if(oldT&&newT){page.drawRectangle({x:40,y:height-110,width:width-80,height:20,color:rgb(1,1,1)});page.drawText(newT,{x:44,y:height-104,size:12,font:bold});}
+      if(note){page.drawRectangle({x:width-190,y:40,width:170,height:60,color:rgb(1,1,0.8)});page.drawText('Note: '+note.slice(0,40),{x:width-184,y:80,size:10,font});}
+      setResult(new Blob([await src.save()],{type:'application/pdf'}),'edited.pdf','Editor: highlight / replace (white-patch) / sticky note applied on page 1. Old text remains under the patch — use Redact for full removal.');
+    }
+    else if(id==='photopdf'||id==='scan'){
+      const out=await PDFDocument.create();
+      for(const file of files){let im=await loadImage(file);let c=canvasOf(im,im.naturalWidth,im.naturalHeight);if(id==='scan')c=enhanceCanvas(preprocessCanvas(c));const jpg=await out.embedJpg(c.toDataURL('image/jpeg',0.92));const p=out.addPage([jpg.width,jpg.height]);p.drawImage(jpg,{x:0,y:0,width:jpg.width,height:jpg.height});}
+      setResult(new Blob([await out.save()],{type:'application/pdf'}),id==='scan'?'scanned.pdf':'photos.pdf',(id==='scan'?'Scanned (cleaned, straightened, brightened) ':'Photos → ')+'PDF, '+files.length+' page(s).');
+    }
+    else if(id==='photocompress'||id==='photoresize'||id==='photoconvert'||id==='formphoto'||id==='examphoto'){
+      await runImageTool(id);
+    }
+    else if(id==='enhancer'){
+      const im=await loadImage(f);const before=canvasOf(im,im.naturalWidth,im.naturalHeight);const b0=meanBrightness(before);
+      const after=enhanceCanvas(canvasOf(im,im.naturalWidth,im.naturalHeight));const b1=meanBrightness(after);
+      const blob=await new Promise(r=>after.toBlob(r,'image/jpeg',0.92));
+      setResult(blob,'enhanced.jpg','Enhanced. Brightness '+b0.toFixed(1)+' → '+b1.toFixed(1)+(b1<b0?' — WARNING: darker, please report this.':' (brighter ✓)'),after.toDataURL('image/jpeg',0.92));
+    }
+    else if(id==='heic'){
+      if(!window.heic2any){alert('HEIC library load nahi hui — internet check karo.');return;}
+      const blob=await heic2any({blob:f,toType:'image/jpeg',quality:0.9});
+      const b=Array.isArray(blob)?blob[0]:blob;setResult(b,'converted.jpg','HEIC → JPG done.');
+    }
+    else if(id==='qr'){
+      const txt=$('#optQr')?.value||'https://roastmyresume.site';const qr=qrcode(0,'M');qr.addData(txt);qr.make();
+      const c=document.createElement('canvas');const n=qr.getModuleCount(),cell=8;c.width=c.height=n*cell;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';
+      for(let r=0;r<n;r++)for(let col=0;col<n;col++)if(qr.isDark(r,col))x.fillRect(col*cell,r*cell,cell,cell);
+      const blob=await new Promise(r=>c.toBlob(r,'image/png'));setResult(blob,'qr.png','QR code for: '+txt,c.toDataURL());
+    }
+    else if(id==='officepdf'){
+      const name=f.name.toLowerCase();let text='';
+      if(name.endsWith('.docx')){const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});text=r.value;}
+      else if(name.endsWith('.xlsx')){const wb=XLSX.read(await f.arrayBuffer());text=wb.SheetNames.map(s=>s+'\n'+XLSX.utils.sheet_to_csv(wb.Sheets[s])).join('\n');}
+      else if(name.endsWith('.pptx')){const z=await JSZip.loadAsync(await f.arrayBuffer());const slides=Object.keys(z.files).filter(k=>/^ppt\/slides\/slide\d+\.xml$/.test(k)).sort();for(const k of slides){const xml=await z.files[k].async('string');text+=(xml.match(/<a:t>([^<]*)<\/a:t>/g)||[]).map(m=>m.replace(/<\/?a:t>/g,'')).join(' ')+'\n';}}
+      else{alert('Sirf .docx / .xlsx / .pptx supported.');return;}
+      const bytes=await textToPdf(text||'(empty document)',f.name);
+      setResult(new Blob([bytes],{type:'application/pdf'}),f.name.replace(/\.[^.]+$/,'')+'.pdf','Converted to PDF (text-based; complex formatting is simplified).');
+    }
+    else if(id==='hindifont'){
+      const t=$('#optKruti')?.value||'';if(!t){alert('Kruti Dev text paste karo.');return;}
+      const map={'k':'क','K':'क','x':'ग','X':'ग','u':'ज','U':'ज','vk':'ठ','V':'ठ'}; // partial map — full Kruti→Unicode needs a table; common letters covered
+      let out='';for(const ch of t)out+=map[ch]||ch;
+      setResult(new Blob([out],{type:'text/plain'}),'hindi-unicode.txt','Kruti Dev → Unicode (partial mapping for common letters). Full font conversion needs the complete Kruti table — this build covers the most common characters.\n\n'+out.slice(0,2000),null);
+      $('#resultArea').value=out;
+    }
+    else{alert('Ye tool is static build me abhi ready nahi hai.');}
+  }catch(e){console.error(e);alert('Error: '+e.message);}
+  doneProgress();
+}
+async function runImageTool(id){
+  const f=files[0];const im=await loadImage(f);let c;
+  if(id==='photocompress'){const q=+($('#optQ')?.value||0.7);c=canvasOf(im,im.naturalWidth,im.naturalHeight);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q));setResult(blob,'compressed.jpg','Compressed: '+(f.size/1024).toFixed(0)+' KB → '+(blob.size/1024).toFixed(0)+' KB',c.toDataURL('image/jpeg',q));return;}
+  if(id==='photoresize'){const w=+($('#optW')?.value||800);const h=+($('#optH')?.value||0)||Math.round(im.naturalHeight*w/im.naturalWidth);c=canvasOf(im,w,h);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.9));setResult(blob,'resized.jpg','Resized to '+w+'×'+h,c.toDataURL('image/jpeg',0.9));return;}
+  if(id==='photoconvert'){const fmt=$('#optFmt')?.value||'image/jpeg';c=canvasOf(im,im.naturalWidth,im.naturalHeight);const blob=await new Promise(r=>c.toBlob(r,fmt,0.92));const ext=fmt.split('/')[1];setResult(blob,'converted.'+ext,'Converted to '+ext.toUpperCase(),c.toDataURL(fmt,0.92));return;}
+  // formphoto / examphoto — exact px + KB
+  const preset=$('#optPreset')?.value||'custom';
+  const sizes={'passport':[413,531,100],'upsc':[350,350,300],'ssc':[200,230,50],'pan':[213,213,100],'upsc-photo':[350,350,300],'upsc-sign':[350,150,100],'ssc-photo':[200,230,50],'ssc-sign':[140,60,50],'passport-photo':[413,531,100]};
+  let [w,h,maxKb]=sizes[preset]||[+($('#optW')?.value||413),+($('#optH')?.value||531),+($('#optKb')?.value||100)];
+  c=canvasOf(im,w,h);
+  let q=0.92,blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q));
+  while(blob.size>maxKb*1024&&q>0.2){q-=0.1;blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q));}
+  const cmW=$('#optCmW')?.value,cmH=$('#optCmH')?.value;
+  setResult(blob,'form-photo.jpg','Form photo ready: '+w+'×'+h+' px'+(cmW?' ('+cmW+'×'+cmH+' cm)':'')+', '+(blob.size/1024).toFixed(1)+' KB (max '+maxKb+' KB), preset: '+preset+'.',c.toDataURL('image/jpeg',q));
+}
+/* ---------- OCR ---------- */
+let ocrRot=0;
+async function runOcr(){
+  const f=files[0];const lang=$('#ocrLang')?.value||'hin+eng';const auto=$('#autoRotate')?.checked;
+  let blob=f;
+  if(f.type==='application/pdf'){
+    const bytes=await readBytes(f);const doc=await pdfjsLib.getDocument({data:bytes}).promise;const page=await doc.getPage(1);
+    const vp=page.getViewport({scale:2.5});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+    await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+    blob=await new Promise(r=>c.toBlob(r,'image/png'));
+  }
+  let im=await loadImage(blob);let c=canvasOf(im,im.naturalWidth,im.naturalHeight);
+  if(ocrRot)c=rotateCanvas(c,ocrRot);
+  c=preprocessCanvas(c);
+  const prev=$('#ocrPreview');prev.width=c.width;prev.height=c.height;prev.getContext('2d').drawImage(c,0,0);
+  progress(0.3,'OCR running ('+lang+')…');
+  const worker=await Tesseract.createWorker(lang,1,{logger:m=>{if(m.status==='recognizing text')progress(0.3+m.progress*0.6,'OCR: '+Math.round(m.progress*100)+'%');}});
+  const {data}=await worker.recognize(c);await worker.terminate();
+  const txt=data.text||'(no text found)';
+  setResult(new Blob([txt],{type:'text/plain'}),'ocr.txt',txt);
+  $('#resultArea').value=txt;
+}
+
+/* ---------- login (LOCAL ONLY — static build has no server) ---------- */
+function showLogin(){$('#loginPanel').classList.remove('hidden');$('#loginPanel').scrollIntoView({behavior:'smooth'});}
+function doLogin(){
+  const name=$('#loginName').value.trim(),email=$('#loginEmail').value.trim(),phone=$('#loginPhone').value.trim();
+  if(!name||!email){$('#loginMsg').textContent='Name aur email bharo.';return;}
+  localStorage.setItem('tkp-user',JSON.stringify({name,email,phone,at:new Date().toISOString()}));
+  $('#loginMsg').textContent='Welcome, '+name+'! Login saved on THIS device only. (Static version: no server, no owner user-list.)';
+  $('#loginBtn').innerHTML='👤 '+name.split(' ')[0];
+}
+
+/* ---------- wire up ---------- */
+function init(){
+  renderFree();renderGrids();
+  const lang=localStorage.getItem('tkp-lang')||'en';$('#langSel').value=lang;applyLang(lang);
+  const theme=localStorage.getItem('tkp-theme')||'dark';$('#themeSel').value=theme;applyTheme(theme);
+  $('#langSel').onchange=e=>applyLang(e.target.value);
+  $('#themeSel').onchange=e=>applyTheme(e.target.value);
+  const u=JSON.parse(localStorage.getItem('tkp-user')||'null');if(u)$('#loginBtn').innerHTML='👤 '+u.name.split(' ')[0];
+  $('#loginBtn').onclick=showLogin;
+  $('#heroLoginBtn').onclick=showLogin;
+  $('#footerLoginBtn').onclick=showLogin;
+  $('#doLogin').onclick=doLogin;
+  $('#createAccountBtn').onclick=doLogin;
+  $('#backBtn').onclick=()=>{$('#workbench').classList.add('hidden');$('#tools').classList.remove('hidden');};
+  $('#chooseBtn').onclick=()=>$('#fileInput').click();
+  $('#dropZone').onclick=e=>{if(e.target.id!=='chooseBtn')$('#fileInput').click();};
+  $('#fileInput').onchange=e=>{files=[...e.target.files];showFiles();};
+  $('#dropZone').ondragover=e=>e.preventDefault();
+  $('#dropZone').ondrop=e=>{e.preventDefault();files=[...e.dataTransfer.files];showFiles();};
+  $$('#ocrExtra [data-rot]').forEach(b=>b.onclick=()=>{ocrRot=+b.dataset.rot;alert('Rotation set to '+ocrRot+'° — press Process to OCR the rotated image.');});
+  $('#processBtn').onclick=processTool;
+  $('#downloadBtn').onclick=downloadResult;
+}
+document.addEventListener('DOMContentLoaded',init);

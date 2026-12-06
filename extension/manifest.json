@@ -1,0 +1,1 @@
+{"action":{"default_popup":"popup.html","default_title":"Tools Ka Pitara"},"description":"Free PDF & photo tools — merge, compress, OCR, form photo size and more. Same login, same 3 free downloads/day as the website.","host_permissions":["https://tricksyogi.github.io/*"],"manifest_version":3,"name":"Tools Ka Pitara","permissions":["storage"],"version":"1.0.0"}
