@@ -523,7 +523,7 @@ function renderPlans(){
     {name:(p.proMonthly&&p.proMonthly.name)||'Pro Monthly',price:planPrice('proMonthly'),per:'/ month',desc:'More downloads every day + priority tools.'},
     {name:(p.proYearly&&p.proYearly.name)||'Pro Yearly',price:planPrice('proYearly'),per:'/ year',desc:'Best value — full year of Pro.'},
   ];
-  g.innerHTML=cards.map(c=>`<div class="plan-card"><h3>${c.name}</h3><div class="plan-price">${c.price} <span class="muted">${c.price==='Coming soon'?'':c.per}</span></div><p class="muted">${c.desc}</p>${c.price==='Coming soon'?'<p class="muted">Price to be announced.</p>':'<button class="btn small" onclick="document.getElementById(\'loginBtn\').click()">Get Pro</button>'}</div>`).join('');
+  g.innerHTML=cards.map((c,i)=>`<div class="plan-card"><h3>${c.name}</h3><div class="plan-price">${c.price} <span class="muted">${c.price==='Coming soon'?'':c.per}</span></div><p class="muted">${c.desc}</p>${c.price==='Coming soon'?'<p class="muted">Price to be announced.</p>':i===0?'<button class="btn small" onclick="showTab(\'all\');document.getElementById(\'tools\').scrollIntoView({behavior:\'smooth\'})">See tools ↓</button>':'<button class="btn small" onclick="document.getElementById(\'loginBtn\').click()">Get Pro</button>'}</div>`).join('');
 }
 /* ================= NEW: tabs, banners, blog, AI helper, settings, My Space ================= */
 const NEEDS=[
