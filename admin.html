@@ -50,7 +50,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
   <div class="card"><h2>💳 Plans users are willing to take (this device)</h2><div id="planStats"></div></div>
 
   <div class="card"><h2>💰 Revenue &amp; Expenses — your ledger</h2>
-    <p class="muted">Manual entries, saved on this device only. Add Pro sales, ad income, hosting costs, etc.</p>
+    <p class="muted">Manual entries, saved on this device only. Add Pro sales, ad income, hosting costs, etc. <b>Export CSV regularly</b> — clearing browser data wipes this ledger, and your phone and laptop hold different ledgers.</p>
     <div class="row">
       <input id="finDate" type="date" style="max-width:170px">
       <input id="finDesc" placeholder="Description (e.g. Pro sale, domain renewal)" style="flex:1;min-width:200px">
@@ -63,6 +63,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
     <div class="row"><button class="ghost" id="finExport">⬇ Export CSV</button><button class="ghost" id="finClear">Clear ledger</button></div>
   </div>
 
+  <div class="card"><h2>📰 Blog posts</h2>
+    <p class="muted">Blog posts are currently written in the site code (<code>app.js</code>) — adding a new post is a developer task for now. Tell Muse "add a blog post about …" and it will be added and published. (Admin editing of posts is a future upgrade.)</p>
+  </div>
+
   <div class="card"><h2>⚙️ Plans &amp; Pricing — change it here, it goes live</h2>
     <p class="muted">Edit, then <b>Publish to live site</b>. That commits <code>config.json</code> to GitHub (needs your GitHub token, entered below — stored only on this device, never in the repo). Without a token, use <b>Download config.json</b> and replace the file in the repo. Either way the main site reads <code>config.json</code> on every load.</p>
     <label>Free downloads per day <input id="cfgFree" type="number" min="0" value="3"></label>
@@ -70,12 +74,17 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
     <label>Pro Yearly price (₹, blank = not set) <input id="cfgProY" type="number" min="0" placeholder="e.g. 799"></label>
     <label>Banner 1 — title <input id="cfgB1t" placeholder="e.g. 🎁 Pro launch offer — 50% off this month"></label>
     <label>Banner 1 — text <input id="cfgB1x" placeholder="Short line under the title"></label>
+    <label>Banner 2 — title <input id="cfgB2t" placeholder="e.g. 🆕 New tool just launched"></label>
+    <label>Banner 2 — text <input id="cfgB2x" placeholder="Short line under the title"></label>
+    <label>Banner 3 — title <input id="cfgB3t" placeholder="e.g. 📰 Latest blog post"></label>
+    <label>Banner 3 — text <input id="cfgB3x" placeholder="Short line under the title"></label>
+    <p class="muted">Leave a banner blank and it is skipped. If all three are blank, the site shows its default banners.</p>
     <div class="row">
       <button id="cfgSaveLocal">Save on this device (instant here)</button>
       <button id="cfgDownload">⬇ Download config.json</button>
       <button id="cfgPublish">🚀 Publish to live site (GitHub)</button>
     </div>
-    <label>GitHub token (classic, scope: repo) — needed only for Publish. Create at github.com → Settings → Developer settings → Personal access tokens. <input id="ghToken" type="password" placeholder="ghp_… (stored only on this device)"></label>
+    <label>GitHub token — needed only for Publish. Recommended: a <b>fine-grained token limited to this one repo (tools-ka-pitara), Contents: write only</b>, short expiry. Create at github.com → Settings → Developer settings → Personal access tokens. A classic token with full <code>repo</code> scope also works but can touch all your repos — prefer fine-grained. <input id="ghToken" type="password" placeholder="ghp_… (stored only on this device)"></label>
     <p id="cfgMsg" class="muted"></p>
   </div>
   <p><button class="ghost" id="lockBtn">🔒 Lock admin</button> <a href="index.html" style="color:#f5a623">← Back to main site</a></p>
@@ -86,6 +95,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 const $=s=>document.querySelector(s);
 const REPO={owner:'tricksyogi',repo:'tools-ka-pitara',branch:'main',path:'config.json'};
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d;}catch(e){return d;}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 const TOOL_NAMES={merge:'Merge PDF',compress:'Compress PDF',exactkb:'Compress to Exact KB',split:'Split PDF',rotate:'Rotate PDF',watermark:'Watermark PDF',pdftophoto:'PDF to Photo',pdftext:'PDF to Text',pdfword:'PDF to Word',pdfexcel:'PDF to Excel',ocr:'OCR',protect:'Password Protect PDF',unlock:'Unlock PDF',sign:'Sign PDF',redact:'Aadhaar Masking / Redact',removemeta:'Remove Metadata',delpages:'Delete / Reorder Pages',pdfeditor:'PDF Editor',photopdf:'Photo to PDF',scan:'Scan to PDF',photocompress:'Photo Compress',photoconvert:'Photo Convert',photoresize:'Photo Resize',enhancer:'Photo Enhancer',heic:'HEIC to JPG',formphoto:'Form Photo Size',examphoto:'Exam Photo & Signature',hindifont:'Hindi Font Fix',qr:'QR Maker',officepdf:'Word/Excel/PPT to PDF',resume:'Resume — RoastMyResume'};
 
@@ -118,7 +128,7 @@ function renderAll(){
   $('#favStats').innerHTML=favIds.length?favIds.map(id=>`<div>⭐ ${TOOL_NAMES[id]||id} <span class="muted">(${(tools[id]||0)} opens)</span></div>`).join(''):'<p class="muted">No favourites on this device yet.</p>';
   const r=a.region||{tz:Intl.DateTimeFormat().resolvedOptions().timeZone,lang:navigator.language};
   $('#regionBox').textContent='Timezone: '+(r.tz||'—')+' · Browser language: '+(r.lang||'—')+' · (Static site: no GPS/IP location is collected. Real region data needs the server build.)';
-  $('#userList').innerHTML=(user||prof.name)?`<table><tr><th>Name</th><th>Profession</th><th>Daily needs</th><th>Plan interest</th></tr><tr><td>${(prof.name||user.name||'—')}</td><td>${prof.profession||'—'}</td><td>${(prof.needs||[]).join(', ')||'—'}</td><td>${prof.plan||'—'}</td></tr></table>`:'<p class="muted">No user profile on this device yet. (Static site: only this device is visible here.)</p>';
+  $('#userList').innerHTML=(user||prof.name)?`<table><tr><th>Name</th><th>Profession</th><th>Daily needs</th><th>Plan interest</th></tr><tr><td>${esc(prof.name||user.name||'—')}</td><td>${esc(prof.profession||'—')}</td><td>${(prof.needs||[]).join(', ')||'—'}</td><td>${prof.plan||'—'}</td></tr></table>`:'<p class="muted">No user profile on this device yet. (Static site: only this device is visible here.)</p>';
   const planLabels={free:'Free is enough','pro-monthly':'Pro Monthly','pro-yearly':'Pro Yearly','pro-once':'Pro one-time'};
   $('#planStats').innerHTML=prof.plan?`<p><b>${planLabels[prof.plan]||prof.plan}</b> — 1 user on this device.</p>`:'<p class="muted">No plan preference shared on this device yet. Users answer this in ⚙️ Settings → “Which plan would you consider?”</p>';
   renderFinance(); loadCfgForm();
@@ -129,7 +139,7 @@ function renderFinance(){
   const exp=fin.filter(e=>e.type==='expense').reduce((s,e)=>s+ +e.amount,0);
   const p=rev-exp;
   $('#finTotals').innerHTML=`Revenue: <b>₹${rev}</b> · Expenses: <b>₹${exp}</b> · Profit: <b class="${p>=0?'profit':'loss'}">₹${p}</b>`;
-  $('#finRows').innerHTML=fin.map((e,i)=>`<tr><td>${e.date||''}</td><td>${e.desc}</td><td>${e.type}</td><td>₹${e.amount}</td><td><button class="ghost" data-del="${i}">✕</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted">No entries yet.</td></tr>';
+  $('#finRows').innerHTML=fin.map((e,i)=>`<tr><td>${e.date||''}</td><td>${esc(e.desc)}</td><td>${esc(e.type)}</td><td>₹${esc(e.amount)}</td><td><button class="ghost" data-del="${i}">✕</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted">No entries yet.</td></tr>';
   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const f=get('tkp-finance',[]);f.splice(+b.dataset.del,1);set('tkp-finance',f);renderFinance();});
 }
 async function loadCfgForm(){
@@ -139,8 +149,8 @@ async function loadCfgForm(){
   $('#cfgFree').value=cfg.freePerDay??3;
   $('#cfgProM').value=cfg.plans?.proMonthly?.price??'';
   $('#cfgProY').value=cfg.plans?.proYearly?.price??'';
-  const b0=(cfg.banners&&cfg.banners[0])||{};
-  $('#cfgB1t').value=b0.title||''; $('#cfgB1x').value=b0.text||'';
+  const bs=cfg.banners||[];
+  for(let i=0;i<3;i++){const b=bs[i]||{};const t=$('#cfgB'+(i+1)+'t'),x=$('#cfgB'+(i+1)+'x');if(t)t.value=b.title||'';if(x)x.value=b.text||'';}
   const tok=get('tkp-gh-token',''); if(tok)$('#ghToken').value=tok;
 }
 function buildCfg(){
@@ -148,8 +158,7 @@ function buildCfg(){
   const cfg={freePerDay:+$('#cfgFree').value||3,
     plans:{free:{name:'Free',price:0,note:'Free downloads a day'},proMonthly:{name:'Pro Monthly',price:pm===''?null:+pm},proYearly:{name:'Pro Yearly',price:py===''?null:+py}},
     banners:[]};
-  const t=$('#cfgB1t').value.trim();
-  if(t)cfg.banners.push({title:t,text:$('#cfgB1x').value.trim(),cta:'See all tools',tab:'all'});
+  for(let i=1;i<=3;i++){const t=$('#cfgB'+i+'t').value.trim();if(t)cfg.banners.push({title:t,text:$('#cfgB'+i+'x').value.trim(),cta:'See all tools',tab:'all'});}
   return cfg;
 }
 function b64(s){return btoa(unescape(encodeURIComponent(s)));}

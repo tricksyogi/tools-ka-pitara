@@ -28,7 +28,7 @@ async function loadConfig(){
   catch(e){/* offline / file:// -> defaults + local override stand */}
   const local2=JSON.parse(localStorage.getItem('tkp-config')||'null');if(local2)CONFIG={...CONFIG,...local2};
 }
-function planPrice(p){const v=CONFIG.plans&&CONFIG.plans[p]&&CONFIG.plans[p].price;return (v===null||v===undefined||v==='')?'Price not set yet':'₹'+v;}
+function planPrice(p){const v=CONFIG.plans&&CONFIG.plans[p]&&CONFIG.plans[p].price;return (v===null||v===undefined||v==='')?'Coming soon':'₹'+v;}
 
 /* ---------- analytics (THIS DEVICE ONLY — static site has no server) ----------
    Every tool open / download / favourite is counted in localStorage. The Admin
@@ -493,6 +493,19 @@ function doLogin(){
 }
 
 
+
+/* ---------- Plans section: renders CONFIG.plans live (Founder P0 fix) ---------- */
+function renderPlans(){
+  const g=$('#plansGrid');if(!g)return;
+  const p=CONFIG.plans||{};
+  const freeN=CONFIG.freePerDay||3;
+  const cards=[
+    {name:(p.free&&p.free.name)||'Free',price:'₹0',per:'',desc:freeN+' free downloads every day. All tools, no upload.'},
+    {name:(p.proMonthly&&p.proMonthly.name)||'Pro Monthly',price:planPrice('proMonthly'),per:'/ month',desc:'More downloads every day + priority tools.'},
+    {name:(p.proYearly&&p.proYearly.name)||'Pro Yearly',price:planPrice('proYearly'),per:'/ year',desc:'Best value — full year of Pro.'},
+  ];
+  g.innerHTML=cards.map(c=>`<div class="plan-card"><h3>${c.name}</h3><div class="plan-price">${c.price} <span class="muted">${c.price==='Coming soon'?'':c.per}</span></div><p class="muted">${c.desc}</p>${c.price==='Coming soon'?'<p class="muted">Price to be announced.</p>':'<button class="btn small" onclick="document.getElementById(\'loginBtn\').click()">Get Pro</button>'}</div>`).join('');
+}
 /* ================= NEW: tabs, banners, blog, AI helper, settings, My Space ================= */
 const NEEDS=[
  {id:'pdf',label:'PDF work (merge/compress)'},{id:'photo',label:'Photo editing / compress'},
@@ -615,7 +628,7 @@ function renderMySpace(){
 /* ---------- wire up ---------- */
 async function init(){
   await loadConfig();
-  renderFree();renderGrids();renderBanners();restartBannerTimer();
+  renderFree();renderGrids();renderPlans();renderBanners();restartBannerTimer();
   $('#bannerPrev').onclick=()=>{const bs=getBanners();bannerIdx=(bannerIdx-1+bs.length)%bs.length;renderBanners();restartBannerTimer();};
   $('#bannerNext').onclick=()=>{const bs=getBanners();bannerIdx=(bannerIdx+1)%bs.length;renderBanners();restartBannerTimer();};
   $$('#tabBar .tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
