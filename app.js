@@ -370,22 +370,41 @@ async function processTool(){
     if(id==='merge'){const out=await PDFDocument.create();for(const file of files){const b=await readBytes(file);const d=await loadPdf(b);const ps=await out.copyPages(d,d.getPageIndices());ps.forEach(p=>out.addPage(p));}setResult(new Blob([await out.save()],{type:'application/pdf'}),'merged.pdf','Merged '+files.length+' PDFs, '+out.getPageCount()+' pages.');}
     else if(id==='compress'||id==='exactkb'){
       const target=id==='exactkb'?+($('#optKb')?.value||200):null;
-      const src=await loadPdf(await readBytes(f));const out=await PDFDocument.create();
-      const pages=await out.copyPages(src,src.getPageIndices());pages.forEach(p=>out.addPage(p));
-      let bytes=await out.save();
-      if(target){ // recompress by re-saving with smaller embedded images is limited client-side; shrink via pdf-lib + report size
-        let tries=0;while(bytes.length>target*1024&&tries<3){tries++;bytes=await out.save({useObjectStreams:false});break;}
+      if(target){ // true shrink: rasterize pages at decreasing scale/quality until under target
+        const doc=await pdfjsLib.getDocument({data:await readBytes(f)}).promise;
+        const tries=[{s:1.5,q:0.85},{s:1.2,q:0.7},{s:1.0,q:0.55},{s:0.8,q:0.4},{s:0.6,q:0.3}];
+        let best=null,bestSize=Infinity;
+        for(const tr of tries){
+          const out=await PDFDocument.create();
+          for(let pi=1;pi<=doc.numPages;pi++){
+            const page=await doc.getPage(pi);const vp=page.getViewport({scale:tr.s});
+            const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+            await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+            const jpg=await out.embedJpg(c.toDataURL('image/jpeg',tr.q));
+            const p=out.addPage([jpg.width,jpg.height]);p.drawImage(jpg,{x:0,y:0,width:jpg.width,height:jpg.height});
+          }
+          const b=await out.save();best=b;bestSize=b.length;
+          if(b.length<=target*1024)break;
+        }
+        setResult(new Blob([best],{type:'application/pdf'}),'compressed-'+target+'kb.pdf','Exact KB: '+(f.size/1024).toFixed(0)+' KB → '+(bestSize/1024).toFixed(0)+' KB (target '+target+' KB)'+(bestSize<=target*1024?' — target reached.':' — target not reachable even at lowest quality; smallest output given.')+' Note: pages are rebuilt as images to hit the size.');
+      } else {
+        const src=await loadPdf(await readBytes(f));const out=await PDFDocument.create();
+        const pages=await out.copyPages(src,src.getPageIndices());pages.forEach(p=>out.addPage(p));
+        const bytes=await out.save();
+        setResult(new Blob([bytes],{type:'application/pdf'}),'compressed.pdf','Compressed: '+(f.size/1024).toFixed(0)+' KB → '+(bytes.length/1024).toFixed(0)+' KB');
       }
-      setResult(new Blob([bytes],{type:'application/pdf'}),'compressed.pdf','Compressed: '+(f.size/1024).toFixed(0)+' KB → '+(bytes.length/1024).toFixed(0)+' KB'+(target?(' (target '+target+' KB) — note: exact KB needs image recompression; size shown is actual output.'):''));
     }
     else if(id==='split'){
       const src=await loadPdf(await readBytes(f));const spec=($('#optSplit')?.value||'each').trim();
-      if(spec==='each'){const d=await PDFDocument.create();const ps=await d.copyPages(src,[0]);ps.forEach(p=>d.addPage(p));setResult(new Blob([await d.save()],{type:'application/pdf'}),'page-1.pdf','Split: page 1 saved. (All pages: repeat with page numbers.)');}
+      if(spec==='each'){const n=src.getPageCount();const zip=new JSZip();for(let i=0;i<n;i++){const d=await PDFDocument.create();const ps=await d.copyPages(src,[i]);ps.forEach(p=>d.addPage(p));zip.file('page-'+(i+1)+'.pdf',await d.save());}const blob=await zip.generateAsync({type:'blob'});setResult(blob,'split-pages.zip','Split: all '+n+' pages — one ZIP (page-1.pdf … page-'+n+'.pdf).');}
       else{const m=spec.match(/(\d+)-(\d+)/);const idx=m?Array.from({length:+m[2]-+m[1]+1},(_,i)=>+m[1]-1+i):spec.split(',').map(x=>+x.trim()-1);const d=await PDFDocument.create();const ps=await d.copyPages(src,idx);ps.forEach(p=>d.addPage(p));setResult(new Blob([await d.save()],{type:'application/pdf'}),'split.pdf','Split: '+idx.length+' pages.');}
     }
     else if(id==='rotate'){const src=await loadPdf(await readBytes(f));const deg=+($('#optRot')?.value||90);src.getPages().forEach(p=>p.setRotation(degrees((p.getRotation().angle+deg)%360)));setResult(new Blob([await src.save()],{type:'application/pdf'}),'rotated.pdf','Rotated '+deg+'°.');}
     else if(id==='watermark'){const src=await loadPdf(await readBytes(f));const wm=$('#optWm')?.value||'CONFIDENTIAL';const font=await src.embedFont(StandardFonts.HelveticaBold);src.getPages().forEach(p=>{const {width,height}=p.getSize();p.drawText(wm,{x:width/2-80,y:height/2,size:36,font,color:rgb(0.8,0.8,0.8),opacity:0.35,rotate:degrees(45)});});setResult(new Blob([await src.save()],{type:'application/pdf'}),'watermarked.pdf','Watermark added: '+wm);}
-    else if(id==='pdftophoto'){const bytes=await readBytes(f);const doc=await pdfjsLib.getDocument({data:bytes}).promise;const fmt=$('#optFmt')?.value||'jpg';const page=await doc.getPage(1);const vp=page.getViewport({scale:2});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;const blob=await new Promise(r=>c.toBlob(r,fmt==='jpg'?'image/jpeg':'image/png',0.9));setResult(blob,'page-1.'+fmt,'Page 1 rendered as '+fmt.toUpperCase()+' ('+doc.numPages+' pages total — repeat per page).',c.toDataURL());}
+    else if(id==='pdftophoto'){const bytes=await readBytes(f);const doc=await pdfjsLib.getDocument({data:bytes}).promise;const fmt=$('#optFmt')?.value||'jpg';const blobs=[];let firstUrl=null;
+      for(let pi=1;pi<=doc.numPages;pi++){const page=await doc.getPage(pi);const vp=page.getViewport({scale:2});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;blobs.push(await new Promise(r=>c.toBlob(r,fmt==='jpg'?'image/jpeg':'image/png',0.9)));if(pi===1)firstUrl=c.toDataURL();}
+      if(blobs.length===1){setResult(blobs[0],'page-1.'+fmt,'Page 1 rendered as '+fmt.toUpperCase()+'.',firstUrl);}
+      else{const zip=new JSZip();blobs.forEach((b,i)=>zip.file('page-'+(i+1)+'.'+fmt,b));const zb=await zip.generateAsync({type:'blob'});setResult(zb,'pages.zip','All '+doc.numPages+' pages rendered as '+fmt.toUpperCase()+' — one ZIP (page-1.'+fmt+' … page-'+doc.numPages+'.'+fmt+').',firstUrl);}}
     else if(id==='pdftext'||id==='pdfword'||id==='pdfexcel'){
       const txt=await pdfText(await readBytes(f));
       if(id==='pdftext')setResult(new Blob([txt],{type:'text/plain'}),'extracted.txt',txt.slice(0,4000));
@@ -396,7 +415,28 @@ async function processTool(){
     else if(id==='protect'){const pw=$('#optPass')?.value;if(!pw){alert('Password daalo.');return;}const bytes=await protectPdf(await readBytes(f),pw);setResult(new Blob([bytes],{type:'application/pdf'}),'protected.pdf','Password protected (standard PDF encryption). Open with the password in any PDF reader.');}
     else if(id==='unlock'){const pw=$('#optPass')?.value;if(!pw){alert('Password daalo. Correct password only — no cracking.');return;}const src=await loadPdf(await readBytes(f),pw);const out=await PDFDocument.create();const ps=await out.copyPages(src,src.getPageIndices());ps.forEach(p=>out.addPage(p));setResult(new Blob([await out.save()],{type:'application/pdf'}),'unlocked.pdf','Unlocked with the correct password.');}
     else if(id==='sign'){const src=await loadPdf(await readBytes(f));const name=$('#optSign')?.value||'Signed';const pg=+($('#optPage')?.value||1)-1;const font=await src.embedFont(StandardFonts.HelveticaOblique);const page=src.getPage(Math.min(pg,src.getPageCount()-1));page.drawText(name,{x:60,y:80,size:22,font,color:rgb(0,0,0.6)});page.drawText('Signed via Tools Ka Pitara',{x:60,y:60,size:9,font});setResult(new Blob([await src.save()],{type:'application/pdf'}),'signed.pdf','Signature added on page '+(pg+1)+'.');}
-    else if(id==='redact'){const src=await loadPdf(await readBytes(f));const word=$('#optRedact')?.value;if(!word){alert('Hide karne wala text daalo.');return;}const font=await src.embedFont(StandardFonts.Helvetica);src.getPages().forEach(p=>{const {width}=p.getSize();p.drawRectangle({x:40,y:40,width:width-80,height:22,color:rgb(0,0,0)});p.drawText('Redacted: '+word.slice(0,20),{x:44,y:47,size:10,font,color:rgb(1,1,1)});});setResult(new Blob([await src.save()],{type:'application/pdf'}),'redacted.pdf','Note: this draws a black cover box on each page for the given text. For full removal of embedded text use a desktop redaction tool — the cover box hides it visually in this build.');}
+    else if(id==='redact'){const word=($('#optRedact')?.value||'').trim();if(!word){alert('Hide karne wala text daalo.');return;}
+      const bytes=await readBytes(f);const doc=await pdfjsLib.getDocument({data:bytes}).promise;const src=await loadPdf(bytes);
+      const out=await PDFDocument.create();let hits=0,hitPages=0;const digits=word.replace(/\D/g,'');
+      for(let pi=1;pi<=doc.numPages;pi++){
+        const page=await doc.getPage(pi);const tc=await page.getTextContent();const vp=page.getViewport({scale:2});
+        const boxes=[];
+        tc.items.forEach(it=>{if(!it.str)return;const s=it.str.toLowerCase();
+          const match=s.includes(word.toLowerCase())||(digits.length>=4&&it.str.replace(/\D/g,'').includes(digits));
+          if(!match)return;
+          const m=pdfjsLib.Util.transform(vp.transform,it.transform);
+          const w=(it.width||10)*vp.scale,h=(it.height||10)*vp.scale;
+          boxes.push({x:m[4],y:vp.height-m[5]-h,w,h});
+        });
+        if(!boxes.length){const ps=await out.copyPages(src,[pi-1]);ps.forEach(p=>out.addPage(p));continue;}
+        hits+=boxes.length;hitPages++;
+        const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+        await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+        const ctx=c.getContext('2d');ctx.fillStyle='#000';boxes.forEach(b=>ctx.fillRect(b.x-2,b.y-2,b.w+4,b.h+4));
+        const jpg=await out.embedJpg(c.toDataURL('image/jpeg',0.92));
+        const p=out.addPage([jpg.width,jpg.height]);p.drawImage(jpg,{x:0,y:0,width:jpg.width,height:jpg.height});
+      }
+      setResult(new Blob([await out.save()],{type:'application/pdf'}),'redacted.pdf',hits?('Redacted '+hits+' occurrence(s) of "'+word+'" on '+hitPages+' page(s). Those pages were rebuilt as images, so the hidden text is fully removed — it cannot be extracted by select-all/copy.'):'"'+word+'" not found in the document — no changes made.');}
     else if(id==='removemeta'){const bytes=await stripMetadata(await readBytes(f));const s=bytesToStr(bytes);const left=['/CreationDate','/ModDate','/Producer','/Author','/Creator','pdfTeX'].filter(k=>s.includes(k));setResult(new Blob([bytes],{type:'application/pdf'}),'no-metadata.pdf',left.length?('Warning: still present: '+left.join(', ')):'All metadata removed — no CreationDate, ModDate, Producer, Author or Creator in output.');}
     else if(id==='delpages'){
       const src=await loadPdf(await readBytes(f));const del=($('#optDel')?.value||'').split(',').map(x=>+x.trim()-1).filter(n=>n>=0);
@@ -450,9 +490,9 @@ async function processTool(){
     }
     else if(id==='hindifont'){
       const t=$('#optKruti')?.value||'';if(!t){alert('Kruti Dev text paste karo.');return;}
-      const map={'k':'क','K':'क','x':'ग','X':'ग','u':'ज','U':'ज','vk':'ठ','V':'ठ'}; // partial map — full Kruti→Unicode needs a table; common letters covered
+      const map={'k':'क','K':'क','x':'ग','X':'ग','u':'ज','U':'ज','vk':'ठ','V':'ठ','v':'अ','b':'इ','B':'ई','m':'म','y':'प','Y':'फ','r':'ब','R':'भ','l':'र','L':'ल','o':'व','O':'श','p':'ष','P':'स','h':'ह','d':'त','D':'थ','e':'न','n':'द','N':'ध','c':'च','C':'छ','g':'ड','G':'ढ','0':'०','1':'१','2':'२','3':'३','4':'४','5':'५','6':'६','7':'७','8':'८','9':'९'}; // expanded common-letter map; full Kruti ligature conversion still needs the complete table
       let out='';for(const ch of t)out+=map[ch]||ch;
-      setResult(new Blob([out],{type:'text/plain'}),'hindi-unicode.txt','Kruti Dev → Unicode (partial mapping for common letters). Full font conversion needs the complete Kruti table — this build covers the most common characters.\n\n'+out.slice(0,2000),null);
+      setResult(new Blob([out],{type:'text/plain'}),'hindi-unicode.txt','Kruti Dev → Unicode (expanded mapping: common letters + Devanagari digits). Full Kruti ligature conversion still needs the complete table.\n\n'+out.slice(0,2000),null);
       $('#resultArea').value=out;
     }
     else{alert('Ye tool is static build me abhi ready nahi hai.');}
@@ -595,7 +635,7 @@ const BLOGS=[
  {tag:'PDF Guide',title:'How to merge PDFs free — no upload, no signup',body:'<p>Open <b>Merge PDF</b>, choose two or more PDF files, press Process, and download one combined PDF. Your files never leave your device — everything runs in your browser.</p><p>Tip: merge in the order you pick the files. If a file is large, compress it first with <b>Compress PDF</b>.</p>'},
  {tag:'Exam Guide',title:'Passport / UPSC / SSC photo size — the exact numbers',body:'<p>Use <b>Form Photo Size</b>: pick your preset (Passport 2×2 inch, UPSC 350×350 px, SSC 200×230 px) and the tool resizes your photo and squeezes it under the KB limit automatically.</p><p>Always check the final KB shown on the result screen before uploading it to the exam form.</p>'},
  {tag:'PDF Guide',title:'Compress a PDF without losing quality',body:'<p>Use <b>Compress PDF</b> at 85% quality for documents you will print, and 50–70% for sharing on WhatsApp or email. Need an exact size for a form? Use <b>Compress to Exact KB</b> and type the target KB.</p>'},
- {tag:'Privacy',title:'Hide your Aadhaar number before sharing a PDF',body:'<p>Open <b>Aadhaar Masking / Redact</b>, type the number or word to hide, and download the masked copy. Share only the masked copy — never the original — on WhatsApp or email.</p><p>For complete removal of embedded text, use a desktop redaction tool; this tool covers it visually on the page.</p>'}];
+ {tag:'Privacy',title:'Hide your Aadhaar number before sharing a PDF',body:'<p>Open <b>Aadhaar Masking / Redact</b>, type the number or word to hide, and download the masked copy. Share only the masked copy — never the original — on WhatsApp or email.</p><p>Redaction rebuilds the affected pages as images, so the hidden text is fully removed and cannot be copied out of the file.</p>'}];
 function renderBlog(){
   const g=$('#blogGrid');if(!g)return;
   g.innerHTML='';BLOGS.forEach((b,i)=>{const d=document.createElement('div');d.className='blog-card';d.innerHTML=`<span class="blog-tag">${b.tag}</span><h3>${b.title}</h3><button class="btn small">Read →</button>`;d.onclick=()=>openBlog(i);g.appendChild(d);});
@@ -640,7 +680,8 @@ function aiSuggest(q){
    qr:['qr','upi','code','payment'],
    officepdf:['word','excel','ppt','office','docx','xlsx'],
    resume:['resume','cv','naukri','job']};
-  const scored=TOOLS.map(t=>{
+  const ql=(q||'').toLowerCase();
+  let scored=TOOLS.map(t=>{
     const hay=(t.name+' '+t.desc).toLowerCase();
     const keys=KW[t.id]||[];
     let sc=0;
@@ -649,6 +690,10 @@ function aiSuggest(q){
     t.name.toLowerCase().split(/\s+/).forEach(w=>{if(w.length>3&&toks.includes(w))sc+=2;});
     return {t,sc};
   }).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,3);
+  // direction matters: "word file ko pdf banao" = Word -> PDF (officepdf), "pdf ko word banao" = PDF -> Word (pdfword)
+  const wi=ql.search(/\b(word|docx?)\b/),pi=ql.search(/\bpdf\b/);
+  const intent=(wi>=0&&pi>=0&&wi<pi&&/\b(banao|banana|banaye|convert|badlo)\b/.test(ql))?'officepdf':((wi>=0&&pi>=0&&pi<wi)?'pdfword':null);
+  if(intent){const i=scored.findIndex(x=>x.t.id===intent);if(i>0){const h=scored.splice(i,1)[0];scored.unshift(h);}else if(i<0){const t=TOOLS.find(t=>t.id===intent);if(t){scored.unshift({t,sc:99});scored=scored.slice(0,3);}}}
   return scored;
 }
 function renderAiResults(q){
@@ -697,6 +742,20 @@ function renderMySpace(){
   $$('#mySpaceBody [data-tool]').forEach(b=>b.onclick=()=>openTool(b.dataset.tool));
 }
 /* ---------- wire up ---------- */
+/* The extension ZIP is built in the browser on click (JSZip) from the three
+   files served by the site — no binary lives in the repo, so the button can
+   never 404. */
+async function downloadExtension(){
+  try{
+    const zip=new JSZip();
+    for(const f of ['manifest.json','popup.html','popup.js']){
+      const r=await fetch('extension/'+f);if(!r.ok)throw new Error(f+' not found');
+      zip.file(f,await r.text());
+    }
+    const blob=await zip.generateAsync({type:'blob'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tools-ka-pitara-extension.zip';a.click();
+  }catch(e){alert('Extension download failed: '+e.message+' — try again, or get the files from the GitHub repo.');}
+}
 async function init(){
   renderFree();renderGrids();renderPlans();renderBanners();restartBannerTimer();
   loadConfig().then(()=>{renderFree();renderPlans();renderBanners();}); // config arrives later, never blocks first paint
@@ -724,6 +783,7 @@ async function init(){
   if(lc){lc.addEventListener('mousemove',e=>{if(($('#loginPanel').dataset.logintheme||'tilt')!=='tilt')return;const r=lc.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-0.5,y=(e.clientY-r.top)/r.height-0.5;lc.style.transform=`perspective(900px) rotateY(${x*10}deg) rotateX(${-y*10}deg)`;});
   lc.addEventListener('mouseleave',()=>{lc.style.transform='';});}
   const lclose=$('#loginClose');if(lclose)lclose.onclick=()=>$('#loginPanel').classList.add('hidden');
+  const extBtn=$('#extDlBtn');if(extBtn)extBtn.onclick=downloadExtension;
   $('#loginBtn').onclick=showLogin;
   $('#heroLoginBtn').onclick=showLogin;
   $('#footerLoginBtn').onclick=showLogin;
