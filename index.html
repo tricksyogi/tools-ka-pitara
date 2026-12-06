@@ -44,10 +44,18 @@
       <option value="sunset">Sunset</option>
     </select>
     <button id="loginBtn" class="btn small login-btn">🔐 <span data-i18n="login">Login</span></button>
+    <button id="settingsBtn" class="btn small" title="Settings">⚙️ Settings</button>
   </div>
 </header>
 
 <div class="free-line" data-i18n="freeline">3 free downloads every day. Resets at midnight. After 3, login or get Pro.</div>
+
+<section class="banners" id="banners" aria-label="Latest updates">
+  <div class="banner-track" id="bannerTrack"></div>
+  <button class="banner-nav prev" id="bannerPrev" aria-label="Previous banner">‹</button>
+  <button class="banner-nav next" id="bannerNext" aria-label="Next banner">›</button>
+  <div class="banner-dots" id="bannerDots"></div>
+</section>
 
 <section class="hero">
   <h2 data-i18n="hero">All your PDF and photo work, in one place — without uploading</h2>
@@ -60,25 +68,87 @@
   <p class="ext-note" data-i18n="extnote">Free manual install, no Web Store fee. Same login, same 3 free/day.</p>
 </section>
 
+<nav class="tabs" id="tabBar" aria-label="Tool sections">
+  <button class="tab active" data-tab="all">🧰 All Tools</button>
+  <button class="tab" data-tab="fav">⭐ Favourites <span class="tab-count" id="favCount"></span></button>
+  <button class="tab" data-tab="pdf">📄 PDF</button>
+  <button class="tab" data-tab="photo">🖼️ Photo</button>
+  <button class="tab" data-tab="india">🇮🇳 Exam &amp; India</button>
+  <button class="tab" data-tab="more">🔧 More</button>
+  <button class="tab" data-tab="blog">📰 Blog</button>
+  <button class="tab" data-tab="myspace">👤 My Space</button>
+</nav>
+
 <main id="tools">
-  <h2 class="section-title">⭐ <span data-i18n="mostused">Most used</span></h2>
-  <div class="tool-grid" id="mostUsed"></div>
+  <section class="tool-sec hidden" data-cat="foryou" id="secForYou"><h2 class="section-title">✨ For You — based on your Settings</h2><div class="tool-grid" id="forYouGrid"></div><p class="muted">Set your profession &amp; daily needs in ⚙️ Settings to personalise this row.</p></section>
 
-  <h2 class="section-title">📄 <span data-i18n="pdftools">PDF Tools</span></h2>
-  <div class="tool-grid" id="pdfGrid"></div>
+  <section class="tool-sec" data-cat="most" id="secMost"><h2 class="section-title">⭐ <span data-i18n="mostused">Most used</span></h2><div class="tool-grid" id="mostUsed"></div></section>
 
-  <h2 class="section-title">🖼️ <span data-i18n="phototools">Photo Tools</span></h2>
-  <div class="tool-grid" id="photoGrid"></div>
+  <section class="tool-sec" data-cat="pdf" id="secPdf"><h2 class="section-title">📄 <span data-i18n="pdftools">PDF Tools</span></h2><div class="tool-grid" id="pdfGrid"></div></section>
 
-  <h2 class="section-title">🇮🇳 <span data-i18n="indiaspecial">Exam &amp; India Special</span></h2>
-  <div class="tool-grid" id="indiaGrid"></div>
+  <section class="tool-sec" data-cat="photo" id="secPhoto"><h2 class="section-title">🖼️ <span data-i18n="phototools">Photo Tools</span></h2><div class="tool-grid" id="photoGrid"></div></section>
 
-  <h2 class="section-title">🔧 <span data-i18n="moretools">More Tools</span></h2>
-  <div class="tool-grid" id="moreGrid"></div>
+  <section class="tool-sec" data-cat="india" id="secIndia"><h2 class="section-title">🇮🇳 <span data-i18n="indiaspecial">Exam &amp; India Special</span></h2><div class="tool-grid" id="indiaGrid"></div></section>
 
-  <div id="favs" class="hidden"><h2 class="section-title">⭐ Favourites</h2><div class="tool-grid" id="favGrid"></div></div>
-  <div id="recents" class="hidden"><h2 class="section-title">🕐 Recent Tools</h2><div class="tool-grid" id="recentGrid"></div></div>
+  <section class="tool-sec" data-cat="more" id="secMore"><h2 class="section-title">🔧 <span data-i18n="moretools">More Tools</span></h2><div class="tool-grid" id="moreGrid"></div></section>
+
+  <section class="tool-sec" data-cat="fav" id="favs"><h2 class="section-title">⭐ Favourites</h2><div class="tool-grid" id="favGrid"></div><p class="muted" id="favEmpty">No favourites yet — tap the ☆ on any tool card to add it here.</p></section>
+  <section class="tool-sec" data-cat="recent" id="recents"><h2 class="section-title">🕐 Recent Tools</h2><div class="tool-grid" id="recentGrid"></div></section>
 </main>
+
+<section id="viewBlog" class="hidden blog-view">
+  <h2>📰 Blog — guides &amp; tips</h2>
+  <p class="muted">Short, practical guides for the tools above. New posts appear here and on the home banners.</p>
+  <div class="blog-grid" id="blogGrid"></div>
+  <article id="blogArticle" class="hidden"><button class="btn small" id="blogBack">← All posts</button><h3 id="blogTitle"></h3><p class="muted" id="blogTag"></p><div id="blogBody"></div></article>
+</section>
+
+<section id="viewMySpace" class="hidden myspace-view">
+  <h2>👤 My Space</h2>
+  <p class="muted">Your profile, daily tools and favourites — saved only on this device. No documents are stored here.</p>
+  <div id="mySpaceBody"></div>
+  <button class="btn" id="mySpaceSettings">⚙️ Edit Settings</button>
+</section>
+
+<button id="aiFab" title="Ask AI — which tool do I need?">🤖 Ask AI</button>
+<div id="aiPanel" class="hidden" role="dialog" aria-label="AI tool helper">
+  <div class="ai-head"><strong>🤖 Tool Helper</strong><button class="btn small" id="aiClose">✕</button></div>
+  <p class="muted">Tell me what you need to do — I'll suggest the exact tool.</p>
+  <div class="ai-chips" id="aiChips"></div>
+  <input id="aiInput" placeholder="e.g. I need a passport photo in 20 KB…">
+  <button class="btn primary" id="aiAsk">Suggest a tool</button>
+  <div id="aiResults"></div>
+</div>
+
+<div id="settingsModal" class="hidden modal-backdrop">
+  <div class="modal">
+    <div class="ai-head"><h3>⚙️ Settings — My Space</h3><button class="btn small" id="settingsClose">✕</button></div>
+    <p class="muted">Saved only on this device (localStorage). Used to personalise For You, My Space and the AI helper.</p>
+    <label>Your name <input id="setName" placeholder="Your name"></label>
+    <label>Profession
+      <select id="setProfession">
+        <option value="">— Select —</option>
+        <option>Student</option><option>Govt exam aspirant</option><option>Job / Office work</option>
+        <option>Business / Shop</option><option>Teacher</option><option>Photographer / Studio</option>
+        <option>CA / Accountant</option><option>Other</option>
+      </select>
+    </label>
+    <fieldset><legend>What do you need daily?</legend><div id="setNeeds" class="check-grid"></div></fieldset>
+    <fieldset><legend>Your daily tools (pick the ones you use most)</legend><div id="setDaily" class="check-grid"></div></fieldset>
+    <label>Which plan would you consider?
+      <select id="setPlan">
+        <option value="">— Prefer not to say —</option>
+        <option value="free">Free (3/day) is enough for me</option>
+        <option value="pro-monthly">Pro — monthly, if priced fairly</option>
+        <option value="pro-yearly">Pro — yearly, if priced fairly</option>
+        <option value="pro-once">Pro — one-time payment</option>
+      </select>
+    </label>
+    <button class="btn primary big" id="settingsSave">Save Settings</button>
+    <button class="btn small" id="settingsClear">Clear my data on this device</button>
+    <p id="settingsMsg" class="muted"></p>
+  </div>
+</div>
 
 <section id="workbench" class="workbench hidden">
   <button class="btn small" id="backBtn">← Back</button>

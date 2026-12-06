@@ -1,0 +1,9 @@
+{
+  "freePerDay": 3,
+  "plans": {
+    "free": {"name": "Free", "price": 0, "note": "3 downloads a day"},
+    "proMonthly": {"name": "Pro Monthly", "price": null, "note": "Price not set yet — set it from the Admin page"},
+    "proYearly": {"name": "Pro Yearly", "price": null, "note": "Price not set yet — set it from the Admin page"}
+  },
+  "banners": []
+}

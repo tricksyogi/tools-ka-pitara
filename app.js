@@ -16,12 +16,38 @@ pa:{tagline:'ਸਭ ਟੂਲ, ਇੱਕ ਪਿਟਾਰਾ — ਫ੍ਰੀ, �
 function applyLang(l){const d=I18N[l]||I18N.en;const htmlLang={en:'en',hi:'hi',hing:'en',ur:'ur',pa:'pa'}[l]||'en';document.documentElement.lang=htmlLang;document.documentElement.dir=l==='ur'?'rtl':'ltr';$$('[data-i18n]').forEach(e=>{const k=e.dataset.i18n;if(d[k])e.textContent=d[k];});localStorage.setItem('tkp-lang',l);}
 function applyTheme(t){document.body.dataset.theme=t;localStorage.setItem('tkp-theme',t);}
 
-/* ---------- free counter: 3/day, IST midnight reset ---------- */
+/* ---------- site config: plans / prices / banners live in config.json ----------
+   Admin (admin.html, separate, PIN-gated) edits this file and publishes it to
+   GitHub -> Pages redeploys -> the live site picks it up. On this device the
+   admin's edits also apply instantly via localStorage override (tkp-config). */
+let CONFIG={freePerDay:3,plans:{free:{name:'Free',price:0},proMonthly:{name:'Pro Monthly',price:null},proYearly:{name:'Pro Yearly',price:null}},banners:[]};
+async function loadConfig(){
+  try{const local=JSON.parse(localStorage.getItem('tkp-config')||'null');if(local)CONFIG={...CONFIG,...local};}
+  catch(e){}
+  try{const r=await fetch('config.json?'+Date.now());if(r.ok){const j=await r.json();CONFIG={...CONFIG,...j};}}
+  catch(e){/* offline / file:// -> defaults + local override stand */}
+  const local2=JSON.parse(localStorage.getItem('tkp-config')||'null');if(local2)CONFIG={...CONFIG,...local2};
+}
+function planPrice(p){const v=CONFIG.plans&&CONFIG.plans[p]&&CONFIG.plans[p].price;return (v===null||v===undefined||v==='')?'Price not set yet':'₹'+v;}
+
+/* ---------- analytics (THIS DEVICE ONLY — static site has no server) ----------
+   Every tool open / download / favourite is counted in localStorage. The Admin
+   page reads these same keys. Real cross-user analytics need the server build. */
+function track(ev,toolId){
+  try{const a=JSON.parse(localStorage.getItem('tkp-analytics')||'{}');
+    a.events=a.events||{};a.events[ev]=(a.events[ev]||0)+1;
+    if(toolId){a.tools=a.tools||{};a.tools[toolId]=(a.tools[toolId]||0)+1;}
+    a.region=a.region||{tz:Intl.DateTimeFormat().resolvedOptions().timeZone,lang:navigator.language};
+    a.updated=new Date().toISOString();
+    localStorage.setItem('tkp-analytics',JSON.stringify(a));}catch(e){}
+}
+
+/* ---------- free counter: N/day (from config), IST midnight reset ---------- */
 function istToday(){return new Date(Date.now()+ (330+new Date().getTimezoneOffset())*60000).toISOString().slice(0,10);}
-function freeLeft(){const s=JSON.parse(localStorage.getItem('tkp-free')||'{}');if(s.day!==istToday())return 3;return Math.max(0,3-(s.used||0));}
+function freeLeft(){const s=JSON.parse(localStorage.getItem('tkp-free')||'{}');const n=CONFIG.freePerDay||3;if(s.day!==istToday())return n;return Math.max(0,n-(s.used||0));}
 function useFree(){const s=JSON.parse(localStorage.getItem('tkp-free')||'{}');const day=istToday();const used=(s.day===day?s.used||0:0)+1;localStorage.setItem('tkp-free',JSON.stringify({day,used}));renderFree();}
-function renderFree(){$('#freeCount').textContent=freeLeft();}
-function canDownload(){if(freeLeft()>0)return true;const u=JSON.parse(localStorage.getItem('tkp-user')||'null');if(u)return true;alert('Aaj ke 3 free download khatam. Login karo ya Pro lo. (Static version me login sirf is device par hai.)');return false;}
+function renderFree(){$('#freeCount').textContent=freeLeft();const fl=document.querySelector('[data-i18n=freeline]');if(fl&&CONFIG.freePerDay)fl.textContent=CONFIG.freePerDay+' free downloads every day. Resets at midnight. After '+CONFIG.freePerDay+', login or get Pro.';}
+function canDownload(){if(freeLeft()>0)return true;const u=JSON.parse(localStorage.getItem('tkp-user')||'null');if(u)return true;alert('Aaj ke '+ (CONFIG.freePerDay||3) +' free download khatam. Login karo ya Pro lo. (Static version me login sirf is device par hai.)');return false;}
 
 /* ---------- state ---------- */
 let files=[], currentTool=null, resultBlob=null, resultName='output', resultText='';
@@ -63,7 +89,7 @@ const TOOLS=[
 {id:'resume',ic:'💼',cat:'india',name:'Resume — RoastMyResume',desc:'Opens roastmyresume.site (new tab)'},
 ];
 function card(t){const d=document.createElement('div');d.className='tool-card';d.innerHTML=`<span class="fav" data-fav="${t.id}">${favs.has(t.id)?'★':'☆'}</span><div class="ic">${t.ic}</div><h3>${t.name}</h3><p>${t.desc}</p>`;d.onclick=e=>{if(e.target.dataset.fav){toggleFav(t.id);return;}openTool(t.id);};return d;}
-function toggleFav(id){favs.has(id)?favs.delete(id):favs.add(id);localStorage.setItem('tkp-fav',JSON.stringify([...favs]));renderGrids();}
+function toggleFav(id){const adding=!favs.has(id);favs.has(id)?favs.delete(id):favs.add(id);if(adding)track('fav',id);localStorage.setItem('tkp-fav',JSON.stringify([...favs]));renderGrids();}
 function renderGrids(){
   const put=(el,list)=>{const n=$(el);n.innerHTML='';list.forEach(t=>n.appendChild(card(t)));};
   put('#mostUsed',TOOLS.filter(t=>t.most));
@@ -71,12 +97,15 @@ function renderGrids(){
   put('#photoGrid',TOOLS.filter(t=>t.cat==='photo'));
   put('#indiaGrid',TOOLS.filter(t=>t.cat==='india'));
   put('#moreGrid',TOOLS.filter(t=>t.cat==='more'));
-  const f=TOOLS.filter(t=>favs.has(t.id));$('#favs').classList.toggle('hidden',!f.length);put('#favGrid',f);
+  const f=TOOLS.filter(t=>favs.has(t.id));put('#favGrid',f);
+  const fe=$('#favEmpty');if(fe)fe.style.display=f.length?'none':'block';
+  const fc=$('#favCount');if(fc)fc.textContent=f.length?'('+f.length+')':'';
   const r=recents.map(id=>TOOLS.find(t=>t.id===id)).filter(Boolean);$('#recents').classList.toggle('hidden',!r.length);put('#recentGrid',r);
+  renderForYou();
 }
 function openTool(id){
   if(id==='resume'){window.open('https://roastmyresume.site','_blank');return;}
-  currentTool=TOOLS.find(t=>t.id===id);files=[];resultBlob=null;resultText='';
+  currentTool=TOOLS.find(t=>t.id===id);files=[];resultBlob=null;resultText='';track('open',id);
   recents=[id,...recents.filter(x=>x!==id)].slice(0,6);localStorage.setItem('tkp-recent',JSON.stringify(recents));renderGrids();
   $('#tools').classList.add('hidden');$('#workbench').classList.remove('hidden');$('#result').classList.add('hidden');$('#fileList').innerHTML='';
   $('#wbTitle').textContent=currentTool.ic+' '+currentTool.name;$('#wbDesc').textContent=currentTool.desc;
@@ -126,7 +155,7 @@ function setResult(blob,name,text,imgUrl){
 function downloadResult(){
   if(!resultBlob)return;
   if(!canDownload())return;
-  useFree();
+  track('download',currentTool&&currentTool.id);useFree();
   const a=document.createElement('a');a.href=URL.createObjectURL(resultBlob);a.download=resultName;a.click();
 }
 function progress(p,t){$('#progress').classList.remove('hidden');$('#barFill').style.width=(p*100)+'%';$('#progText').textContent=t||'';}
@@ -463,9 +492,144 @@ function doLogin(){
   $('#loginBtn').innerHTML='👤 '+name.split(' ')[0];
 }
 
+
+/* ================= NEW: tabs, banners, blog, AI helper, settings, My Space ================= */
+const NEEDS=[
+ {id:'pdf',label:'PDF work (merge/compress)'},{id:'photo',label:'Photo editing / compress'},
+ {id:'exam',label:'Exam forms & photos'},{id:'office',label:'Office docs (Word/Excel)'},
+ {id:'sign',label:'Sign / protect PDFs'},{id:'scan',label:'Scanning & OCR'}];
+const NEED_TOOLS={pdf:['merge','compress','exactkb','split'],photo:['photocompress','photoconvert','enhancer','photopdf'],exam:['formphoto','examphoto','hindifont'],office:['officepdf','pdfword','pdfexcel'],sign:['sign','protect','unlock','redact'],scan:['scan','ocr','pdftext']};
+const PROF_TOOLS={'Student':['merge','compress','formphoto','photopdf'],'Govt exam aspirant':['formphoto','examphoto','merge','compress'],'Job / Office work':['merge','pdfword','pdfexcel','sign'],'Business / Shop':['qr','photopdf','sign','merge'],'Teacher':['merge','scan','ocr','photopdf'],'Photographer / Studio':['photocompress','enhancer','heic','formphoto'],'CA / Accountant':['scan','ocr','pdfexcel','protect'],'Other':['merge','compress','photopdf']};
+function getProfile(){try{return JSON.parse(localStorage.getItem('tkp-profile')||'{}');}catch(e){return {};}}
+function saveProfile(p){localStorage.setItem('tkp-profile',JSON.stringify(p));}
+function renderForYou(){
+  const el=$('#forYouGrid');if(!el)return;const p=getProfile();
+  const ids=[...(p.daily||[]),...((p.needs||[]).flatMap(n=>NEED_TOOLS[n]||[])),...((PROF_TOOLS[p.profession]||[]))];
+  const uniq=[...new Set(ids)].map(id=>TOOLS.find(t=>t.id===id)).filter(Boolean).slice(0,6);
+  const sec=$('#secForYou');if(sec)sec.classList.toggle('hidden',!uniq.length);
+  el.innerHTML='';uniq.forEach(t=>el.appendChild(card(t)));
+}
+let currentTab='all';
+function showTab(tab){
+  currentTab=tab;
+  $$('#tabBar .tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  const blog=tab==='blog', space=tab==='myspace';
+  $('#viewBlog').classList.toggle('hidden',!blog);
+  $('#viewMySpace').classList.toggle('hidden',!space);
+  $('#tools').classList.toggle('hidden',blog||space);
+  if(blog)renderBlog();
+  if(space)renderMySpace();
+  if(!blog&&!space){
+    $$('#tools .tool-sec').forEach(sec=>{
+      const c=sec.dataset.cat;
+      let show=false;
+      if(tab==='all')show=(c==='most'||c==='pdf'||c==='photo'||c==='india'||c==='more'||c==='recent');
+      else if(tab==='fav')show=(c==='fav');
+      else show=(c===tab);
+      if(c==='foryou')show=(tab==='all')&&!!$('#forYouGrid').children.length;
+      sec.classList.toggle('hidden',!show);
+    });
+    if(tab==='fav'){const f=TOOLS.filter(t=>favs.has(t.id));if(!f.length){/* empty state text shows */}}
+  }
+  window.scrollTo(0,0);
+}
+/* ---------- banners: from config.json, fallback defaults ---------- */
+const DEFAULT_BANNERS=[
+ {title:'🆕 New: PDF Editor is live',text:'Edit text, highlight, add pages — right in your browser.',cta:'Try PDF Editor',tool:'pdfeditor'},
+ {title:'📰 Latest blog: Merge PDFs free',text:'Step-by-step guide — no upload, no signup needed.',cta:'Read the blog',blog:0},
+ {title:'🎁 3 free downloads every day',text:'Resets at midnight. Login or get Pro after that.',cta:'See all tools',tab:'all'}];
+let bannerIdx=0,bannerTimer=null;
+function getBanners(){return (CONFIG.banners&&CONFIG.banners.length?CONFIG.banners:DEFAULT_BANNERS);}
+function renderBanners(){
+  const track=$('#bannerTrack');if(!track)return;const bs=getBanners();
+  track.innerHTML=bs.map((b,i)=>`<div class="banner ${i===bannerIdx?'active':''}"><h3>${b.title}</h3><p>${b.text||''}</p><button class="btn small banner-cta" data-i="${i}">${b.cta||'Open →'}</button></div>`).join('');
+  $('#bannerDots').innerHTML=bs.map((_,i)=>`<button class="dot ${i===bannerIdx?'active':''}" data-i="${i}" aria-label="Banner ${i+1}"></button>`).join('');
+  $$('#bannerTrack .banner-cta').forEach(btn=>btn.onclick=()=>{const b=bs[+btn.dataset.i];if(b.tool)openTool(b.tool);else if(b.blog!==undefined&&b.blog!==null){showTab('blog');openBlog(b.blog);}else if(b.tab)showTab(b.tab);});
+  $$('#bannerDots .dot').forEach(d=>d.onclick=()=>{bannerIdx=+d.dataset.i;renderBanners();restartBannerTimer();});
+}
+function restartBannerTimer(){if(bannerTimer)clearInterval(bannerTimer);bannerTimer=setInterval(()=>{const bs=getBanners();bannerIdx=(bannerIdx+1)%bs.length;renderBanners();},5000);}
+/* ---------- blog ---------- */
+const BLOGS=[
+ {tag:'PDF Guide',title:'How to merge PDFs free — no upload, no signup',body:'<p>Open <b>Merge PDF</b>, choose two or more PDF files, press Process, and download one combined PDF. Your files never leave your device — everything runs in your browser.</p><p>Tip: merge in the order you pick the files. If a file is large, compress it first with <b>Compress PDF</b>.</p>'},
+ {tag:'Exam Guide',title:'Passport / UPSC / SSC photo size — the exact numbers',body:'<p>Use <b>Form Photo Size</b>: pick your preset (Passport 2×2 inch, UPSC 350×350 px, SSC 200×230 px) and the tool resizes your photo and squeezes it under the KB limit automatically.</p><p>Always check the final KB shown on the result screen before uploading it to the exam form.</p>'},
+ {tag:'PDF Guide',title:'Compress a PDF without losing quality',body:'<p>Use <b>Compress PDF</b> at 85% quality for documents you will print, and 50–70% for sharing on WhatsApp or email. Need an exact size for a form? Use <b>Compress to Exact KB</b> and type the target KB.</p>'},
+ {tag:'Privacy',title:'Hide your Aadhaar number before sharing a PDF',body:'<p>Open <b>Aadhaar Masking / Redact</b>, type the number or word to hide, and download the masked copy. Share only the masked copy — never the original — on WhatsApp or email.</p><p>For complete removal of embedded text, use a desktop redaction tool; this tool covers it visually on the page.</p>'}];
+function renderBlog(){
+  const g=$('#blogGrid');if(!g)return;
+  g.innerHTML='';BLOGS.forEach((b,i)=>{const d=document.createElement('div');d.className='blog-card';d.innerHTML=`<span class="blog-tag">${b.tag}</span><h3>${b.title}</h3><button class="btn small">Read →</button>`;d.onclick=()=>openBlog(i);g.appendChild(d);});
+  $('#blogArticle').classList.add('hidden');g.classList.remove('hidden');
+}
+function openBlog(i){const b=BLOGS[i];if(!b)return;$('#blogGrid').classList.add('hidden');const a=$('#blogArticle');a.classList.remove('hidden');$('#blogTitle').textContent=b.title;$('#blogTag').textContent=b.tag;$('#blogBody').innerHTML=b.body;a.scrollIntoView({behavior:'smooth'});}
+/* ---------- AI helper (offline keyword matching — no server, no API key) ---------- */
+const AI_CHIPS=['Merge PDFs','Passport photo','Compress a photo','Scan to text (OCR)','Make a QR code','Protect PDF with password'];
+function aiSuggest(q){
+  const s=(q||'').toLowerCase();
+  const keys={merge:['merge','join','combine'],compress:['compress','smaller','reduce size','shrink'],exactkb:['exact kb','exact size','200 kb','kb limit'],split:['split','separate','divide'],rotate:['rotate','sideways','upside down'],watermark:['watermark'],pdftophoto:['pdf to photo','pdf to image','pdf to jpg'],pdftext:['pdf to text','extract text'],pdfword:['pdf to word','word'],pdfexcel:['pdf to excel','excel','spreadsheet'],ocr:['ocr','scan','handwriting','photo to text','image to text'],protect:['protect','password','lock'],unlock:['unlock','locked pdf'],sign:['sign','signature'],redact:['redact','aadhaar','mask','hide number'],removemeta:['metadata','remove metadata'],delpages:['delete page','remove page','reorder'],pdfeditor:['edit pdf','editor','highlight'],photopdf:['photo to pdf','image to pdf','jpg to pdf'],scan:['scan'],photocompress:['photo compress','compress photo','compress image','reduce photo'],photoconvert:['convert photo','jpg to png','png to jpg','webp'],photoresize:['resize photo','resize image'],enhancer:['enhance','brighten','dull photo','improve photo'],heic:['heic','iphone photo'],formphoto:['passport photo','form photo','photo size','upsc photo','ssc photo'],examphoto:['exam photo','signature size'],hindifont:['hindi font','kruti'],qr:['qr','upi'],officepdf:['word to pdf','excel to pdf','ppt to pdf','office to pdf'],resume:['resume','cv']};
+  const scored=TOOLS.map(t=>{let sc=0;const hay=(t.name+' '+t.desc).toLowerCase();(keys[t.id]||[]).forEach(k=>{if(s.includes(k))sc+=3;});s.split(/\s+/).forEach(w=>{if(w.length>3&&hay.includes(w))sc+=1;});return {t,sc};}).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,3);
+  return scored;
+}
+function renderAiResults(q){
+  const r=$('#aiResults');const hits=aiSuggest(q);
+  if(!hits.length){r.innerHTML='<p class="muted">I could not match that. Try words like “merge PDF”, “passport photo”, “compress photo” or “OCR”.</p>';return;}
+  r.innerHTML='<p><b>Best match for you:</b></p>'+hits.map((h,i)=>`<div class="ai-hit"><b>${i===0?'⭐ ':''}${h.t.ic} ${h.t.name}</b><p class="muted">${h.t.desc}</p><button class="btn small" data-tool="${h.t.id}">Open this tool →</button></div>`).join('');
+  $$('#aiResults [data-tool]').forEach(b=>b.onclick=()=>{closeAi();openTool(b.dataset.tool);});
+}
+function closeAi(){$('#aiPanel').classList.add('hidden');}
+/* ---------- settings / My Space ---------- */
+function openSettings(){
+  const p=getProfile();
+  $('#setName').value=p.name||'';
+  $('#setProfession').value=p.profession||'';
+  $('#setPlan').value=p.plan||'';
+  const needs=$('#setNeeds');needs.innerHTML=NEEDS.map(n=>`<label class="chk"><input type="checkbox" value="${n.id}" ${((p.needs||[]).includes(n.id))?'checked':''}> ${n.label}</label>`).join('');
+  const daily=$('#setDaily');daily.innerHTML=TOOLS.filter(t=>t.id!=='resume').map(t=>`<label class="chk"><input type="checkbox" value="${t.id}" ${((p.daily||[]).includes(t.id))?'checked':''}> ${t.ic} ${t.name}</label>`).join('');
+  $('#settingsMsg').textContent='';
+  $('#settingsModal').classList.remove('hidden');
+}
+function saveSettings(){
+  const p={name:$('#setName').value.trim(),profession:$('#setProfession').value,
+    needs:$$('#setNeeds input:checked').map(i=>i.value),
+    daily:$$('#setDaily input:checked').map(i=>i.value),
+    plan:$('#setPlan').value};
+  saveProfile(p);
+  const u=JSON.parse(localStorage.getItem('tkp-user')||'null')||{};
+  if(p.name){u.name=p.name;localStorage.setItem('tkp-user',JSON.stringify(u));$('#loginBtn').innerHTML='👤 '+p.name.split(' ')[0];}
+  $('#settingsMsg').textContent='Saved on this device ✓ — For You and My Space are updated.';
+  renderGrids();renderMySpace();
+}
+function renderMySpace(){
+  const el=$('#mySpaceBody');if(!el)return;const p=getProfile();
+  const daily=(p.daily||[]).map(id=>TOOLS.find(t=>t.id===id)).filter(Boolean);
+  const favsList=TOOLS.filter(t=>favs.has(t.id));
+  el.innerHTML=`
+   <div class="ms-card"><h3>👤 ${p.name||'Guest user'}</h3>
+   <p>Profession: <b>${p.profession||'— not set —'}</b></p>
+   <p>Daily needs: <b>${(p.needs||[]).map(n=>(NEEDS.find(x=>x.id===n)||{}).label||n).join(', ')||'— not set —'}</b></p>
+   <p>Plan interest: <b>${p.plan||'— not shared —'}</b></p>
+   <p>Free downloads left today: <b>${freeLeft()} / ${CONFIG.freePerDay||3}</b></p></div>
+   <div class="ms-card"><h3>🗓️ Your daily tools</h3>${daily.length?daily.map(t=>`<button class="btn small" data-tool="${t.id}">${t.ic} ${t.name}</button>`).join(' '):'<p class="muted">None picked yet — choose them in ⚙️ Settings.</p>'}</div>
+   <div class="ms-card"><h3>⭐ Your favourites (${favsList.length})</h3>${favsList.length?favsList.map(t=>`<button class="btn small" data-tool="${t.id}">${t.ic} ${t.name}</button>`).join(' '):'<p class="muted">Tap ☆ on any tool to add it here.</p>'}</div>
+   <div class="ms-card"><h3>🕐 Recently used</h3>${recents.length?recents.map(id=>{const t=TOOLS.find(x=>x.id===id);return t?`<button class="btn small" data-tool="${t.id}">${t.ic} ${t.name}</button>`:'';}).join(' '):'<p class="muted">Nothing yet.</p>'}</div>`;
+  $$('#mySpaceBody [data-tool]').forEach(b=>b.onclick=()=>openTool(b.dataset.tool));
+}
 /* ---------- wire up ---------- */
-function init(){
-  renderFree();renderGrids();
+async function init(){
+  await loadConfig();
+  renderFree();renderGrids();renderBanners();restartBannerTimer();
+  $('#bannerPrev').onclick=()=>{const bs=getBanners();bannerIdx=(bannerIdx-1+bs.length)%bs.length;renderBanners();restartBannerTimer();};
+  $('#bannerNext').onclick=()=>{const bs=getBanners();bannerIdx=(bannerIdx+1)%bs.length;renderBanners();restartBannerTimer();};
+  $$('#tabBar .tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+  $('#settingsBtn').onclick=openSettings;
+  $('#mySpaceSettings').onclick=openSettings;
+  $('#settingsClose').onclick=()=>$('#settingsModal').classList.add('hidden');
+  $('#settingsSave').onclick=saveSettings;
+  $('#settingsClear').onclick=()=>{['tkp-profile','tkp-user','tkp-fav','tkp-recent','tkp-analytics','tkp-config','tkp-free'].forEach(k=>localStorage.removeItem(k));location.reload();};
+  $('#aiFab').onclick=()=>{$('#aiPanel').classList.toggle('hidden');if(!$('#aiChips').children.length)$('#aiChips').innerHTML=AI_CHIPS.map(c=>`<button class="btn small ai-chip">${c}</button>`).join('');$$('#aiChips .ai-chip').forEach(ch=>ch.onclick=()=>{$('#aiInput').value=ch.textContent;renderAiResults(ch.textContent);});};
+  $('#aiClose').onclick=closeAi;
+  $('#aiAsk').onclick=()=>renderAiResults($('#aiInput').value);
+  $('#aiInput').onkeydown=e=>{if(e.key==='Enter')renderAiResults(e.target.value);};
+  $('#blogBack').onclick=renderBlog;
+  showTab('all');
   const lang=localStorage.getItem('tkp-lang')||'en';$('#langSel').value=lang;applyLang(lang);
   const theme=localStorage.getItem('tkp-theme')||'dark';$('#themeSel').value=theme;applyTheme(theme);
   $('#langSel').onchange=e=>applyLang(e.target.value);

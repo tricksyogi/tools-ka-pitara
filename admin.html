@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin — Tools Ka Pitara (Owner Only)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:#0d1117;color:#f0f0f0}
+header{padding:14px 18px;background:#161b22;border-bottom:1px solid #2d333b;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+h1{margin:0;font-size:20px}main{max-width:1080px;margin:auto;padding:16px}
+.card{background:#161b22;border:1px solid #2d333b;border-radius:14px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.stat{background:#1f2630;border:1px solid #2d333b;border-radius:12px;padding:14px}
+.stat b{font-size:26px;display:block;color:#f5a623}.stat span{color:#9aa4b2;font-size:13px}
+button{background:#f5a623;color:#111;border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer}
+button.ghost{background:#1f2630;color:#f0f0f0;border:1px solid #2d333b;font-weight:400}
+input,select,textarea{background:#1f2630;color:#f0f0f0;border:1px solid #2d333b;border-radius:8px;padding:8px 10px;font-size:15px;width:100%;margin:4px 0}
+label{font-size:14px;display:block;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #2d333b;padding:7px 4px;text-align:left}
+.bar{height:10px;background:#1f2630;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:#f5a623}
+.warn{background:#2c1720;border:1px solid #552c38;border-radius:10px;padding:12px;font-size:14px}
+.muted{color:#9aa4b2}.hidden{display:none!important}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.profit{color:#4caf50}.loss{color:#ff7043}
+</style>
+</head>
+<body>
+<header><h1>🔐 Admin — Tools Ka Pitara</h1><span class="muted">Owner only · separate page · not linked from the main site</span></header>
+<main>
+<div class="warn"><b>Honest limits of this page:</b> this is the free static (GitHub Pages) build — there is <b>no server</b>, so this dashboard can only see <b>this device's</b> usage (localStorage). Real all-user stats need the server build. Price/plan changes you publish here update <b>config.json in the GitHub repo</b> → Pages redeploys in ~1–2 min → every visitor sees the new price/plan. The PIN below is a device-level gate only — anyone who reads this public repo's source can see how it works, so do not treat it as bank-grade security.</div>
+
+<section id="pinBox" class="card">
+  <h2>Owner PIN</h2>
+  <p class="muted" id="pinHint">First visit on this device: set a PIN (4+ digits). Later visits: enter it.</p>
+  <input id="pinInput" type="password" inputmode="numeric" placeholder="Enter PIN" style="max-width:260px">
+  <div class="row"><button id="pinBtn">Unlock Admin</button><button class="ghost" id="pinReset">Forgot / reset PIN on this device</button></div>
+  <p id="pinMsg" class="muted"></p>
+</section>
+
+<section id="adminBody" class="hidden">
+  <div class="grid" id="statGrid"></div>
+
+  <div class="card"><h2>📊 Tool usage — most used (this device)</h2><div id="toolUsage"></div></div>
+
+  <div class="card"><h2>⭐ Favourites — what users love (this device)</h2><div id="favStats"></div></div>
+
+  <div class="card"><h2>🌍 Region (this device)</h2><p id="regionBox" class="muted"></p>
+  <h3>👥 Users (this device only)</h3><div id="userList"></div></div>
+
+  <div class="card"><h2>💳 Plans users are willing to take (this device)</h2><div id="planStats"></div></div>
+
+  <div class="card"><h2>💰 Revenue &amp; Expenses — your ledger</h2>
+    <p class="muted">Manual entries, saved on this device only. Add Pro sales, ad income, hosting costs, etc.</p>
+    <div class="row">
+      <input id="finDate" type="date" style="max-width:170px">
+      <input id="finDesc" placeholder="Description (e.g. Pro sale, domain renewal)" style="flex:1;min-width:200px">
+      <input id="finAmt" type="number" placeholder="Amount ₹" style="max-width:140px">
+      <select id="finType" style="max-width:150px"><option value="revenue">Revenue +</option><option value="expense">Expense −</option></select>
+      <button id="finAdd">Add entry</button>
+    </div>
+    <p id="finTotals"></p>
+    <table><thead><tr><th>Date</th><th>Description</th><th>Type</th><th>Amount</th><th></th></tr></thead><tbody id="finRows"></tbody></table>
+    <div class="row"><button class="ghost" id="finExport">⬇ Export CSV</button><button class="ghost" id="finClear">Clear ledger</button></div>
+  </div>
+
+  <div class="card"><h2>⚙️ Plans &amp; Pricing — change it here, it goes live</h2>
+    <p class="muted">Edit, then <b>Publish to live site</b>. That commits <code>config.json</code> to GitHub (needs your GitHub token, entered below — stored only on this device, never in the repo). Without a token, use <b>Download config.json</b> and replace the file in the repo. Either way the main site reads <code>config.json</code> on every load.</p>
+    <label>Free downloads per day <input id="cfgFree" type="number" min="0" value="3"></label>
+    <label>Pro Monthly price (₹, blank = not set) <input id="cfgProM" type="number" min="0" placeholder="e.g. 99"></label>
+    <label>Pro Yearly price (₹, blank = not set) <input id="cfgProY" type="number" min="0" placeholder="e.g. 799"></label>
+    <label>Banner 1 — title <input id="cfgB1t" placeholder="e.g. 🎁 Pro launch offer — 50% off this month"></label>
+    <label>Banner 1 — text <input id="cfgB1x" placeholder="Short line under the title"></label>
+    <div class="row">
+      <button id="cfgSaveLocal">Save on this device (instant here)</button>
+      <button id="cfgDownload">⬇ Download config.json</button>
+      <button id="cfgPublish">🚀 Publish to live site (GitHub)</button>
+    </div>
+    <label>GitHub token (classic, scope: repo) — needed only for Publish. Create at github.com → Settings → Developer settings → Personal access tokens. <input id="ghToken" type="password" placeholder="ghp_… (stored only on this device)"></label>
+    <p id="cfgMsg" class="muted"></p>
+  </div>
+  <p><button class="ghost" id="lockBtn">🔒 Lock admin</button> <a href="index.html" style="color:#f5a623">← Back to main site</a></p>
+</section>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const REPO={owner:'tricksyogi',repo:'tools-ka-pitara',branch:'main',path:'config.json'};
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d;}catch(e){return d;}};
+const set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const TOOL_NAMES={merge:'Merge PDF',compress:'Compress PDF',exactkb:'Compress to Exact KB',split:'Split PDF',rotate:'Rotate PDF',watermark:'Watermark PDF',pdftophoto:'PDF to Photo',pdftext:'PDF to Text',pdfword:'PDF to Word',pdfexcel:'PDF to Excel',ocr:'OCR',protect:'Password Protect PDF',unlock:'Unlock PDF',sign:'Sign PDF',redact:'Aadhaar Masking / Redact',removemeta:'Remove Metadata',delpages:'Delete / Reorder Pages',pdfeditor:'PDF Editor',photopdf:'Photo to PDF',scan:'Scan to PDF',photocompress:'Photo Compress',photoconvert:'Photo Convert',photoresize:'Photo Resize',enhancer:'Photo Enhancer',heic:'HEIC to JPG',formphoto:'Form Photo Size',examphoto:'Exam Photo & Signature',hindifont:'Hindi Font Fix',qr:'QR Maker',officepdf:'Word/Excel/PPT to PDF',resume:'Resume — RoastMyResume'};
+
+function unlock(){
+  const pin=get('tkp-admin-pin',null);
+  const v=$('#pinInput').value.trim();
+  if(!pin){ if(v.length<4){$('#pinMsg').textContent='PIN must be 4+ digits.';return;} set('tkp-admin-pin',v); $('#pinMsg').textContent='PIN set on this device. Keep it private.'; showAdmin(); return; }
+  if(v===pin){ showAdmin(); } else $('#pinMsg').textContent='Wrong PIN on this device.';
+}
+function showAdmin(){
+  $('#pinBox').classList.add('hidden'); $('#adminBody').classList.remove('hidden'); renderAll();
+}
+function renderAll(){
+  const a=get('tkp-analytics',{});
+  const prof=get('tkp-profile',{});
+  const user=get('tkp-user',null);
+  const opens=a.events?.open||0, dls=a.events?.download||0, favsN=a.events?.fav||0;
+  const tools=a.tools||{};
+  const topTool=Object.entries(tools).sort((x,y)=>y[1]-x[1])[0];
+  const users=(user||prof.name)?1:0;
+  $('#statGrid').innerHTML=[
+    [users,'Users (this device)'],[opens,'Tool opens (this device)'],[dls,'Downloads (this device)'],
+    [favsN,'Favourites tapped'],[topTool?TOOL_NAMES[topTool[0]]||topTool[0]:'—','Most used tool'],
+    [prof.plan||'—','Plan interest (this device)']
+  ].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+  const max=Math.max(1,...Object.values(tools));
+  $('#toolUsage').innerHTML=Object.entries(tools).sort((x,y)=>y[1]-x[1]).map(([id,n])=>
+    `<div style="margin:6px 0">${TOOL_NAMES[id]||id} — <b>${n}</b><div class="bar"><i style="width:${Math.round(n/max*100)}%"></i></div></div>`).join('')||'<p class="muted">No tool use recorded on this device yet.</p>';
+  const favIds=get('tkp-fav',[]);
+  $('#favStats').innerHTML=favIds.length?favIds.map(id=>`<div>⭐ ${TOOL_NAMES[id]||id} <span class="muted">(${(tools[id]||0)} opens)</span></div>`).join(''):'<p class="muted">No favourites on this device yet.</p>';
+  const r=a.region||{tz:Intl.DateTimeFormat().resolvedOptions().timeZone,lang:navigator.language};
+  $('#regionBox').textContent='Timezone: '+(r.tz||'—')+' · Browser language: '+(r.lang||'—')+' · (Static site: no GPS/IP location is collected. Real region data needs the server build.)';
+  $('#userList').innerHTML=(user||prof.name)?`<table><tr><th>Name</th><th>Profession</th><th>Daily needs</th><th>Plan interest</th></tr><tr><td>${(prof.name||user.name||'—')}</td><td>${prof.profession||'—'}</td><td>${(prof.needs||[]).join(', ')||'—'}</td><td>${prof.plan||'—'}</td></tr></table>`:'<p class="muted">No user profile on this device yet. (Static site: only this device is visible here.)</p>';
+  const planLabels={free:'Free is enough','pro-monthly':'Pro Monthly','pro-yearly':'Pro Yearly','pro-once':'Pro one-time'};
+  $('#planStats').innerHTML=prof.plan?`<p><b>${planLabels[prof.plan]||prof.plan}</b> — 1 user on this device.</p>`:'<p class="muted">No plan preference shared on this device yet. Users answer this in ⚙️ Settings → “Which plan would you consider?”</p>';
+  renderFinance(); loadCfgForm();
+}
+function renderFinance(){
+  const fin=get('tkp-finance',[]);
+  const rev=fin.filter(e=>e.type==='revenue').reduce((s,e)=>s+ +e.amount,0);
+  const exp=fin.filter(e=>e.type==='expense').reduce((s,e)=>s+ +e.amount,0);
+  const p=rev-exp;
+  $('#finTotals').innerHTML=`Revenue: <b>₹${rev}</b> · Expenses: <b>₹${exp}</b> · Profit: <b class="${p>=0?'profit':'loss'}">₹${p}</b>`;
+  $('#finRows').innerHTML=fin.map((e,i)=>`<tr><td>${e.date||''}</td><td>${e.desc}</td><td>${e.type}</td><td>₹${e.amount}</td><td><button class="ghost" data-del="${i}">✕</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted">No entries yet.</td></tr>';
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const f=get('tkp-finance',[]);f.splice(+b.dataset.del,1);set('tkp-finance',f);renderFinance();});
+}
+async function loadCfgForm(){
+  let cfg={freePerDay:3,plans:{proMonthly:{price:null},proYearly:{price:null}},banners:[]};
+  try{const r=await fetch('config.json?'+Date.now());if(r.ok)cfg={...cfg,...await r.json()};}catch(e){}
+  const local=get('tkp-config',null); if(local)cfg={...cfg,...local};
+  $('#cfgFree').value=cfg.freePerDay??3;
+  $('#cfgProM').value=cfg.plans?.proMonthly?.price??'';
+  $('#cfgProY').value=cfg.plans?.proYearly?.price??'';
+  const b0=(cfg.banners&&cfg.banners[0])||{};
+  $('#cfgB1t').value=b0.title||''; $('#cfgB1x').value=b0.text||'';
+  const tok=get('tkp-gh-token',''); if(tok)$('#ghToken').value=tok;
+}
+function buildCfg(){
+  const pm=$('#cfgProM').value, py=$('#cfgProY').value;
+  const cfg={freePerDay:+$('#cfgFree').value||3,
+    plans:{free:{name:'Free',price:0,note:'Free downloads a day'},proMonthly:{name:'Pro Monthly',price:pm===''?null:+pm},proYearly:{name:'Pro Yearly',price:py===''?null:+py}},
+    banners:[]};
+  const t=$('#cfgB1t').value.trim();
+  if(t)cfg.banners.push({title:t,text:$('#cfgB1x').value.trim(),cta:'See all tools',tab:'all'});
+  return cfg;
+}
+function b64(s){return btoa(unescape(encodeURIComponent(s)));}
+async function publish(){
+  const tok=$('#ghToken').value.trim();
+  if(!tok){$('#cfgMsg').textContent='GitHub token daalo — bina token ke Publish nahi hoga. (Token sirf is device par save hota hai.)';return;}
+  set('tkp-gh-token',tok);
+  const cfg=buildCfg(); set('tkp-config',cfg);
+  $('#cfgMsg').textContent='Publishing to GitHub…';
+  try{
+    const url=`https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${REPO.path}`;
+    const cur=await fetch(url,{headers:{Authorization:'token '+tok,Accept:'application/vnd.github+json'}});
+    if(!cur.ok)throw new Error('GitHub read failed: '+cur.status+' — token ya repo access check karo.');
+    const curJ=await cur.json();
+    const res=await fetch(url,{method:'PUT',headers:{Authorization:'token '+tok,Accept:'application/vnd.github+json','Content-Type':'application/json'},
+      body:JSON.stringify({message:'Admin: update plans/prices/banners',content:b64(JSON.stringify(cfg,null,2)+'\n'),sha:curJ.sha,branch:REPO.branch})});
+    if(!res.ok)throw new Error('GitHub write failed: '+res.status+' — '+(await res.text()).slice(0,200));
+    const j=await res.json();
+    $('#cfgMsg').textContent='✅ Published! Commit '+String(j.commit.sha).slice(0,7)+' — Pages redeploys in ~1–2 min, then every visitor sees the new prices/plans/banners.';
+  }catch(e){$('#cfgMsg').textContent='❌ Publish failed: '+e.message+' — changes are still saved on THIS device; use Download config.json as backup.';}
+}
+$('#pinBtn').onclick=unlock;
+$('#pinInput').onkeydown=e=>{if(e.key==='Enter')unlock();};
+$('#pinReset').onclick=()=>{if(confirm('Reset the admin PIN on THIS device?')){localStorage.removeItem('tkp-admin-pin');$('#pinMsg').textContent='PIN cleared on this device. Set a new one.';}};
+$('#lockBtn').onclick=()=>{location.reload();};
+$('#finAdd').onclick=()=>{
+  const desc=$('#finDesc').value.trim(), amt=+$('#finAmt').value;
+  if(!desc||!amt){alert('Description aur amount bharo.');return;}
+  const f=get('tkp-finance',[]); f.push({date:$('#finDate').value||new Date().toISOString().slice(0,10),desc,amount:amt,type:$('#finType').value});
+  set('tkp-finance',f); $('#finDesc').value=''; $('#finAmt').value=''; renderFinance();
+};
+$('#finExport').onclick=()=>{
+  const f=get('tkp-finance',[]);
+  const csv='date,description,type,amount\n'+f.map(e=>[e.date,e.desc.replace(/,/g,' '),e.type,e.amount].join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='pitara-finance.csv';a.click();
+};
+$('#finClear').onclick=()=>{if(confirm('Clear the whole ledger on this device?')){set('tkp-finance',[]);renderFinance();}};
+$('#cfgSaveLocal').onclick=()=>{set('tkp-config',buildCfg());$('#cfgMsg').textContent='Saved on this device ✓ — main site on THIS browser now uses the new prices/plans. Publish to make it live for everyone.';};
+$('#cfgDownload').onclick=()=>{
+  const cfg=buildCfg();
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(cfg,null,2)],{type:'application/json'}));a.download='config.json';a.click();
+  $('#cfgMsg').textContent='config.json downloaded — replace the file in the repo and push, and it goes live for everyone.';
+};
+$('#cfgPublish').onclick=publish;
+if(!get('tkp-admin-pin',null))$('#pinHint').textContent='First visit on this device: set a PIN (4+ digits). It is stored only on this device.';
+</script>
+</body>
+</html>
