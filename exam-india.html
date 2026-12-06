@@ -67,7 +67,13 @@
 </nav>
 
 <main id="tools">
-  <section class="tool-sec" data-cat="india" id="secIndia"><h2 class="section-title">🇮🇳 <span data-i18n="indiaspecial">Exam & India Special</span></h2><div class="tool-grid" id="indiaGrid"></div></section>
+  <section class="tool-sec" data-cat="india" id="secIndia"><h2 class="section-title">🇮🇳 <span data-i18n="indiaspecial">Exam & India Special</span></h2><div class="tool-grid" id="indiaGrid">
+    <!-- v2.6.2 static fallback: if app.js or a CDN fails entirely, these 4 cards still show. renderGrids() clears innerHTML first, so no duplicates when JS runs. -->
+    <div class="tool-card" onclick="openTool('formphoto')"><span class="fav" data-fav="formphoto">☆</span><div class="ic">🪪</div><h3>Form Photo Size</h3><p>Exact px / cm / KB for forms</p></div>
+    <div class="tool-card" onclick="openTool('examphoto')"><span class="fav" data-fav="examphoto">☆</span><div class="ic">🎓</div><h3>Exam Photo & Signature</h3><p>UPSC / SSC / PAN / Passport sizes</p></div>
+    <div class="tool-card" onclick="openTool('hindifont')"><span class="fav" data-fav="hindifont">☆</span><div class="ic">🔤</div><h3>Hindi Font Fix</h3><p>Kruti Dev → Unicode Hindi</p></div>
+    <div class="tool-card" onclick="openTool('resume')"><span class="fav" data-fav="resume">☆</span><div class="ic">💼</div><h3>Resume — RoastMyResume</h3><p>Opens roastmyresume.site (new tab)</p></div>
+  </div></section>
 </main>
 
 <section id="workbench" class="workbench hidden">
@@ -166,7 +172,7 @@
     <button class="btn small login-close" id="loginClose" aria-label="Close login">✕</button>
     <div class="pitara" style="margin:0 auto"><div class="pitara-lid">🧺</div><div class="pitara-tools"><span>📄</span><span>🖼️</span><span>🔍</span><span>✂️</span></div></div>
     <h2>Login / Create account</h2>
-    <p class="muted" id="loginBenefit" data-i18n="loginBenefit">Free — takes 30 seconds.</p>
+    <p class="muted" id="loginBenefit" data-i18n="loginBenefit">Free — takes 30 seconds. Your 3 free downloads and favourites stay saved on this device.</p>
     <p class="muted" style="font-size:12px" id="loginFileNote" data-i18n="fileNote">Any file you upload is never saved with us — it is deleted after use.</p>
     <input id="loginName" placeholder="Your name">
     <input id="loginEmail" placeholder="Email" type="email" autocomplete="email">

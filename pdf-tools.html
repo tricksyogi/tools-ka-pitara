@@ -67,7 +67,13 @@
 </nav>
 
 <main id="tools">
-  <section class="tool-sec" data-cat="pdf" id="secPdf"><h2 class="section-title">📄 <span data-i18n="pdftools">PDF Tools</span></h2><div class="tool-grid" id="pdfGrid"></div></section>
+  <section class="tool-sec" data-cat="pdf" id="secPdf"><h2 class="section-title">📄 <span data-i18n="pdftools">PDF Tools</span></h2><div class="tool-grid" id="pdfGrid">
+    <!-- v2.6.2 static fallback: if app.js or a CDN fails entirely, these 4 cards still show. renderGrids() clears innerHTML first, so no duplicates when JS runs. -->
+    <div class="tool-card" onclick="openTool('merge')"><span class="fav" data-fav="merge">☆</span><div class="ic">📄</div><h3>Merge PDF</h3><p>Many PDFs → one PDF</p></div>
+    <div class="tool-card" onclick="openTool('compress')"><span class="fav" data-fav="compress">☆</span><div class="ic">🗜️</div><h3>Compress PDF</h3><p>Smaller PDF, same pages</p></div>
+    <div class="tool-card" onclick="openTool('exactkb')"><span class="fav" data-fav="exactkb">☆</span><div class="ic">🎯</div><h3>Compress to Exact KB</h3><p>Target size in KB</p></div>
+    <div class="tool-card" onclick="openTool('split')"><span class="fav" data-fav="split">☆</span><div class="ic">✂️</div><h3>Split PDF</h3><p>One PDF → many pages</p></div>
+  </div></section>
 </main>
 
 <section id="workbench" class="workbench hidden">
@@ -166,7 +172,7 @@
     <button class="btn small login-close" id="loginClose" aria-label="Close login">✕</button>
     <div class="pitara" style="margin:0 auto"><div class="pitara-lid">🧺</div><div class="pitara-tools"><span>📄</span><span>🖼️</span><span>🔍</span><span>✂️</span></div></div>
     <h2>Login / Create account</h2>
-    <p class="muted" id="loginBenefit" data-i18n="loginBenefit">Free — takes 30 seconds.</p>
+    <p class="muted" id="loginBenefit" data-i18n="loginBenefit">Free — takes 30 seconds. Your 3 free downloads and favourites stay saved on this device.</p>
     <p class="muted" style="font-size:12px" id="loginFileNote" data-i18n="fileNote">Any file you upload is never saved with us — it is deleted after use.</p>
     <input id="loginName" placeholder="Your name">
     <input id="loginEmail" placeholder="Email" type="email" autocomplete="email">

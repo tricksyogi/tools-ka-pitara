@@ -16,13 +16,15 @@ try{ if(pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflar
 function pdfLibMissing(){ return !PDFDocument||!pdfjsLib; }
 
 /* ---------- i18n ---------- */
+/* Language codes: en/hi/hing/ur/pa are real languages. 'fr' is NOT French —
+   it is the Friends (dost-style Hinglish) voice, reusing the 'fr' slot. */
 const I18N={
-en:{tagline:'All tools, one pitara — free, fast, private',login:'Login',loginBenefit:'Free — takes 30 seconds.',fileNote:'Any file you upload is never saved with us — it is deleted after use.',freeline:'3 free downloads every day. Resets at midnight.',hero:'All your PDF and photo work, in one place — without uploading',herosub:'Your files never leave your device. Merge, compress, OCR, form photos — all in your browser.',start:'See tools ↓',extnote:'Free manual install, no Web Store fee.',mostused:'Most used',pdftools:'PDF Tools',phototools:'Photo Tools',indiaspecial:'Exam & India Special',moretools:'More Tools',drop:'Tap to choose a file, or drop it here',exthelpTitle:'How to install the extension?',exthelpClose:'Close'},
-hi:{tagline:'सब टूल्स, एक पिटारा — फ्री, तेज़, प्राइवेट',login:'लॉगिन',loginBenefit:'फ्री है — सिर्फ 30 सेकंड लगते हैं।',fileNote:'Aap jo bhi file upload karte ho, wo hamare paas save nahi rehti — use ke baad delete ho jati hai.',freeline:'रोज़ 3 फ्री डाउनलोड। रात 12 बजे रीसेट।',hero:'PDF और फोटो के सारे काम, एक जगह — बिना अपलोड के',herosub:'फाइलें आपके डिवाइस से कभी बाहर नहीं जातीं। Merge, compress, OCR, form photo — सब ब्राउज़र में।',start:'टूल्स देखो ↓',extnote:'फ्री मैनुअल इंस्टॉल, कोई Web Store फीस नहीं।',mostused:'सबसे ज़्यादा इस्तेमाल होने वाले',pdftools:'PDF टूल्स',phototools:'फोटो टूल्स',indiaspecial:'एग्ज़ाम और इंडिया स्पेशल',moretools:'और टूल्स',drop:'फाइल चुनने के लिए टैप करें, या यहाँ छोड़ें',exthelpTitle:'Extension kaise install karein?',exthelpClose:'Band karo'},
-hing:{tagline:'Sab tools, ek pitara — free, fast, private',login:'Login',loginBenefit:'Free hai — sirf 30 second lagte hain.',fileNote:'Jo bhi file upload karoge, wo hamare paas save nahi rehti — use ke baad delete ho jati hai.',freeline:'Roz 3 free download. Raat 12 baje reset.',hero:'PDF aur Photo ke saare kaam, ek jagah — bina upload ke',herosub:'Files aapke device se kabhi bahar nahi jaati. Merge, compress, OCR, form photo — sab browser me.',start:'Tools dekho ↓',extnote:'Free manual install, no Web Store fee.',mostused:'Sabse zyada use hone wale',pdftools:'PDF Tools',phototools:'Photo Tools',indiaspecial:'Exam & India Special',moretools:'More Tools',drop:'Tap to choose a file, or drop it here',exthelpTitle:'Extension kaise install karein?',exthelpClose:'Band karo'},
-ur:{tagline:'سب ٹولز، ایک پٹارا — مفت، تیز، پرائیویٹ',login:'لاگ ان',loginBenefit:'مفت ہے — صرف 30 سیکنڈ لگتے ہیں۔',fileNote:'آپ جو بھی فائل اپ لوڈ کرتے ہیں، وہ ہمارے پاس محفوظ نہیں رہتی — استعمال کے بعد ڈیلیٹ ہو جاتی ہے۔',freeline:'روز 3 مفت ڈاؤن لوڈ۔ رات 12 بجے ری سیٹ۔',hero:'PDF اور فوٹو کے سارے کام، ایک جگہ — بغیر اپ لوڈ کے',herosub:'فائلیں آپ کے ڈیوائس سے کبھی باہر نہیں جاتیں۔ Merge, compress, OCR, form photo — سب براؤزر میں۔',start:'ٹولز دیکھیں ↓',extnote:'مفت مینوئل انسٹال، کوئی Web Store فیس نہیں۔',mostused:'سب سے زیادہ استعمال ہونے والے',pdftools:'PDF ٹولز',phototools:'فوٹو ٹولز',indiaspecial:'امتحان اور انڈیا اسپیشل',moretools:'مزید ٹولز',drop:'فائل منتخب کرنے کے لیے ٹیپ کریں',exthelpTitle:'Extension kaise install karen?',exthelpClose:'Band karen'},
-pa:{tagline:'ਸਭ ਟੂਲ, ਇੱਕ ਪਿਟਾਰਾ — ਫ੍ਰੀ, ਤੇਜ਼, ਪ੍ਰਾਈਵੇਟ',login:'ਲੌਗਿਨ',loginBenefit:'ਮੁਫ਼ਤ ਹੈ — ਸਿਰਫ਼ 30 ਸਕਿੰਟ ਲੱਗਦੇ ਹਨ।',fileNote:'ਤੁਸੀਂ ਜੋ ਵੀ ਫ਼ਾਈਲ ਅੱਪਲੋਡ ਕਰਦੇ ਹੋ, ਉਹ ਸਾਡੇ ਕੋਲ ਸੇਵ ਨਹੀਂ ਰਹਿੰਦੀ — ਵਰਤੋਂ ਤੋਂ ਬਾਅਦ ਡਿਲੀਟ ਹੋ ਜਾਂਦੀ ਹੈ।',freeline:'ਰੋਜ਼ 3 ਮੁਫ਼ਤ ਡਾਊਨਲੋਡ। ਰਾਤ 12 ਵਜੇ ਰੀਸੈਟ।',hero:'PDF ਅਤੇ ਫੋਟੋ ਦੇ ਸਾਰੇ ਕੰਮ, ਇੱਕ ਜਗ੍ਹਾ — ਬਿਨਾਂ ਅਪਲੋਡ ਦੇ',herosub:'ਫਾਈਲਾਂ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਤੋਂ ਕਦੇ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦੀਆਂ। Merge, compress, OCR, form photo — ਸਭ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ।',start:'ਟੂਲ ਵੇਖੋ ↓',extnote:'ਫ੍ਰੀ ਮੈਨੂਅਲ ਇੰਸਟਾਲ, ਕੋਈ Web Store ਫੀਸ ਨਹੀਂ।',mostused:'ਸਭ ਤੋਂ ਵੱਧ ਵਰਤੇ ਜਾਣ ਵਾਲੇ',pdftools:'PDF ਟੂਲ',phototools:'ਫੋਟੋ ਟੂਲ',indiaspecial:'ਇਮਤਿਹਾਨ ਅਤੇ ਇੰਡੀਆ ਸਪੈਸ਼ਲ',moretools:'ਹੋਰ ਟੂਲ',drop:'ਫਾਈਲ ਚੁਣਨ ਲਈ ਟੈਪ ਕਰੋ',exthelpTitle:'Extension kivein install kariye?',exthelpClose:'Band karo'},
-fr:{tagline:'Sab tools, ek pitara — free, fast, private, dost!',login:'Login',loginBenefit:'Free hai, dost — sirf 30 second.',fileNote:'Dost, jo bhi file upload karoge wo hamare paas save nahi rehti — kaam ho jaate hi delete ho jati hai. Bilkul fikar mat karo!',freeline:'Roz 3 free download, dost. Raat 12 baje reset.',hero:'PDF aur photo ke saare kaam, ek jagah — bina upload ke, dost!',herosub:'Teri files device se bahar kabhi nahi jaati. Merge, compress, OCR, form photo — sab browser me.',start:'Tools dekho ↓',extnote:'Free manual install, dost — koi Web Store fee nahi.',mostused:'Sabse zyada use hone wale',pdftools:'PDF Tools',phototools:'Photo Tools',indiaspecial:'Exam & India Special',moretools:'More Tools',drop:'File chunne ke liye tap karo, ya yahan chhod do',exthelpTitle:'Extension kaise install karein, dost?',exthelpClose:'Band karo'},
+en:{tagline:'All tools, one pitara — free, fast, private',login:'Login',gatePrefix:'Please login first — ',loginBenefit:'Free — takes 30 seconds. Your 3 free downloads and favourites stay saved on this device.',fileNote:'Any file you upload is never saved with us — it is deleted after use.',freeline:'3 free downloads every day. Resets at midnight.',hero:'All your PDF and photo work, in one place — without uploading',herosub:'Your files never leave your device. Merge, compress, OCR, form photos — all in your browser.',start:'See tools ↓',extnote:'Free manual install, no Web Store fee.',mostused:'Most used',pdftools:'PDF Tools',phototools:'Photo Tools',indiaspecial:'Exam & India Special',moretools:'More Tools',drop:'Tap to choose a file, or drop it here',exthelpTitle:'How to install the extension?',exthelpClose:'Close'},
+hi:{tagline:'सब टूल्स, एक पिटारा — फ्री, तेज़, प्राइवेट',login:'लॉगिन',gatePrefix:'Pehle login karo — ',loginBenefit:'फ्री है — सिर्फ 30 सेकंड लगते हैं। आपके 3 फ्री डाउनलोड और favourites इसी डिवाइस पर सेव रहेंगे।',fileNote:'Aap jo bhi file upload karte ho, wo hamare paas save nahi rehti — use ke baad delete ho jati hai.',freeline:'रोज़ 3 फ्री डाउनलोड। रात 12 बजे रीसेट।',hero:'PDF और फोटो के सारे काम, एक जगह — बिना अपलोड के',herosub:'फाइलें आपके डिवाइस से कभी बाहर नहीं जातीं। Merge, compress, OCR, form photo — सब ब्राउज़र में।',start:'टूल्स देखो ↓',extnote:'फ्री मैनुअल इंस्टॉल, कोई Web Store फीस नहीं।',mostused:'सबसे ज़्यादा इस्तेमाल होने वाले',pdftools:'PDF टूल्स',phototools:'फोटो टूल्स',indiaspecial:'एग्ज़ाम और इंडिया स्पेशल',moretools:'और टूल्स',drop:'फाइल चुनने के लिए टैप करें, या यहाँ छोड़ें',exthelpTitle:'Extension kaise install karein?',exthelpClose:'Band karo'},
+hing:{tagline:'Sab tools, ek pitara — free, fast, private',login:'Login',gatePrefix:'Pehle login kar bhai — ',loginBenefit:'Free hai — sirf 30 second lagte hain. Aapke 3 free downloads aur favourites isi device par save rahenge.',fileNote:'Jo bhi file upload karoge, wo hamare paas save nahi rehti — use ke baad delete ho jati hai.',freeline:'Roz 3 free download. Raat 12 baje reset.',hero:'PDF aur Photo ke saare kaam, ek jagah — bina upload ke',herosub:'Files aapke device se kabhi bahar nahi jaati. Merge, compress, OCR, form photo — sab browser me.',start:'Tools dekho ↓',extnote:'Free manual install, no Web Store fee.',mostused:'Sabse zyada use hone wale',pdftools:'PDF Tools',phototools:'Photo Tools',indiaspecial:'Exam & India Special',moretools:'More Tools',drop:'Tap to choose a file, or drop it here',exthelpTitle:'Extension kaise install karein?',exthelpClose:'Band karo'},
+ur:{tagline:'سب ٹولز، ایک پٹارا — مفت، تیز، پرائیویٹ',login:'لاگ ان',gatePrefix:'پہلے لاگ ان کریں — ',loginBenefit:'مفت ہے — صرف 30 سیکنڈ لگتے ہیں۔ آپ کے 3 مفت ڈاؤن لوڈ اور پسندیدہ اسی ڈیوائس پر محفوظ رہیں گے۔',fileNote:'آپ جو بھی فائل اپ لوڈ کرتے ہیں، وہ ہمارے پاس محفوظ نہیں رہتی — استعمال کے بعد ڈیلیٹ ہو جاتی ہے۔',freeline:'روز 3 مفت ڈاؤن لوڈ۔ رات 12 بجے ری سیٹ۔',hero:'PDF اور فوٹو کے سارے کام، ایک جگہ — بغیر اپ لوڈ کے',herosub:'فائلیں آپ کے ڈیوائس سے کبھی باہر نہیں جاتیں۔ Merge, compress, OCR, form photo — سب براؤزر میں۔',start:'ٹولز دیکھیں ↓',extnote:'مفت مینوئل انسٹال، کوئی Web Store فیس نہیں۔',mostused:'سب سے زیادہ استعمال ہونے والے',pdftools:'PDF ٹولز',phototools:'فوٹو ٹولز',indiaspecial:'امتحان اور انڈیا اسپیشل',moretools:'مزید ٹولز',drop:'فائل منتخب کرنے کے لیے ٹیپ کریں',exthelpTitle:'Extension kaise install karen?',exthelpClose:'Band karen'},
+pa:{tagline:'ਸਭ ਟੂਲ, ਇੱਕ ਪਿਟਾਰਾ — ਫ੍ਰੀ, ਤੇਜ਼, ਪ੍ਰਾਈਵੇਟ',login:'ਲੌਗਿਨ',gatePrefix:'ਪਹਿਲਾਂ ਲੌਗਿਨ ਕਰੋ — ',loginBenefit:'ਮੁਫ਼ਤ ਹੈ — ਸਿਰਫ਼ 30 ਸਕਿੰਟ ਲੱਗਦੇ ਹਨ। ਤੁਹਾਡੇ 3 ਮੁਫ਼ਤ ਡਾਊਨਲੋਡ ਅਤੇ favourites ਇਸੇ ਡਿਵਾਈਸ ’ਤੇ ਸੇਵ ਰਹਿਣਗੇ।',fileNote:'ਤੁਸੀਂ ਜੋ ਵੀ ਫ਼ਾਈਲ ਅੱਪਲੋਡ ਕਰਦੇ ਹੋ, ਉਹ ਸਾਡੇ ਕੋਲ ਸੇਵ ਨਹੀਂ ਰਹਿੰਦੀ — ਵਰਤੋਂ ਤੋਂ ਬਾਅਦ ਡਿਲੀਟ ਹੋ ਜਾਂਦੀ ਹੈ।',freeline:'ਰੋਜ਼ 3 ਮੁਫ਼ਤ ਡਾਊਨਲੋਡ। ਰਾਤ 12 ਵਜੇ ਰੀਸੈਟ।',hero:'PDF ਅਤੇ ਫੋਟੋ ਦੇ ਸਾਰੇ ਕੰਮ, ਇੱਕ ਜਗ੍ਹਾ — ਬਿਨਾਂ ਅਪਲੋਡ ਦੇ',herosub:'ਫਾਈਲਾਂ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਤੋਂ ਕਦੇ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦੀਆਂ। Merge, compress, OCR, form photo — ਸਭ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ।',start:'ਟੂਲ ਵੇਖੋ ↓',extnote:'ਫ੍ਰੀ ਮੈਨੂਅਲ ਇੰਸਟਾਲ, ਕੋਈ Web Store ਫੀਸ ਨਹੀਂ।',mostused:'ਸਭ ਤੋਂ ਵੱਧ ਵਰਤੇ ਜਾਣ ਵਾਲੇ',pdftools:'PDF ਟੂਲ',phototools:'ਫੋਟੋ ਟੂਲ',indiaspecial:'ਇਮਤਿਹਾਨ ਅਤੇ ਇੰਡੀਆ ਸਪੈਸ਼ਲ',moretools:'ਹੋਰ ਟੂਲ',drop:'ਫਾਈਲ ਚੁਣਨ ਲਈ ਟੈਪ ਕਰੋ',exthelpTitle:'Extension kivein install kariye?',exthelpClose:'Band karo'},
+fr:{tagline:'Sab tools, ek pitara — free, fast, private, dost!',login:'Login',gatePrefix:'Pehle login kar bhai — ',loginBenefit:'Free hai, dost — sirf 30 second. Tere 3 free downloads aur favourites isi device par save rahenge.',fileNote:'Dost, jo bhi file upload karoge wo hamare paas save nahi rehti — kaam ho jaate hi delete ho jati hai. Bilkul fikar mat karo!',freeline:'Roz 3 free download, dost. Raat 12 baje reset.',hero:'PDF aur photo ke saare kaam, ek jagah — bina upload ke, dost!',herosub:'Teri files device se bahar kabhi nahi jaati. Merge, compress, OCR, form photo — sab browser me.',start:'Tools dekho ↓',extnote:'Free manual install, dost — koi Web Store fee nahi.',mostused:'Sabse zyada use hone wale',pdftools:'PDF Tools',phototools:'Photo Tools',indiaspecial:'Exam & India Special',moretools:'More Tools',drop:'File chunne ke liye tap karo, ya yahan chhod do',exthelpTitle:'Extension kaise install karein, dost?',exthelpClose:'Band karo'},
 };
 const FREELINE={en:n=>n+' free downloads every day. Resets at midnight.',
 hi:n=>'रोज़ '+n+' फ्री डाउनलोड। रात 12 बजे रीसेट।',
@@ -54,7 +56,7 @@ function renderExtHelp(){
     const c=pop.querySelector('[data-ext-close]');if(c)c.textContent='✕ '+(d.exthelpClose||'Close');
   });
 }
-function applyLang(l){const d=I18N[l]||I18N.en;const htmlLang={en:'en',hi:'hi',hing:'en',ur:'ur',pa:'pa',fr:'en'}[l]||'en';document.documentElement.lang=htmlLang;document.documentElement.dir=l==='ur'?'rtl':'ltr';$$('[data-i18n]').forEach(e=>{const k=e.dataset.i18n;if(d[k])e.textContent=d[k];});
+function applyLang(l){const d=I18N[l]||I18N.en;const htmlLang={en:'en',hi:'hi',hing:'en',ur:'ur',pa:'pa',fr:'en'}[l]||'en';document.documentElement.lang=htmlLang;document.documentElement.dir=l==='ur'?'rtl':'ltr';$$('[data-i18n]').forEach(e=>{const k=e.dataset.i18n;const v=d[k]||I18N.en[k];if(v)e.textContent=v;});
   const fl=document.querySelector('[data-i18n=freeline]');if(fl)fl.textContent=freelineText(l);
   localStorage.setItem('tkp-lang',l);renderFree();renderExtHelp(); /* keeps footer/extnote on CONFIG.freePerDay after a language switch */}
 function applyTheme(t){document.body.dataset.theme=t;localStorage.setItem('tkp-theme',t);}
@@ -89,6 +91,87 @@ let sbUser=null, sbFreeLeft=null, sbReady=false;
    is then stale/forged and must be ignored (and cleared). FALSE = offline
    / schema not exposed, so the OFFLINE-mode local login still counts. */
 let sbReachable=false;
+/* B1 residual (v2.6.2): the probe has THREE outcomes, not two. sbProbeUnknown
+   = the sbOk() probe timed out (or errored without answering), so reachability
+   is UNKNOWN — not offline. A forged tkp-user must NEVER be granted on
+   UNKNOWN: isLoggedIn() fails closed while unknown, and a gated action kicks
+   off a lazy re-probe (reprobeReachability). Only a probe that ANSWERS false
+   (sbOk resolved false — e.g. schema not exposed / 42501) counts as
+   definitively unreachable and lets the OFFLINE local login count. */
+/* B1 post-load injection (v2.6.3 Blocker-1 fix): UNKNOWN is not the only
+   un-probed state — a probe can also have NEVER RUN on this load. initSbSession()
+   only probes when a login claim exists AT load time, so an anonymous load runs
+   no probe at all (sbReachable=false, sbProbeUnknown=false) and a tkp-user
+   injected AFTER load then passed isLoggedIn() via the bare
+   `return !!safeLocalUser()` fallthrough. sbProbeDone closes that hole: it is
+   set ONLY when a probe completes with a DEFINITIVE answer (sbOk resolved true
+   or false — never on timeout, never when the probe could not run). A local
+   claim FAILS CLOSED until sbProbeDone is true on this load; requireLogin()
+   kicks a lazy probe when the flag is still false and a claim is present. */
+let sbProbeUnknown=false;
+let sbProbeDone=false;
+const PROBE_MS=2500;
+/* One capped probe attempt. Returns {ok, timedOut}: timedOut=true ONLY when
+   the 2.5s cap fired first; a sbOk() that answers false is definitive.
+   LATE ANSWER (v2.6.2): supabase-js RETRIES a failed fetch (~4 attempts,
+   exponential backoff), so a genuinely-unreachable sbOk() takes ~7s to
+   answer false — far over the 2.5s cap. The cap therefore decides NOW
+   (fail closed, see isLoggedIn), but the underlying answer is NOT thrown
+   away: when it eventually lands and this probe is still the latest one
+   (probeGen) and the state is still UNKNOWN, it CORRECTS the flags. A
+   genuine offline login is then granted ~7-10s after load instead of never;
+   a late "reachable" answer clears a forged tkp-user exactly as init does.
+   Stale generations (superseded by a newer probe) are ignored. */
+let probeGen=0;
+function probeSbOk(){
+  const gen=++probeGen;
+  const underlying=Promise.resolve().then(()=>sbOk()).then(v=>({ok:!!v,timedOut:false}),()=>({ok:false,timedOut:false}));
+  underlying.then(r=>{
+    if(gen!==probeGen||!sbProbeUnknown)return; // stale, or already decided
+    sbProbeUnknown=false; sbReachable=!!r.ok; sbProbeDone=true; // late definitive answer also completes the probe (v2.6.3 B1)
+    if(r.ok&&!sbUser){ sbUser=null; sbReady=false; sbFreeLeft=null; try{ localStorage.removeItem('tkp-user'); }catch(e){} }
+  }).catch(()=>{});
+  return Promise.race([
+    underlying,
+    new Promise(res=>setTimeout(()=>res({ok:false,timedOut:true}),PROBE_MS))
+  ]);
+}
+/* Run one capped attempt and record the three-state outcome in the flags.
+   knownSession: initSbSession passes !!u — when a real Supabase session is
+   known to exist, a reachable answer must NOT clear tkp-user here (init's own
+   branch owns that decision); the gate path passes !!sbUser (false there).
+   CANNOT-PROBE (v2.6.3 B1 / M5) is UNKNOWN, never offline: when sbOk is missing
+   or initSupabase() fails (supabase-js CDN dead, or keys empty), sbOk() would
+   answer false only because no client exists — that false is NOT a reachability
+   answer, so the probe is recorded as never completed (sbProbeDone stays false)
+   and the gate keeps failing closed. An attacker who blocks the CDN therefore
+   gains nothing: the forged claim is blocked, not granted. */
+async function runReachabilityProbe(knownSession){
+  if(typeof sbOk!=='function'){ sbReachable=false; sbProbeUnknown=true; sbProbeDone=false; return false; }
+  if(typeof initSupabase!=='function'||!initSupabase()){ sbReachable=false; sbProbeUnknown=true; sbProbeDone=false; return false; }
+  let r;
+  try{ r=await probeSbOk(); }catch(e){ r={ok:false,timedOut:false}; }
+  if(r.timedOut){ sbProbeUnknown=true; sbReachable=false; sbProbeDone=false; return false; }
+  sbProbeUnknown=false; sbReachable=!!r.ok; sbProbeDone=true;
+  if(sbReachable&&!knownSession&&!sbUser){ // definitive reachable, no session: the claim is forged/stale — clear it now (v2.6.3 B1: the lazy gate probe must clear, not just init)
+    sbUser=null; sbReady=false; sbFreeLeft=null;
+    try{ localStorage.removeItem('tkp-user'); }catch(e){}
+  }
+  return sbReachable;
+}
+/* Lazy gate-time re-probe (v2.6.2, extended v2.6.3 B1): when a gated action is
+   attempted while the probe outcome is UNKNOWN — or while NO probe has run yet
+   on this load (sbProbeDone false, e.g. anonymous load + post-load injected
+   claim) — re-probe once (capped). Concurrent callers share the single
+   in-flight probe so a slow answer cannot overwrite a later fast one. Returns
+   a promise of the (new) sbReachable value. */
+let probeInFlight=null;
+function reprobeReachability(){
+  if(sbProbeDone && !sbProbeUnknown) return Promise.resolve(sbReachable);
+  if(probeInFlight) return probeInFlight;
+  probeInFlight=runReachabilityProbe(!!sbUser).finally(()=>{ probeInFlight=null; });
+  return probeInFlight;
+}
 /* M1: safe parse of the local login record — a corrupt tkp-user value must
    never throw inside init/showLogin and brick the page. */
 function safeLocalUser(){ try{ return JSON.parse(localStorage.getItem('tkp-user')||'null'); }catch(e){ return null; } }
@@ -106,38 +189,58 @@ function sbActive(){return sbReady && !!sbUser && typeof enabled==='function' &&
 function isLoggedIn(){
   if(sbUser) return true;
   if(sbReachable) return false; // reachable + no session: ignore local tkp-user
+  if(sbProbeUnknown) return false; // v2.6.2: UNKNOWN is not offline — fail closed, do not trust tkp-user
+  if(!sbProbeDone) return false; // v2.6.3 B1: NO probe has run on this load (anonymous load) — a local claim alone proves nothing; a post-load injected tkp-user must not pass
   return !!safeLocalUser();
 }
 function requireLogin(){
   if(isLoggedIn()) return true;
+  /* v2.6.2 + v2.6.3 B1: reachability UNKNOWN, or no probe run yet on this load
+     (!sbProbeDone — anonymous load + post-load injected claim) — kick a lazy
+     re-probe in the background so a later attempt (after the probe settles)
+     grants a genuine offline login; this attempt still blocks, because an
+     un-probed claim must never grant. The probe clears a forged claim if it
+     answers reachable (runReachabilityProbe) and grants if it answers false
+     (G6 offline flow preserved, just delayed by one probe). */
+  if((sbProbeUnknown || !sbProbeDone) && safeLocalUser() && !sbUser) reprobeReachability().catch(()=>{});
   showLogin();
   const m=$('#loginMsg');
   if(m){ const l=localStorage.getItem('tkp-lang')||'en';
-    const benefit=((I18N[l]||I18N.en).loginBenefit||'');
-    m.textContent='Pehle login kar bhai — tools use karne ke liye pehle login karo. '+benefit; }
+    const d=(I18N[l]||I18N.en);
+    const benefit=(d.loginBenefit||'');
+    const prefix=(d.gatePrefix||I18N.en.gatePrefix||'');
+    m.textContent=prefix+benefit; }
   return false;
 }
 async function initSbSession(){
   try{
-    if(typeof initSupabase!=='function')return;
-    if(!initSupabase()){ sbReachable=false; return; } // supabase-js missing or keys empty
+    if(typeof initSupabase!=='function'){ sbReachable=false; sbProbeUnknown=true; sbProbeDone=false; return; } // M5 (v2.6.3 B1): client.js missing — cannot probe, so UNKNOWN, never offline-by-default
+    if(!initSupabase()){ sbReachable=false; sbProbeUnknown=true; sbProbeDone=false; return; } // supabase-js missing (CDN dead) or keys empty — M5: a missing probe is not a passed probe; the gate fails closed and the lazy probe retries initSupabase() at gate time
     /* Probe FIRST and record it, before trusting any local login: a user
        whose session exists but whose schema is not exposed must not feed
        the DB paths, and a forged local login must not pass when the DB
        is reachable (B1). getUser() is cheap when logged out (no session
-       in storage, no network), so it runs first; the probe itself is
-       capped at 2.5s — a hung network must never stall page init, since
-       rendering and button wiring wait on initSbSession(). */
-    const u=await sbCurrentUser();
+       in storage, no network), so it runs first; both the getUser call and
+       the probe itself are capped at 2.5s (PROBE_MS) and the probe is
+       retried once on timeout — a hung network must never stall page init,
+       since rendering and button wiring wait on initSbSession(). A timed-out
+       probe is recorded as UNKNOWN (sbProbeUnknown), never as offline. */
+    /* v2.6.2: sbCurrentUser() is capped with the same 2.5s race — a hung Auth
+       endpoint must never stall init (init() awaits this, and button wiring
+       waits on init). Timeout = treat as no session, still run the probe
+       below when a local login claim exists. */
+    let u=null;
+    try{ u=await Promise.race([Promise.resolve().then(()=>sbCurrentUser()).catch(()=>null),new Promise(res=>setTimeout(()=>res(null),PROBE_MS))]); }catch(e){ u=null; }
     /* Only probe when there is something to validate or sync: a Supabase
        session (u) or a local login claim (tkp-user). Anonymous browsing
        makes NO network call at all — the probe exists to catch a forged
        local login, and with no login claim there is nothing to forge. */
-    if(!u && !safeLocalUser()){ sbReachable=false; return; }
-    sbReachable=false;
-    if(typeof sbOk==='function'){
-      try{ sbReachable=!!(await Promise.race([sbOk(),new Promise(res=>setTimeout(()=>res(false),2500))])); }catch(e){ sbReachable=false; }
-    }
+    if(!u && !safeLocalUser()){ sbReachable=false; sbProbeUnknown=false; sbProbeDone=false; return; } // v2.6.3 B1: anonymous load — NO probe ran on this load; sbProbeDone stays false so a claim injected later still fails closed until a lazy probe completes
+    /* v2.6.2: retry ONCE on a timed-out probe before settling — a single slow
+       probe (flaky mobile) must not decide the whole session. A second
+       timeout leaves sbProbeUnknown=true (fail closed, see isLoggedIn). */
+    await runReachabilityProbe(!!u);
+    if(sbProbeUnknown) await runReachabilityProbe(!!u);
     if(!u){
       if(sbReachable){
         // Reachable but no session: any tkp-user is stale/forged — clear
@@ -177,8 +280,13 @@ function track(ev,toolId){
 
 /* ---------- free counter: N/day (from config), IST midnight reset ---------- */
 function istToday(){return new Date(Date.now()+ (330+new Date().getTimezoneOffset())*60000).toISOString().slice(0,10);}
-function freeLeft(){if(sbReady&&sbFreeLeft!==null)return Math.max(0,sbFreeLeft);const s=JSON.parse(localStorage.getItem('tkp-free')||'{}');const n=CONFIG.freePerDay||3;if(s.day!==istToday())return n;return Math.max(0,n-(s.used||0));}
-function useFree(){const s=JSON.parse(localStorage.getItem('tkp-free')||'{}');const day=istToday();const used=(s.day===day?s.used||0:0)+1;localStorage.setItem('tkp-free',JSON.stringify({day,used}));renderFree();}
+/* v2.6.2: safe parse of the free-counter record — a corrupt tkp-free value
+   used to throw inside freeLeft()/useFree(), and init() calls renderFree()
+   -> freeLeft(), so it bricked the page exactly like the corrupt tkp-user
+   bug (M1). Bad JSON / a non-object now falls back to an empty record. */
+function safeParseObject(key){ try{ const v=JSON.parse(localStorage.getItem(key)||'{}'); return (v&&typeof v==='object'&&!Array.isArray(v))?v:{}; }catch(e){ return {}; } }
+function freeLeft(){if(sbReady&&sbFreeLeft!==null)return Math.max(0,sbFreeLeft);const s=safeParseObject('tkp-free');const n=CONFIG.freePerDay||3;if(s.day!==istToday())return n;return Math.max(0,n-(s.used||0));}
+function useFree(){const s=safeParseObject('tkp-free');const day=istToday();const used=(s.day===day?s.used||0:0)+1;localStorage.setItem('tkp-free',JSON.stringify({day,used}));renderFree();}
 function renderFree(){const fc=$('#freeCount');if(fc)fc.textContent=freeLeft();const fl=document.querySelector('[data-i18n=freeline]');if(fl)fl.textContent=freelineText(localStorage.getItem('tkp-lang')||'en');
   const n=CONFIG.freePerDay||3;
   const ff=$('#footerFree');if(ff)ff.textContent='Tools Ka Pitara — free '+n+' downloads/day. Files never leave your device. Made for daily use in India.';
@@ -752,10 +860,29 @@ async function doLogin(mode){
   const name=$('#loginName').value.trim(),email=$('#loginEmail').value.trim(),phone=$('#loginPhone').value.trim(),pass=($('#loginPass')||{}).value||'';
   if(!name||!email){$('#loginMsg').textContent='Name aur email bharo.';return;}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){$('#loginMsg').textContent='Sahi email daalo (jaise name@example.com).';return;}
-  const finishLocal=(msg)=>{
+  /* finishLocal(msg, offlineEvidence): writes the local login record.
+     offlineEvidence=true ONLY where this login attempt itself just observed
+     Supabase unreachable — a network error thrown by sbSignUp/sbSignIn, or an
+     sbOk() that just answered false in afterAuth. That observation IS a
+     reachability answer for this load, so it completes the probe state
+     (sbProbeDone=true, sbReachable=false) — otherwise the login this user
+     just made would be immediately re-blocked by the v2.6.3 B1 fail-closed
+     gate (G6 offline flow). This is NOT the offline-fallback marking /
+     re-validation design (NOT implemented, see WIRING §12/§13): nothing is
+     tagged on the tkp-user record, and nothing re-validates it when the
+     network recovers — the accepted-by-design bypass stands as recorded.
+     The final fallback below (initSupabase() false — CDN dead / not
+     configured) passes NO evidence, deliberately: with no client there was
+     no network observation, reachability stays UNKNOWN and the gate fails
+     closed (M5). */
+  const finishLocal=(msg,offlineEvidence)=>{
+    if(offlineEvidence){ sbProbeDone=true; sbProbeUnknown=false; sbReachable=false; }
     localStorage.setItem('tkp-user',JSON.stringify({name,email,phone,at:new Date().toISOString()}));
     $('#loginMsg').textContent=msg;
     $('#loginBtn').innerHTML='👤 '+name.split(' ')[0];
+    /* v2.6.2 (Founder Minor #6): auto-close the login panel on successful
+       login — the user no longer has to close it manually after "Welcome". */
+    const p=$('#loginPanel');if(p)p.classList.add('hidden');
   };
   const afterAuth=async(user)=>{
     // Session must exist: a sign-up with email confirmation ON returns a
@@ -765,18 +892,19 @@ async function doLogin(mode){
     // Probe first, then set sbUser+sbReady together (see initSbSession).
     const ok=await sbOk();
     if(ok){
-      sbUser=user;sbReady=true;
+      sbUser=user;sbReady=true; sbProbeDone=true; sbProbeUnknown=false; sbReachable=true; // sbOk() just answered true: a definitive reachable probe (v2.6.3 B1)
       try{const prof=await sbGetProfile(user.id);if(!prof)await sbUpsertProfile({id:user.id,email,name,call_name:name.split(' ')[0]});}catch(e){}
       try{const f=await sbGetFavourites(user.id);f.forEach(id=>favs.add(id));localStorage.setItem('tkp-fav',JSON.stringify([...favs]));}catch(e){}
       try{const r=await sbGetRecents(user.id,6);if(r.length){recents=r;localStorage.setItem('tkp-recent',JSON.stringify(recents));}}catch(e){}
       try{sbFreeLeft=await sbDownloadsLeftToday(user.id,CONFIG.freePerDay||3);}catch(e){}
       renderGrids();renderFree();
-      finishLocal('Welcome, '+name+'!');
+      finishLocal('Welcome, '+name+'! Aapke favourites aur free downloads ab isi device par save hain.');
     }else{
       // Auth worked, but the pitara tables are not reachable yet: the user
       // IS logged in (Supabase session), sync is just pending. The local
-      // display record below is legitimate — auth succeeded.
-      finishLocal('Welcome, '+name+'! Login ho gaya.');
+      // display record below is legitimate — auth succeeded. sbOk() just
+      // answered false, so that IS the probe answer for this load.
+      finishLocal('Welcome, '+name+'! Login ho gaya. Aapke favourites aur free downloads abhi is device par save hain.',true);
     }
     const lo=$('#logoutBtn');if(lo)lo.classList.remove('hidden');
   };
@@ -788,7 +916,7 @@ async function doLogin(mode){
         let user;
         try{ user=await sbSignUp(email,pass,name,name.split(' ')[0]); }
         catch(e){
-          if(isNetworkError(e)){finishLocal('Welcome, '+name+'! (Internet se connect nahi ho paya — phir bhi login ho gaya.)');return;}
+          if(isNetworkError(e)){finishLocal('Welcome, '+name+'! (Internet se connect nahi ho paya — login is device par save hua hai.)',true);return;}
           const m=String(e.message||'');
           if(/already registered|already exists/i.test(m)){$('#loginMsg').textContent='Is email ka account pehle se hai — Login dabao.';return;}
           $('#loginMsg').textContent='Account nahi ban paya: '+m;return;
@@ -799,7 +927,7 @@ async function doLogin(mode){
       let user;
       try{ user=await sbSignIn(email,pass); }
       catch(e){
-        if(isNetworkError(e)){finishLocal('Welcome, '+name+'! (Internet se connect nahi ho paya — phir bhi login ho gaya.)');return;}
+        if(isNetworkError(e)){finishLocal('Welcome, '+name+'! (Internet se connect nahi ho paya — login is device par save hua hai.)',true);return;}
         const m=String(e.message||'');
         if(/email not confirmed/i.test(m)){$('#loginMsg').textContent='Email confirm karo (inbox/spam check karo), phir dobara login karo.';return;}
         if(/invalid login|invalid credentials/i.test(m)){$('#loginMsg').textContent='Login nahi ho paya — email ya password galat hai. Account nahi hai to "Create account" dabao.';return;}
@@ -808,11 +936,14 @@ async function doLogin(mode){
       }
       await afterAuth(user);return;
     }catch(e){
-      if(isNetworkError(e)){finishLocal('Welcome, '+name+'! (Internet se connect nahi ho paya — phir bhi login ho gaya.)');return;}
+      if(isNetworkError(e)){finishLocal('Welcome, '+name+'! (Internet se connect nahi ho paya — login is device par save hua hai.)',true);return;}
       $('#loginMsg').textContent='Login nahi ho paya: '+String((e&&e.message)||e);return;
     }
   }
-  finishLocal('Welcome, '+name+'!');
+  // No evidence path (v2.6.3 B1 / M5): initSupabase() is false, so no sign-in
+  // attempt ever ran and reachability is UNKNOWN — this login is written (as
+  // before) but the gate will NOT trust it until a lazy probe completes.
+  finishLocal('Welcome, '+name+'! Login saved on THIS device only.');
 }
 async function doForgotPassword(){
   const email=$('#loginEmail').value.trim();
@@ -840,10 +971,9 @@ async function doLogout(){
 
 
 
-/* ---------- Plans section: renders CONFIG.plans live (Founder P0 fix) ---------- */
 /* ---------- Plans section (v2.6.1, F5): collapsed to ONE honest line ----------
-   Pro cannot be bought yet (no price in config.json) and there is no
-   "priority tools" feature, so no Pro benefit cards are shown at all.
+   Pro cannot be bought yet (no price in config.json),
+   so no Pro benefit cards are shown at all.
    The single line sits BELOW the tools (see index.html #plansSection).
    No Pro upsell until the owner sets a real price. */
 function renderPlans(){
@@ -1037,7 +1167,7 @@ function saveSettings(){
     // below is stored locally only, as the user's stated preference.
     sbUpsertProfile({id:sbUser.id,email:(sbUser.email||''),name:p.name||null,profession:p.profession||null,language:localStorage.getItem('tkp-lang')||'en'}).catch(()=>{});
   }
-  $('#settingsMsg').textContent='Saved ✓ — For You and My Space are updated.';
+  $('#settingsMsg').textContent='Saved ✓ — For You and My Space are updated.'+(sbActive()?' (Saved to your account.)':' (Saved on this device. Login kar lo to ye aapke account me bhi save ho jayega.)');
   renderGrids();renderMySpace();
 }
 function renderMySpace(){

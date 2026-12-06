@@ -217,10 +217,14 @@ alter default privileges in schema pitara grant usage, select on sequences to an
 -- schema and SELECT on the tables/sequences (it bypasses RLS, but grants
 -- are still required for the schema to be reachable at all). Harmless and
 -- explicit; RLS policies above are unchanged.
+-- v2.6.2: narrowed to SELECT only, to match the admin page's claim that it
+-- "only ever runs SELECTs". (A service_role key holder already has full DB
+-- access by nature of the key — this is about the grant matching the claim,
+-- not a new vulnerability.)
 grant usage on schema pitara to service_role;
-grant select, insert, update, delete on all tables in schema pitara to service_role;
+grant select on all tables in schema pitara to service_role;
 grant usage, select on all sequences in schema pitara to service_role;
-alter default privileges in schema pitara grant select, insert, update, delete on tables to service_role;
+alter default privileges in schema pitara grant select on tables to service_role;
 alter default privileges in schema pitara grant usage, select on sequences to service_role;
 -- The atomic download counter is called by the client with the anon key.
 grant execute on function pitara.record_download(uuid, date, int) to anon, authenticated;

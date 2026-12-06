@@ -67,7 +67,13 @@
 </nav>
 
 <main id="tools">
-  <section class="tool-sec" data-cat="photo" id="secPhoto"><h2 class="section-title">🖼️ <span data-i18n="phototools">Photo Tools</span></h2><div class="tool-grid" id="photoGrid"></div></section>
+  <section class="tool-sec" data-cat="photo" id="secPhoto"><h2 class="section-title">🖼️ <span data-i18n="phototools">Photo Tools</span></h2><div class="tool-grid" id="photoGrid">
+    <!-- v2.6.2 static fallback: if app.js or a CDN fails entirely, these 4 cards still show. renderGrids() clears innerHTML first, so no duplicates when JS runs. -->
+    <div class="tool-card" onclick="openTool('photopdf')"><span class="fav" data-fav="photopdf">☆</span><div class="ic">📷</div><h3>Photo to PDF</h3><p>Images → one PDF</p></div>
+    <div class="tool-card" onclick="openTool('scan')"><span class="fav" data-fav="scan">☆</span><div class="ic">📠</div><h3>Scan to PDF</h3><p>Photo → clean, straight, bright PDF</p></div>
+    <div class="tool-card" onclick="openTool('photocompress')"><span class="fav" data-fav="photocompress">☆</span><div class="ic">🖼️</div><h3>Photo Compress</h3><p>Smaller JPG/PNG, keep quality</p></div>
+    <div class="tool-card" onclick="openTool('photoconvert')"><span class="fav" data-fav="photoconvert">☆</span><div class="ic">🔁</div><h3>Photo Convert</h3><p>JPG ↔ PNG ↔ WebP</p></div>
+  </div></section>
 </main>
 
 <section id="workbench" class="workbench hidden">
@@ -166,7 +172,7 @@
     <button class="btn small login-close" id="loginClose" aria-label="Close login">✕</button>
     <div class="pitara" style="margin:0 auto"><div class="pitara-lid">🧺</div><div class="pitara-tools"><span>📄</span><span>🖼️</span><span>🔍</span><span>✂️</span></div></div>
     <h2>Login / Create account</h2>
-    <p class="muted" id="loginBenefit" data-i18n="loginBenefit">Free — takes 30 seconds.</p>
+    <p class="muted" id="loginBenefit" data-i18n="loginBenefit">Free — takes 30 seconds. Your 3 free downloads and favourites stay saved on this device.</p>
     <p class="muted" style="font-size:12px" id="loginFileNote" data-i18n="fileNote">Any file you upload is never saved with us — it is deleted after use.</p>
     <input id="loginName" placeholder="Your name">
     <input id="loginEmail" placeholder="Email" type="email" autocomplete="email">

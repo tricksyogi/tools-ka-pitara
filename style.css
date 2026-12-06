@@ -111,8 +111,6 @@ footer{text-align:center;color:var(--muted);padding:24px 16px;font-size:14px}
 .plans-grid p{grid-column:1/-1;text-align:center}
 /* F8 (v2.6.1): visible theme-picker label next to the header select. */
 .theme-label{font-size:18px;line-height:1;cursor:pointer;align-self:center}
-.plan-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center}
-.plan-card h3{margin:0 0 6px}
 .plan-price{font-size:24px;font-weight:700;color:var(--accent)}
 
 /* ---- v2.2: animated login — 3 moving themes, user picks (Pinterest 3D login idea) ---- */
