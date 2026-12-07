@@ -76,6 +76,53 @@ async function sbResetPassword(email) {
   const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname });
   if (error) throw error;
 }
+/* ---------- OAuth login (v2.7.2: Google + LinkedIn) ----------
+ * The buttons are live, but Google/LinkedIn only WORK once the owner
+ * enables them in Supabase Dashboard -> Authentication -> Providers with
+ * his own Google/LinkedIn Client ID + secret (see OAUTH-SETUP-STEPS.md).
+ * NO credential lives here or anywhere in the repo — this code works the
+ * moment he pastes them in, with zero further code change.
+ * WHY THE PROBE: supabase-js 2.120 builds the authorize URL LOCALLY and
+ * window.location.assign()s it immediately — it makes NO network call
+ * first. A disabled provider would therefore dump the user on a raw
+ * Supabase 400 page ("Unsupported provider: provider is not enabled")
+ * with no in-screen message. So we ask for the URL with
+ * skipBrowserRedirect (no navigation yet) and probe it first: GoTrue
+ * answers that authorize GET with 400 {"msg":"Unsupported provider:
+ * provider is not enabled"} while the provider is disabled, and with
+ * 200 {"url": "<provider sign-in URL>"} once it is enabled
+ * (skip_http_redirect makes it return JSON instead of a 302; the
+ * endpoint returns Access-Control-Allow-Origin for the site origin, so
+ * the browser fetch can read the answer). Only on a 200 do we navigate.
+ * Throws Error('oauth_provider_not_enabled') while disabled,
+ * Error('oauth_network') when Supabase cannot be reached at all. */
+const SITE_URL = 'https://tricksyogi.github.io/tools-ka-pitara/';
+function stripSkipRedirect(url) {
+  try {
+    const u = new URL(url);
+    u.searchParams.delete('skip_http_redirect');
+    return u.toString();
+  } catch (e) { return url; }
+}
+async function sbSignInWithOAuth(provider) {
+  const { data, error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo: SITE_URL, skipBrowserRedirect: true } });
+  if (error) throw error;
+  if (!data || !data.url) throw new Error('oauth_no_url');
+  let res;
+  try { res = await fetch(data.url, { redirect: 'manual' }); }
+  catch (e) { throw new Error('oauth_network'); }
+  // Enabled provider: GoTrue 302s to Google/LinkedIn (or answers 200 JSON
+  // with the provider URL when skip_http_redirect is honoured).
+  if (res.type === 'opaqueredirect' || res.status === 301 || res.status === 302) return stripSkipRedirect(data.url);
+  if (!res.ok) {
+    let msg = '';
+    try { const j = await res.json(); msg = String((j && (j.msg || j.message)) || ''); } catch (e) {}
+    if (/provider is not enabled|unsupported provider/i.test(msg)) throw new Error('oauth_provider_not_enabled');
+    throw new Error('oauth_failed: ' + (msg || ('HTTP ' + res.status)));
+  }
+  try { const j = await res.json(); if (j && j.url) return j.url; } catch (e) {}
+  return stripSkipRedirect(data.url);
+}
 
 /* ---------- per-user data (RLS: a user only ever sees their own rows) ---------- */
 async function sbGetFavourites(userId) {

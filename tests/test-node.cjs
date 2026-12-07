@@ -339,6 +339,84 @@ eval(helpers); // defines loadPdf, pdfText, textToPdf, stripMetadata, md5hex, rc
     && JSON.parse(fs.readFileSync('/home/hatch/workspace/tools-ka-pitara/config.json', 'utf8')).freePerDay === 3;
   check('v2.7.1 handwrite: OCR honesty notes untouched + free limit still 3/day', hwNoRegress, 'ocr note + howNotes + config');
 
+  // 22. v2.7.2 — Login options: Google + LinkedIn + Email (any valid email)
+  const OAUTH_PAGES = ['index.html', 'pdf-tools.html', 'photo-tools.html', 'exam-india.html', 'myspace.html', 'blog.html'];
+  const oauthHtml = {}; OAUTH_PAGES.forEach(f => oauthHtml[f] = fs.readFileSync('/home/hatch/workspace/tools-ka-pitara/' + f, 'utf8'));
+  const oauthBtnsOk = OAUTH_PAGES.every(f => oauthHtml[f].includes('id="googleLoginBtn"') && oauthHtml[f].includes('id="linkedinLoginBtn"')
+    && oauthHtml[f].includes('data-i18n="oauthGoogle"') && oauthHtml[f].includes('data-i18n="oauthLinkedIn"')
+    && oauthHtml[f].includes('data-i18n="oauthOr"') && oauthHtml[f].includes('id="oauthNote"') && oauthHtml[f].includes('data-i18n="oauthNote"'));
+  const oauthOrderOk = OAUTH_PAGES.every(f => oauthHtml[f].indexOf('id="googleLoginBtn"') < oauthHtml[f].indexOf('id="loginName"')
+    && oauthHtml[f].indexOf('id="linkedinLoginBtn"') < oauthHtml[f].indexOf('id="loginName"'));
+  check('v2.7.2 oauth: Google + LinkedIn buttons (labelled, with or-divider + note) above the email form on all 6 pages', oauthBtnsOk && oauthOrderOk,
+    oauthBtnsOk ? '6 pages, buttons above #loginName' : 'button/note missing somewhere');
+  const i18nStart = APP.indexOf('const I18N={');
+  const i18nEnd = APP.indexOf('\n};', i18nStart);
+  const I18N272 = eval('(' + APP.slice(i18nStart, i18nEnd + 3).replace(/^const I18N=\s*/, '').replace(/;\s*$/, '') + ')');
+  const OAUTH_KEYS = ['oauthGoogle', 'oauthLinkedIn', 'oauthOr', 'oauthNote', 'oauthPendingGoogle', 'oauthPendingLinkedIn', 'oauthNetErr'];
+  const oauthLangOk = ['en', 'hi', 'hing', 'ur', 'pa', 'fr'].every(l => OAUTH_KEYS.every(k => I18N272[l] && I18N272[l][k] && I18N272[l][k].trim().length > 1));
+  const oauthPendingOk = I18N272.en.oauthPendingGoogle.includes('Google login is being connected') && I18N272.en.oauthPendingGoogle.includes('email login')
+    && I18N272.en.oauthPendingLinkedIn.includes('LinkedIn login is being connected') && I18N272.en.oauthPendingLinkedIn.includes('email login')
+    && !/setup pending/i.test(I18N272.en.oauthNote) && I18N272.en.oauthNote.includes('email login');
+  check('v2.7.2 oauth: button labels + pending + note + net-error in all 6 languages', oauthLangOk && oauthPendingOk,
+    oauthLangOk ? '7 keys x 6 langs; EN pending names the provider + email fallback' : 'missing key/language');
+  const siteUrlOk = /const SITE_URL = 'https:\/\/tricksyogi\.github\.io\/tools-ka-pitara\/';/.test(CLIENT);
+  const oauthFnOk = /async function sbSignInWithOAuth\(provider\) \{/.test(CLIENT)
+    && /sb\.auth\.signInWithOAuth\(\{ provider, options: \{ redirectTo: SITE_URL, skipBrowserRedirect: true \} \}\)/.test(CLIENT)
+    && /fetch\(data\.url, \{ redirect: 'manual' \}\)/.test(CLIENT)
+    && /throw new Error\('oauth_provider_not_enabled'\)/.test(CLIENT)
+    && /provider is not enabled\|unsupported provider/.test(CLIENT)
+    && /return stripSkipRedirect\(data\.url\)/.test(CLIENT);
+  const noEarlyRedirect = !/location\.assign|location\.href\s*=/.test(CLIENT.replace(/\/\*[\s\S]*?\*\//g, '')); // code only — the explanatory comment names location.assign
+  check('v2.7.2 oauth: sbSignInWithOAuth probes the authorize URL BEFORE any redirect (skipBrowserRedirect + fetch probe, SITE_URL exact)', siteUrlOk && oauthFnOk && noEarlyRedirect,
+    siteUrlOk ? 'redirectTo=https://tricksyogi.github.io/tools-ka-pitara/ + probe + sentinel' : 'SITE_URL/wiring wrong');
+  const doOauthOk = /async function doOAuthLogin\(provider\)\{/.test(APP)
+    && /click\('#googleLoginBtn',\(\)=>doOAuthLogin\('google'\)\)/.test(APP)
+    && /click\('#linkedinLoginBtn',\(\)=>doOAuthLogin\('linkedin_oidc'\)\)/.test(APP)
+    && /const target=await sbSignInWithOAuth\(provider\);/.test(APP)
+    && /window\.location\.assign\(target\)/.test(APP)
+    && /if\(\/oauth_provider_not_enabled\/\.test\(m\)\)msgEl\.textContent=pending;/.test(APP)
+    && /oauth_network\|failed to fetch\|networkerror/.test(APP)
+    && !/doOAuthLogin\('linkedin'\)/.test(APP);
+  check('v2.7.2 oauth: doOAuthLogin wires google/linkedin_oidc, navigates only after the probe, shows pending on the sentinel (never the deprecated linkedin id)', doOauthOk,
+    doOauthOk ? "google + linkedin_oidc, pending on oauth_provider_not_enabled" : 'wiring/message mapping wrong');
+  const cbOk = /function oauthDisplayName\(u\)\{/.test(APP) && /m\.full_name\|\|m\.name/.test(APP)
+    && /async function ensureSbProfile\(u\)\{/.test(APP) && /sbUpsertProfile\(\{id:u\.id,email:u\.email\|\|'',name:nm\|\|null,call_name:\(nm\|\|''\)\.split\(' '\)\[0\]\|\|null\}\)/.test(APP)
+    && /sb\.auth\.onAuthStateChange\(async\(ev,session\)=>\{/.test(APP) && /if\(ev!=='SIGNED_IN'\|\|!session\|\|!session\.user\)return;/.test(APP)
+    && /await syncSbUserData\(u\);/.test(APP)
+    && /url\.searchParams\.has\('code'\)\|\|location\.hash\.includes\('access_token'\)/.test(APP)
+    && /history\.replaceState\(null,'',url\.pathname\+url\.search/.test(APP);
+  check('v2.7.2 oauth: callback handled — SIGNED_IN listener + profiles row created with OAuth name (full_name fallback, call_name = first name) + ?code= stripped', cbOk,
+    cbOk ? 'oauthDisplayName/ensureSbProfile/onAuthStateChange/URL cleanup' : 'callback/profile path missing');
+  const emailReMatch = APP.match(/if\(!(\/[^/]+\/)\.test\(email\)\)/);
+  const emailRe = emailReMatch ? eval(emailReMatch[1]) : null;
+  const secondaryOk = emailRe && ['second.mail@yahoo.co.in', 'user+tag@protonmail.com', 'my.other@gmail.com', 'name@outlook.com', 'a@b.co', 'first.last+pitara@icloud.com'].every(e => emailRe.test(e));
+  const invalidOk = emailRe && ['notanemail', 'a@b', 'a b@c.com', '@x.com', 'a@.com', 'a@b.'].every(e => !emailRe.test(e));
+  const noDomainBlock = !/allowedDomains|blockedDomains|main.*email|primary.*email/i.test(APP + CLIENT);
+  check('v2.7.2 email: ANY valid email accepted (secondary addresses incl. +tags pass; invalid rejected; no domain allowlist/blocklist, no "main mail" rule)', !!emailRe && secondaryOk && invalidOk && noDomainBlock,
+    emailRe ? '6 secondary accepted, 6 invalid rejected' : 'email regex not found in doLogin');
+  const secretOk = !/client_secret|clientSecret|CLIENT_SECRET|sb_secret_|GOCSPX-|gho_[A-Za-z0-9]{20,}/.test(APP + CLIENT + HTML['index.html'])
+    && !/doOAuthLogin\('linkedin'\)/.test(APP) && !/provider:\s*'linkedin'[^_]/.test(APP + CLIENT);
+  check('v2.7.2 oauth: NO credential invented or hardcoded (no client secret / token anywhere; only provider ids google + linkedin_oidc)', secretOk,
+    secretOk ? 'no client_secret/CLIENT_SECRET/token in app.js, client.js, index.html' : 'secret-like string found');
+  const setupDoc = fs.readFileSync('/home/hatch/workspace/tools-ka-pitara/OAUTH-SETUP-STEPS.md', 'utf8');
+  const setupOk = setupDoc.includes('https://osymqrhzhqznuhshdkld.supabase.co/auth/v1/callback')
+    && setupDoc.includes('https://tricksyogi.github.io/tools-ka-pitara/')
+    && /Google Cloud Console/i.test(setupDoc) && /OAuth client ID/i.test(setupDoc)
+    && /LinkedIn Developers/i.test(setupDoc) && /Sign In with LinkedIn using OpenID Connect/i.test(setupDoc)
+    && /Authentication → Providers/i.test(setupDoc) && /LinkedIn \(OIDC\)/i.test(setupDoc)
+    && /how to verify/i.test(setupDoc) && /SMTP/i.test(setupDoc) && /App Password/i.test(setupDoc);
+  check('v2.7.2 oauth: OAUTH-SETUP-STEPS.md has exact callback URI, Google + LinkedIn + Supabase steps, verify steps, SMTP note', setupOk,
+    setupOk ? 'callback URI x1 + both consoles + Supabase Providers + verify + SMTP' : 'setup doc incomplete');
+  const oauthCssOk = /\.oauth-row\{/.test(CSS) && /\.oauth-btn\{/.test(CSS) && /\.oauth-btn:disabled\{opacity:\.6\}/.test(CSS)
+    && /\.oauth-or\{/.test(CSS) && !/\.oauth-[^{]*\{[^}]*animation:/.test(CSS);
+  check('v2.7.2 oauth: .oauth-row/.oauth-btn/.oauth-or styles present, no animation on OAuth UI (calm-motion rule)', oauthCssOk, 'style.css oauth classes');
+  const oauthNoRegress = /let sbProbeDone=false/.test(APP) && /if\(!sbProbeDone\) return false/.test(APP)
+    && /emailRedirectTo:\s*dir/.test(CLIENT) && /NO_FILE_TOOLS\s*=\s*new Set\(\[.*'qr'.*'hindifont'.*'handwrite'.*\]\)/.test(APP)
+    && /disabled=\(left===0\)\|\|dlBusy/.test(APP) && /function limitMsg\(\)/.test(APP)
+    && JSON.parse(fs.readFileSync('/home/hatch/workspace/tools-ka-pitara/config.json', 'utf8')).freePerDay === 3;
+  check('v2.7.2 no-regress: fail-closed gate + v2.6.4 confirm redirect + QR/handwrite no-file + limit disable + 3/day intact', oauthNoRegress,
+    'sbProbeDone/emailRedirectTo/NO_FILE_TOOLS/limit/config');
+
   console.log('\n' + results.filter(r => r.ok).length + '/' + results.length + ' node tests passed');
   fs.writeFileSync('/tmp/tkp-test/node-results.json', JSON.stringify(results, null, 2));
 })().catch(e => { console.error('HARNESS ERROR', e); process.exit(1); });

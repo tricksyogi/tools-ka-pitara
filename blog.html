@@ -125,6 +125,12 @@
     <h2>Login / Create account</h2>
     <p class="muted" id="loginBenefit" data-i18n="loginBenefit">Free — takes 30 seconds. Your 3 free downloads and favourites stay saved on this device.</p>
     <p class="muted" style="font-size:12px" id="loginFileNote" data-i18n="fileNote">Any file you upload is never saved with us — it is deleted after use.</p>
+    <div class="oauth-row">
+      <button class="btn oauth-btn" id="googleLoginBtn" type="button"><span class="oauth-mark oauth-g">G</span> <span data-i18n="oauthGoogle">Continue with Google</span></button>
+      <button class="btn oauth-btn" id="linkedinLoginBtn" type="button"><span class="oauth-mark oauth-in">in</span> <span data-i18n="oauthLinkedIn">Continue with LinkedIn</span></button>
+    </div>
+    <p class="oauth-or"><span data-i18n="oauthOr">or</span></p>
+    <p class="muted oauth-note" id="oauthNote" data-i18n="oauthNote">Google and LinkedIn login are being connected — if a button says login is still being connected, please use email login for now.</p>
     <input id="loginName" placeholder="Your name">
     <input id="loginEmail" placeholder="Email" type="email" autocomplete="email">
     <input id="loginPass" placeholder="Password (min 6 characters)" type="password" autocomplete="current-password">
