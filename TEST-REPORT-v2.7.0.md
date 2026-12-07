@@ -318,4 +318,5 @@ PARTIAL, 2 FAIL.**
   served `index.html` confirms the OCR fixes in place: `value="eng"
   selected` present (1×), `autoRotate` absent (0×), `ocrRotNote`
   present (1×), "1s can misread" warning present (1×).
-- **Push 3 (this report, SHA filled):** (to be filled after push)
+- **Push 3 (report with push-2 SHA + live verification) SHA:**
+  `31a9d22d9758d4a5e2abdd4f8b815982a817f619`
