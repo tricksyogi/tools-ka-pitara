@@ -2,7 +2,9 @@
 
 - **Repo:** tricksyogi/tools-ka-pitara, branch `main`
 - **Base commit (pre-change, verified):** `6e89091e9a20427df50312083ad6e3890a976552` (v2.6.4)
-- **New commit SHA:** (filled after push — see §9)
+- **New commit SHA:** `98282f4aeca2529c8a16a1de29d0685dea458036`
+  — https://github.com/tricksyogi/tools-ka-pitara/commit/98282f4aeca2529c8a16a1de29d0685dea458036
+  (single snapshot commit with all 12 files; sync record updated)
 - **Live URL:** https://tricksyogi.github.io/tools-ka-pitara/
 - **Date:** 2026-12-07 (IST)
 - **Pre-change verification:** all 10 tracked files byte-matched the live raw GitHub copies
@@ -171,11 +173,16 @@
 
 ## §7 Files changed
 
-`app.js` (117,348 → 141,227 B), `style.css`, `index.html`,
-`pdf-tools.html`, `photo-tools.html`, `exam-india.html`, `blog.html`,
-`myspace.html`, `README.md`, `tests/test-node.cjs` (17 → 39 checks),
-`tests/cdp-v270.mjs` (new, 39 checks). `config.json`, `admin.html`,
-`supabase/`, `extension/` untouched.
+`app.js` (117,348 → 141,227 B at push 1 → 143,412 B with the OCR
+addendum), `style.css`, `index.html`, `pdf-tools.html`,
+`photo-tools.html`, `exam-india.html`, `blog.html`, `myspace.html`,
+`README.md`, `tests/test-node.cjs` (17 → 39 checks at push 1 → 47 with
+the OCR addendum), `tests/cdp-v270.mjs` (new, 39 checks at push 1 → 44
+with the OCR addendum), `tests/ocr-digit-test/` (new: ground-truth
+images, generator, digit-test script + results JSON),
+`TEST-REPORT-OCR-10.md` (landed after push 1, included untouched in
+commit 2). `config.json`, `admin.html`, `supabase/`, `extension/`
+untouched.
 
 ## §8 What was NOT done / open items
 
@@ -185,12 +192,118 @@
   Friends fall back to the English card description (the full 6-language
   coverage applies to the privacy line, How It Works, search placeholder
   and result buttons). (3) `TEST-REPORT-OCR-10.md` (separate OCR tester
-  agent, still running at push time) was NOT created, touched or pushed —
-  it must land in its own commit afterwards.
+  agent) landed AFTER push 1 (`98282f4a`) — it was not in that commit,
+  and it rides untouched in commit 2 (see §9).
 
-## §9 Commit + live verification
+## §9 OCR addendum — TEST-REPORT-OCR-10 findings folded into v2.7.0
 
-- **New commit SHA:** (to be filled after push)
-- **Live verification (desktop + mobile, hard refresh):** (to be filled
-  after Pages deploy — same checklist as the headless suite, against
-  https://tricksyogi.github.io/tools-ka-pitara/)
+Source: `TEST-REPORT-OCR-10.md` (separate OCR tester agent; included
+untouched in commit 2). Live v2.6.4 verdict: **0/10 fully PASS, 8
+PARTIAL, 2 FAIL.**
+
+### 9.1 The digit-"1" defect — a FREE fix was found and shipped
+
+- The defect: printed numbers/dates systematically wrong — 12500→2500,
+  11000→000, 30/11/2026→30/7/2026, phone digit dropped (9/9 printed
+  files). A user copying an OCR'd amount/date gets a WRONG number.
+- Root cause tested, not guessed: ground-truth images recreated
+  (invoice, Hindi page, digits sheet — `tests/ocr-digit-test/`, PIL +
+  DejaVu / Noto Sans Devanagari) and recognised with the SAME engine the
+  site uses (tesseract.js v5) and the SAME traineddata files the site
+  loads (projectnaptha 4.0.0), raw AND with the site's exact
+  preprocessing applied.
+- Results (exact-token match): **eng-only — invoice 8/8, digits 12/12,
+  Hindi page 2/3 (numbers right, Hindi words unreadable); hin+eng —
+  invoice 1/8, digits 3/12, Hindi page 0/3**, reproducing the live bug
+  exactly (12500→2500, 11000→000, 30/11/2026→30/7/2026,
+  01/12/2026→0/2/2026). Raw == preprocessed in every cell, so the
+  contrast boost is exonerated; the hin+eng language pair is the cause
+  (Hindi traineddata confuses Latin "1" with Devanagari "१").
+- Fix shipped: OCR now **defaults to English-only** on all 5 workbench
+  pages (`value="eng" selected`; `runOcr` fallback also `'eng'`). The
+  language selector stays — Hindi users can still pick Hindi + English
+  for Hindi words, with a plain warning under the selector: "Hindi text
+  on the page? Use Hindi + English — but check every number/date before
+  copying (1s can misread)."
+- Honest residual: no single language setting reads Hindi words AND
+  Latin digits perfectly. The UI now says so; the Tool Helper has a
+  dedicated numbers answer (ask about wrong numbers/digits → English-
+  only fix + Open OCR link).
+
+### 9.2 Handwriting — no free fix, stated plainly
+
+- Tester's finding: the owner's own notebook photo fails completely,
+  as-is AND rotated upright. No free fix exists (needs a paid cloud
+  handwriting engine; owner won't pay).
+- Shipped: **"handwriting does not work"** (not "does not work
+  reliably" / "may be low") in the OCR workbench note, OCR input hint,
+  How It Works notes in all 6 languages, the helper handwriting answer,
+  README OCR bullet + known limits, and the static How It Works
+  fallback text in `index.html`.
+
+### 9.3 Rotated page (10°) + dead "Auto-detect rotation" checkbox
+
+- A 10° tilt fails OCR. Tesseract's orientation detection only handles
+  90° multiples, so wiring the checkbox to it would NOT fix the
+  reported failure. The checkbox was a no-op (variable read, never
+  used). Decision: **REMOVE the checkbox** from all 5 workbench pages
+  + the dead read in `runOcr`, rather than ship a control that
+  pretends to fix tilt. Manual rotate buttons (90°/180°/0°) already
+  work and stay.
+- The rotate button's blocking `alert()` is replaced with an inline
+  `#ocrRotNote` line ("Rotation set to 90° — press Process to OCR the
+  rotated image.") — no popup, no test-run timeout. Other pre-existing
+  alerts (limit, missing password, library-load errors) are v2.6.4
+  behaviour and were left alone.
+
+### 9.4 Scanned PDFs: page 1 only
+
+- Tester's finding: scanned PDFs read page 1 only; the UI didn't say
+  so. The OCR workbench note now states "Scanned PDFs: only page 1 is
+  read."
+
+### 9.5 What remains honestly unfixed
+
+- **Handwriting OCR: will not work** (no free fix; paid cloud engine
+  needed — owner declined).
+- **10° tilted pages: will still fail** (orientation detection can't
+  see small tilts; manual rotate is the workaround — straighten the
+  photo first).
+- **Hindi words + Latin digits in one pass:** no single language
+  setting does both perfectly (eng = digits right, Hindi words
+  unreadable; hin+eng = Hindi words right, digits wrong). A two-pass
+  merge (eng for digits + hin+eng for words) is a possible future
+  improvement, not built in this round.
+- Test artefacts note: the tester's original T01–T10 files were lost
+  when `/tmp` was wiped by a runtime restart; the digit test was
+  re-run on recreated ground-truth images with the same content
+  (invoice INV-2026-77881, 30/11/2026, 11000/1300/12500, 98765 43210;
+  Hindi page; digits sheet) — committed under `tests/ocr-digit-test/`
+  with the generator script and results JSON.
+
+### 9.6 Tests for the OCR addendum
+
+- Node suite §20 (8 new checks, 39→47): no `#autoRotate` anywhere;
+  rotate uses the inline note, no rotate `alert()`; eng default +
+  warning on all 5 pages; OCR note (printed-only + page-1 + numbers);
+  How It Works notes all 6 langs; helper handwriting + numbers
+  answers; digit-test results JSON (eng 8/8+12/12, hin+eng 1/8+3/12,
+  raw==pre); README honesty. All PASS (47/47).
+- CDP v270 S13 (5 new checks, 39→44): OCR default eng + no
+  `#autoRotate` + `#ocrRotNote` present; workbench note wording;
+  rotate click sets the inline note and fires NO dialog; helper
+  numbers question → English-only fix + Open OCR link; How It Works
+  notes say "handwriting does not work" (no "reliably"). All PASS
+  (44/44 headless checks, desktop + 390px mobile; CDP v264 regression
+  also re-run green against the new code — see §10).
+
+## §10 Commit + live verification
+
+- **Push 1 (v2.7.0 base) SHA:** `98282f4aeca2529c8a16a1de29d0685dea458036`
+  — live-verified after deploy (all 8 served files byte-matched local
+  v2.7.0; live site HTTP 200). `TEST-REPORT-OCR-10.md` had NOT landed
+  yet at that point, so it is not in this commit.
+- **Push 2 (OCR addendum) SHA:** (to be filled after push)
+- **Live verification of push 2 (desktop + mobile, hard refresh):** (to
+  be filled after Pages deploy — same checklist as the headless suite,
+  against https://tricksyogi.github.io/tools-ka-pitara/)

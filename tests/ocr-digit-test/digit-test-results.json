@@ -1,0 +1,110 @@
+{
+  "inv-en.png|eng": {
+    "found": "8/8",
+    "missing": [],
+    "text": "TOOLS KA PITARA - OCR TEST Invoice No: INV-2026-77881 Date: 30/11/2026 Item 1: 49 Seater Bus - Rs 11000 Item 2: Water Bottle - Rs 1300 Grand Total: Rs 12500 Payment due: 01/12/2026 Reference code: PITARA-EN-24680 Phone: 98765 43210 The quick brown fox jumps over the lazy dog. "
+  },
+  "inv-en.png|hin+eng": {
+    "found": "1/8",
+    "missing": [
+      "INV-2026-77881",
+      "30/11/2026",
+      "11000",
+      "1300",
+      "12500",
+      "01/12/2026",
+      "98765 43210"
+    ],
+    "text": "TOOLS KA PITARA - OCR TEST Invoice No: ॥११५४-2026-7788 Date: 30/l/2026 Item l: 49 Seater Bus - Rs 000 Item 2: Water Bottle - Rs 300 Grand Total: Rs 2500 Payment due: 0/2/2026 Reference code: PITARA-EN-24680 Phone: 98765 43270 The quick brown fox jumps over the lazy dog. "
+  },
+  "page-hi.png|eng": {
+    "found": "2/3",
+    "missing": [
+      "PITARA-HI-13579"
+    ],
+    "text": "99 od, Tah fuer Fel I: T9F 12500 f&=ten: 30/11/2026 Teof Tver: 000000-00-13579 Tg Yeh TET 48 § "
+  },
+  "page-hi.png|hin+eng": {
+    "found": "0/3",
+    "missing": [
+      "12500",
+      "30/11/2026",
+      "PITARA-HI-13579"
+    ],
+    "text": "सब टूल्स, एक पिटारा कुल राशि: रुपये 2500 दिनांक: 30/7/2026 संदर्भ संख्या: 000000-00-43579 यह एक परीक्षण पृष्ठ है "
+  },
+  "digits.png|eng": {
+    "found": "12/12",
+    "missing": [],
+    "text": "12500 11000 1300 7500 30800 30/11/2026 01/12/2026 INV-2026-12345 98765 43210 10 20 30 and a total of 60 PAGE 1 OF 3 "
+  },
+  "digits.png|hin+eng": {
+    "found": "3/12",
+    "missing": [
+      "12500",
+      "11000",
+      "1300",
+      "30/11/2026",
+      "01/12/2026",
+      "INV-2026-12345",
+      "98765 43210",
+      "10",
+      "PAGE 1"
+    ],
+    "text": "2500 000 300 7500 30800 3उ0/7/2026 0/2/2026 [ि/-2026-2345 98765 4320 0 20 30 and a total of 60 PAGE ] OF 3 "
+  },
+  "inv-en-pre.png|eng": {
+    "found": "8/8",
+    "missing": [],
+    "text": "TOOLS KA PITARA - OCR TEST Invoice No: INV-2026-77881 Date: 30/11/2026 Item 1: 49 Seater Bus - Rs 11000 Item 2: Water Bottle - Rs 1300 Grand Total: Rs 12500 Payment due: 01/12/2026 Reference code: PITARA-EN-24680 Phone: 98765 43210 The quick brown fox jumps over the lazy dog. "
+  },
+  "inv-en-pre.png|hin+eng": {
+    "found": "1/8",
+    "missing": [
+      "INV-2026-77881",
+      "30/11/2026",
+      "11000",
+      "1300",
+      "12500",
+      "01/12/2026",
+      "98765 43210"
+    ],
+    "text": "TOOLS KA PITARA - OCR TEST Invoice No: ॥११५४-2026-7788 Date: 30/l/2026 Item l: 49 Seater Bus - Rs 000 Item 2: Water Bottle - Rs 300 Grand Total: Rs 2500 Payment due: 0./2/2026 Reference code: PITARA-EN-24680 Phone: 98765 43270 The quick brown fox jumps over the lazy dog. "
+  },
+  "page-hi-pre.png|eng": {
+    "found": "2/3",
+    "missing": [
+      "PITARA-HI-13579"
+    ],
+    "text": "99 ed, Tah fuer Fel J: T9F 12500 f&aten: 30/11/2026 gegof Ter: 000000-00-13579 Ig Yeh TET 8 § "
+  },
+  "page-hi-pre.png|hin+eng": {
+    "found": "0/3",
+    "missing": [
+      "12500",
+      "30/11/2026",
+      "PITARA-HI-13579"
+    ],
+    "text": "सब टूल्स, एक पिटारा कुल राशि: रुपये 2500 दिनांक: 30/7/2026 संदर्भ संख्या: 000000-00-43579 यह एक परीक्षण पृष्ठ है "
+  },
+  "digits-pre.png|eng": {
+    "found": "12/12",
+    "missing": [],
+    "text": "12500 11000 1300 7500 30800 30/11/2026 01/12/2026 INV-2026-12345 98765 43210 10 20 30 and a total of 60 PAGE 1 OF 3 "
+  },
+  "digits-pre.png|hin+eng": {
+    "found": "3/12",
+    "missing": [
+      "12500",
+      "11000",
+      "1300",
+      "30/11/2026",
+      "01/12/2026",
+      "INV-2026-12345",
+      "98765 43210",
+      "10",
+      "PAGE 1"
+    ],
+    "text": "2500 000 300 7500 30800 3उ0/7/2026 0/2/2026 ि/-2026-2345 98765 43270 0 20 30 and a total of 60 PAGE ] OF 3 "
+  }
+}

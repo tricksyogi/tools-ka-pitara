@@ -130,7 +130,7 @@
     <li data-i18n="howStep2">2. Add your file and options, then press Process.</li>
     <li data-i18n="howStep3">3. Download your file — 3 free downloads a day, resets at midnight.</li>
   </ol>
-  <p class="muted" data-i18n="howNotes">Good to know: OCR reads printed text only — handwriting does not work reliably. Unlock needs the correct password — we never guess passwords. Office files convert to simplified text-based PDFs.</p>
+  <p class="muted" data-i18n="howNotes">Good to know: OCR reads printed text only — handwriting does not work. Numbers and dates can be misread in Hindi + English OCR mode — use English-only for number-heavy pages and always check before copying. Unlock needs the correct password — we never guess passwords. Office files convert to simplified text-based PDFs.</p>
 </section>
 
 <!-- Plans (v2.6.1, F5): single honest line BELOW the tools — Pro has no price yet, so no benefit cards. -->
@@ -156,8 +156,8 @@
   <div id="ocrExtra" class="hidden">
     <label>Text language
       <select id="ocrLang">
-        <option value="hin+eng" selected>Hindi + English (hin+eng)</option>
-        <option value="eng">English only</option>
+        <option value="hin+eng">Hindi + English (hin+eng)</option>
+        <option value="eng" selected>English only</option>
         <option value="hin">Hindi only</option>
         <option value="urd">Urdu</option>
         <option value="pan">Punjabi</option>
@@ -165,13 +165,14 @@
         <option value="pan+eng">Punjabi + English</option>
       </select>
     </label>
-    <label><input type="checkbox" id="autoRotate" checked> Auto-detect rotation</label>
+    <p class="muted">Hindi text on the page? Use Hindi + English — but check every number/date before copying (1s can misread).</p>
     <div class="rotate-row">
       <button class="btn small" data-rot="-90">⟲ 90°</button>
       <button class="btn small" data-rot="90">⟳ 90°</button>
       <button class="btn small" data-rot="180">180°</button>
       <button class="btn small" data-rot="0">0°</button>
     </div>
+    <p class="muted" id="ocrRotNote"></p>
     <p class="muted">Preview — check the text is upright, then press Process</p>
     <canvas id="ocrPreview" class="preview"></canvas>
   </div>

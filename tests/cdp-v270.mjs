@@ -338,6 +338,36 @@ check('S12 mobile 390px: helper panel fits the viewport', (await ev(`document.qu
   && (await ev(`document.querySelector('#aiPanel').getBoundingClientRect().right`)) <= 391, '');
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
 
+// --- S13: OCR addendum (TEST-REPORT-OCR-10) — default, dead control, rotate note, honesty ---
+await nav('index.html');
+await ev(`openTool('ocr');`);
+await sleep(400);
+check('S13 OCR: language defaults to English-only (the digit-safe mode), no dead auto-rotate checkbox',
+  (await ev(`document.querySelector('#ocrLang').value`)) === 'eng'
+  && (await ev(`!document.querySelector('#autoRotate')`)) === true
+  && (await ev(`!!document.querySelector('#ocrRotNote')`)) === true,
+  'ocrLang=' + String(await ev(`document.querySelector('#ocrLang').value`)));
+check('S13 OCR: workbench note states printed-only + numbers warning + scanned PDFs page 1 only',
+  String(await ev(`document.querySelector('#wbNote').textContent`)).includes('Printed text only')
+  && String(await ev(`document.querySelector('#wbNote').textContent`)).includes('only page 1 is read')
+  && String(await ev(`document.querySelector('#wbNote').textContent`)).includes('English-only mode reads them correctly'),
+  await ev(`document.querySelector('#wbNote').textContent.slice(0,120)`));
+const dialogsBefore = dialogs.length;
+await ev(`document.querySelector('#ocrExtra [data-rot="90"]').click();`);
+await sleep(300);
+check('S13 OCR: rotate button shows an inline note and fires NO dialog (old alert() is gone)',
+  String(await ev(`document.querySelector('#ocrRotNote').textContent`)).includes('Rotation set to 90°')
+  && dialogs.length === dialogsBefore, 'note=' + String(await ev(`document.querySelector('#ocrRotNote').textContent`)) + ' dialogs=' + dialogs.length);
+await ev(`document.querySelector('#aiFab').click();`);
+await ev(`document.querySelector('#aiInput').value='My OCR read 12500 as 2500, why are the numbers wrong?';document.querySelector('#aiAsk').click();`);
+await sleep(400);
+const numAns = String(await ev(`document.querySelector('#aiResults').textContent`));
+check('S13 OCR: helper numbers question -> English-only fix + Open OCR link', numAns.includes('English only') && numAns.includes('12500')
+  && (await ev(`!!document.querySelector('#aiResults [data-tool="ocr"]')`)) === true, numAns.slice(0, 140));
+check('S13 OCR: How It Works notes say handwriting does not work (no "reliably" hedge)',
+  String(await ev(`document.querySelector('#howto [data-i18n="howNotes"]').textContent`)).includes('handwriting does not work')
+  && !String(await ev(`document.querySelector('#howto [data-i18n="howNotes"]').textContent`)).includes('reliably'), '');
+
 check('no page JS exceptions during the whole run', consoleErrs.length === 0, consoleErrs.slice(0, 3).join(' | '));
 
 console.log('\n' + results.filter(r => r.ok).length + '/' + results.length + ' headless checks passed');

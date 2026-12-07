@@ -243,6 +243,54 @@ eval(helpers); // defines loadPdf, pdfText, textToPdf, stripMetadata, md5hex, rc
   check('v2.7.0 no-regress: free limit still 3/day, Pro prices still null in config', JSON.parse(fs.readFileSync('/home/hatch/workspace/tools-ka-pitara/config.json', 'utf8')).freePerDay === 3
     && JSON.parse(fs.readFileSync('/home/hatch/workspace/tools-ka-pitara/config.json', 'utf8')).plans.proMonthly.price === null, 'config.json freePerDay=3, proMonthly.price=null');
 
+  // 20. v2.7.0 OCR addendum (TEST-REPORT-OCR-10: 0/10 PASS on live v2.6.4)
+  const OCR_PAGES = ['index.html', 'pdf-tools.html', 'photo-tools.html', 'exam-india.html', 'myspace.html'];
+  const ocrHtml = {}; OCR_PAGES.forEach(f => ocrHtml[f] = fs.readFileSync('/home/hatch/workspace/tools-ka-pitara/' + f, 'utf8'));
+  const noAutoRot = OCR_PAGES.every(f => !ocrHtml[f].includes('id="autoRotate"')) && !APP.includes('autoRotate');
+  check('OCR fix: dead "Auto-detect rotation" checkbox removed from all 5 workbench pages + code', noAutoRot,
+    noAutoRot ? 'no #autoRotate anywhere' : '#autoRotate still present');
+  // The OCR report's complaint was the ROTATE button's blocking alert (it
+  // timed out a test run) — other pre-existing alerts (limit, missing
+  // password, library load) are v2.6.4 behaviour and out of scope here.
+  const noRotAlert = !APP.includes("alert('Rotation set to");
+  const rotNoteOk = OCR_PAGES.every(f => ocrHtml[f].includes('id="ocrRotNote"'))
+    && /\$\('#ocrRotNote'\)/.test(APP) && /Rotation set to '\+ocrRot\+'°/.test(APP);
+  check('OCR fix: rotate button uses inline #ocrRotNote, no blocking alert() on rotate', noRotAlert && rotNoteOk,
+    noRotAlert ? '5 pages + inline note' : 'rotate alert() still in app.js');
+  const engDefault = OCR_PAGES.every(f => ocrHtml[f].includes('value="eng" selected'))
+    && OCR_PAGES.every(f => !ocrHtml[f].includes('value="hin+eng" selected'))
+    && OCR_PAGES.every(f => ocrHtml[f].includes('1s can misread'));
+  const runOcrEng = /const lang=\$\('#ocrLang'\)\?\.value\|\|'eng'/.test(APP);
+  check('OCR fix: English-only is the OCR default on all 5 pages (hin+eng no longer selected) + numbers warning shown', engDefault && runOcrEng,
+    engDefault ? 'eng selected x5 + warning line' : 'default not eng');
+  const ocrNoteOk = /if\(id==='ocr'\)\{[^}]*Printed text only — handwriting will not work\. Numbers\/dates: English-only mode reads them correctly; Hindi \+ English mode can misread 1s — always check numbers before copying\. Scanned PDFs: only page 1 is read/.test(APP);
+  check('OCR honesty: workbench note states printed-only + numbers warning + scanned PDFs page 1 only', ocrNoteOk,
+    'openTool ocr note');
+  const howEn = /howNotes:'Good to know: OCR reads printed text only — handwriting does not work\. Numbers and dates can be misread in Hindi \+ English OCR mode/.test(APP);
+  const howAll = ['hi', 'hing', 'ur', 'pa', 'fr'].every(l => new RegExp('^' + l + ':\\{[^}]*howNotes:', 'm').test(i18nBlock));
+  check('OCR honesty: How It Works notes (all 6 langs) say handwriting does not work + numbers can misread', howEn && howAll,
+    'howNotes en + 6 langs');
+  const handAnsOk = ANSWERS270.some(a => /handwrit/.test(a.re.source) && a.en.includes('handwriting does not work')
+    && a.hing.includes('kaam nahi karta'));
+  const numAnsOk = ANSWERS270.some(a => /number|digit/.test(a.re.source) && a.en.includes('English only')
+    && a.en.includes('12500'));
+  check('OCR honesty: helper handwriting answer says "does not work"; helper has a numbers-misread answer (English-only fix)', handAnsOk && numAnsOk,
+    'AI_ANSWERS handwriting + numbers');
+  const digitRes = JSON.parse(fs.readFileSync('/home/hatch/workspace/tools-ka-pitara/tests/ocr-digit-test/digit-test-results.json', 'utf8'));
+  const engOk = digitRes['inv-en.png|eng'].found === '8/8' && digitRes['digits.png|eng'].found === '12/12'
+    && digitRes['inv-en-pre.png|eng'].found === '8/8' && digitRes['digits-pre.png|eng'].found === '12/12';
+  const hinBad = digitRes['inv-en.png|hin+eng'].found === '1/8' && digitRes['digits.png|hin+eng'].found === '3/12'
+    && digitRes['page-hi.png|hin+eng'].found === '0/3';
+  const preSame = digitRes['inv-en.png|hin+eng'].found === digitRes['inv-en-pre.png|hin+eng'].found
+    && digitRes['digits.png|hin+eng'].found === digitRes['digits-pre.png|hin+eng'].found;
+  check('OCR digit test (tests/ocr-digit-test): eng reads numbers/dates correctly (8/8 + 12/12); hin+eng reproduces the 1-drop bug (1/8 + 3/12); preprocessing exonerated (raw == pre)',
+    engOk && hinBad && preSame, 'eng 8/8+12/12, hin+eng 1/8+3/12, raw==pre');
+  const readmeOcr = fs.readFileSync('/home/hatch/workspace/tools-ka-pitara/README.md', 'utf8');
+  const readmeOk = !readmeOcr.includes('auto-rotate') && /default English only/.test(readmeOcr)
+    && /Handwriting will not work at all/.test(readmeOcr) && /12500→2500/.test(readmeOcr);
+  check('OCR honesty: README states English-only default, handwriting will not work at all, digits warning', readmeOk,
+    'README OCR bullet + known limits');
+
   console.log('\n' + results.filter(r => r.ok).length + '/' + results.length + ' node tests passed');
   fs.writeFileSync('/tmp/tkp-test/node-results.json', JSON.stringify(results, null, 2));
 })().catch(e => { console.error('HARNESS ERROR', e); process.exit(1); });
