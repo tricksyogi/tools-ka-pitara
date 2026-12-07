@@ -1,7 +1,11 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);transition:background .3s,color .3s}
 body[data-theme="dark"]{--bg:#0d1117;--surface:#161b22;--surface2:#1f2630;--text:#f0f0f0;--muted:#9aa4b2;--border:#2d333b;--accent:#f5a623;--accent2:#ffb347}
-body[data-theme="light"]{--bg:#fdfdfd;--surface:#fff;--surface2:#f1f3f5;--text:#111;--muted:#555;--border:#ddd;--accent:#d97c06;--accent2:#b96a00}
+body[data-theme="light"]{--bg:#fdfdfd;--surface:#fff;--surface2:#f1f3f5;--text:#111;--muted:#555;--border:#ddd;--accent:#a35c00;--accent2:#7a4500}
+/* v2.7.0 contrast: light accent darkened #d97c06 (3.02:1 as text) -> #a35c00
+   (5.05:1 as text on #fdfdfd). Dark button text fails on it (3.68:1), so
+   light-theme filled accent controls use WHITE text (5.25:1). */
+body[data-theme="light"] .btn.primary,body[data-theme="light"] .tab.active,body[data-theme="light"] .pagenav a.active,body[data-theme="light"] .login-themes .btn.active,body[data-theme="light"] .chip.active{color:#fff}
 body[data-theme="midnight"]{--bg:#060d1f;--surface:#0d1b3d;--surface2:#12244d;--text:#e8f0ff;--muted:#93a7d4;--border:#1e3a6e;--accent:#4da3ff;--accent2:#7cc0ff}
 body[data-theme="forest"]{--bg:#0b1a10;--surface:#122a1a;--surface2:#1a3a26;--text:#eaf5ec;--muted:#9dbfa6;--border:#244d33;--accent:#4caf50;--accent2:#81c784}
 body[data-theme="sunset"]{--bg:#1d0f14;--surface:#2c1720;--surface2:#3d2129;--text:#ffe9e4;--muted:#d8a49a;--border:#552c38;--accent:#ff7043;--accent2:#ffab91}
@@ -10,12 +14,12 @@ a{color:var(--accent)}
 .brand{display:flex;align-items:center;gap:10px}
 .brand h1{margin:0;font-size:22px}
 .tagline{margin:0;color:var(--muted);font-size:13px}
-.pitara{position:relative;width:52px;height:52px;cursor:pointer;animation:bob 3s ease-in-out infinite}
-.pitara-lid{font-size:40px;line-height:1;animation:openlid 4s ease-in-out infinite;transform-origin:bottom center}
-.pitara-tools{position:absolute;top:-6px;left:2px;font-size:12px;animation:floattools 4s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-@keyframes openlid{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-18deg)}80%{transform:rotate(0)}}
-@keyframes floattools{0%,60%,100%{transform:translateY(6px);opacity:0}70%{transform:translateY(-6px);opacity:1}85%{transform:translateY(-10px);opacity:0}}
+/* v2.7.0 CALM MOTION (owner spec supersedes "icons must keep moving"): the
+   pitara logo is static now — no bobbing lid, no floating tools. The only
+   motion left on cards is a single subtle hover lift (see .tool-card:hover). */
+.pitara{position:relative;width:52px;height:52px;cursor:pointer}
+.pitara-lid{font-size:40px;line-height:1}
+.pitara-tools{position:absolute;top:-6px;left:2px;font-size:12px}
 .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .free-ring{width:40px;height:40px;border-radius:50%;border:3px solid var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;background:var(--surface2)}
 select,input,textarea{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:15px}
@@ -35,16 +39,12 @@ select,input,textarea{background:var(--surface2);color:var(--text);border:1px so
 main{padding:8px 16px 30px;max-width:1100px;margin:auto}
 .section-title{font-size:19px;margin:22px 0 10px}
 .tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.tool-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 10px;text-align:center;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;animation:fadein .4s ease;position:relative}
-.tool-card:hover{transform:translateY(-6px) scale(1.04);border-color:var(--accent);box-shadow:0 10px 24px rgba(0,0,0,.35),0 0 0 2px var(--accent)}
-.tool-card .ic{font-size:30px;display:inline-block;animation:iconFloat 2.4s ease-in-out infinite}
-.tool-card:nth-child(3n+2) .ic{animation-delay:.4s}
-.tool-card:nth-child(3n+3) .ic{animation-delay:.8s}
-.tool-card:hover .ic{animation:iconPop .55s ease-in-out infinite}
-@keyframes iconPop{0%{transform:scale(1) rotate(0deg)}30%{transform:scale(1.35) rotate(-10deg) translateY(-4px)}60%{transform:scale(1.25) rotate(8deg)}100%{transform:scale(1.2) rotate(0deg)}}
-@keyframes iconFloat{0%,100%{transform:translateY(0) rotate(0deg) scale(1)}50%{transform:translateY(-7px) rotate(-5deg) scale(1.08)}}
-@keyframes iconWiggle{0%,100%{transform:scale(1) rotate(0deg)}25%{transform:scale(1.18) rotate(-8deg)}75%{transform:scale(1.18) rotate(8deg)}}
-@media (prefers-reduced-motion: reduce){.tool-card .ic,.pitara,.pitara-lid,.pitara-tools{animation:none!important}}
+/* v2.7.0 CALM MOTION: icons are static; hover is a subtle lift + border
+   highlight ONLY (no scale-up, no pop, no float, no wiggle). */
+.tool-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 10px;text-align:center;cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;animation:fadein .4s ease;position:relative}
+.tool-card:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 6px 16px rgba(0,0,0,.28)}
+.tool-card .ic{font-size:30px;display:inline-block}
+@media (prefers-reduced-motion: reduce){.tool-card,.tool-card:hover{transform:none!important;box-shadow:none!important;transition:none!important}.tool-card,.pitara,.pitara-lid,.pitara-tools,.banner-deco,.login-bg .blob,.login-bg .orb,.login-overlay,.login-card{animation:none!important}}
 .tool-card h3{margin:8px 0 4px;font-size:15px}
 .tool-card p{margin:0;font-size:12px;color:var(--muted)}
 .tool-card .fav{float:right;cursor:pointer}
@@ -117,31 +117,27 @@ footer{text-align:center;color:var(--muted);padding:24px 16px;font-size:14px}
 
 /* ---- v2.2: animated login — 3 moving themes, user picks (Pinterest 3D login idea) ---- */
 .login-overlay{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
-.login-overlay[data-logintheme="tilt"]{background:linear-gradient(120deg,#0d1117,#1a2340,#0d1117);background-size:300% 300%;animation:loginGradient 9s ease infinite}
-.login-overlay[data-logintheme="neon"]{background:linear-gradient(120deg,#12041f,#3b0764,#0e7490,#12041f);background-size:300% 300%;animation:loginGradient 7s ease infinite}
-.login-overlay[data-logintheme="pitara"]{background:linear-gradient(120deg,#e0d4fc,#fbc2eb,#ffd9a0,#e0d4fc);background-size:300% 300%;animation:loginGradient 11s ease infinite}
+/* v2.7.0 CALM MOTION: login gradients are static (was an infinite shift). */
+.login-overlay[data-logintheme="tilt"]{background:linear-gradient(120deg,#0d1117,#1a2340,#0d1117)}
+.login-overlay[data-logintheme="neon"]{background:linear-gradient(120deg,#12041f,#3b0764,#0e7490,#12041f)}
+.login-overlay[data-logintheme="pitara"]{background:linear-gradient(120deg,#e0d4fc,#fbc2eb,#ffd9a0,#e0d4fc)}
 .login-overlay[data-logintheme="pitara"] .login-card{color:#1e1b4b}.login-overlay[data-logintheme="pitara"] .muted{color:#555}
 .login-overlay[data-logintheme="pitara"] .login-card input{background:#fff;color:#1e1b4b;border-color:#e5d5f7}
-@keyframes loginGradient{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 .login-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.login-bg .blob{position:absolute;font-size:34px;opacity:.7;animation:blobFloat 6s ease-in-out infinite}
+.login-bg .blob{position:absolute;font-size:34px;opacity:.7}
 .login-bg .b1{top:12%;left:8%}.login-bg .b2{top:20%;right:10%;animation-delay:1s}.login-bg .b3{bottom:18%;left:14%;animation-delay:2s}.login-bg .b4{bottom:12%;right:8%;animation-delay:.5s}.login-bg .b5{top:55%;left:45%;animation-delay:1.5s;font-size:26px}
-@keyframes blobFloat{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-22px) rotate(8deg)}}
-.login-bg .orb{position:absolute;border-radius:50%;filter:blur(2px);opacity:.5;animation:orbDrift 8s ease-in-out infinite}
+.login-bg .orb{position:absolute;border-radius:50%;filter:blur(2px);opacity:.5}
 .login-bg .o1{width:120px;height:120px;background:#f5a623;top:8%;right:22%}
 .login-bg .o2{width:80px;height:80px;background:#4da3ff;bottom:10%;left:20%;animation-delay:2s}
 .login-bg .o3{width:60px;height:60px;background:#4caf50;top:60%;right:30%;animation-delay:1s}
-@keyframes orbDrift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(24px,-18px) scale(1.15)}}
 .login-card{position:relative;z-index:2;width:min(430px,100%);background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5);transition:transform .15s ease;animation:cardIn .45s ease}
 @keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
 .login-overlay[data-logintheme="neon"] .login-card{background:rgba(22,27,34,.72);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.25);box-shadow:0 0 0 2px rgba(245,166,35,.35),0 20px 50px rgba(0,0,0,.5)}
-.login-overlay[data-logintheme="pitara"] .login-card{animation:cardIn .45s ease,pitaraBounce 3s ease-in-out 1s infinite}
-@keyframes pitaraBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.login-overlay[data-logintheme="pitara"] .login-card{animation:cardIn .45s ease}
 .login-card input{display:block;width:100%;margin:8px 0;border-radius:999px;padding:12px 16px}
 .login-card .btn.primary{background:linear-gradient(90deg,#ec4899,#8b5cf6);border:0;color:#fff}
-.login-bg .cube{display:none;position:absolute;font-size:64px;top:16%;left:12%;animation:cubeSpin 7s ease-in-out infinite}
+.login-bg .cube{display:none;position:absolute;font-size:64px;top:16%;left:12%}
 .login-overlay[data-logintheme="neon"] .login-bg .cube{display:block}
-@keyframes cubeSpin{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-26px) rotate(10deg)}}
 .login-close{position:absolute;top:10px;right:10px}
 .login-themes{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
 .login-themes .btn.active{background:var(--accent);color:#111;border-color:var(--accent);font-weight:700}
@@ -153,14 +149,16 @@ footer{text-align:center;color:var(--muted);padding:24px 16px;font-size:14px}
    Each new theme gets a slow animated hero gradient (CSS-only). */
 body[data-theme="royal"]{--bg:#150b26;--surface:#221238;--surface2:#2f1b4d;--text:#f3efff;--muted:#c3b3e0;--border:#3d2766;--accent:#c084fc;--accent2:#f0abfc}
 body[data-theme="ocean"]{--bg:#04211e;--surface:#0a2f2a;--surface2:#0f3d36;--text:#e6fffa;--muted:#8fc7bb;--border:#14524a;--accent:#2dd4bf;--accent2:#5eead4}
-body[data-theme="rose"]{--bg:#fff7f5;--surface:#ffffff;--surface2:#ffe9e6;--text:#3d1a1a;--muted:#8a5a54;--border:#f0c9c2;--accent:#e11d48;--accent2:#fb7185}
+body[data-theme="rose"]{--bg:#fff7f5;--surface:#ffffff;--surface2:#ffe9e6;--text:#3d1a1a;--muted:#8a5a54;--border:#f0c9c2;--accent:#d61a44;--accent2:#fb7185}
+/* v2.7.0 contrast: rose accent #e11d48 (4.45:1 as text) -> #d61a44 (4.86:1
+   as text on #fff7f5; white button text 5.13:1). */
 /* Rose uses a strong pink accent: dark button text on it fails contrast,
    so Rose buttons/tabs use white text (4.6:1 on #e11d48). */
 body[data-theme="rose"] .btn.primary,body[data-theme="rose"] .tab.active,body[data-theme="rose"] .login-themes .btn.active{color:#fff}
-body[data-theme="royal"] .hero{background:linear-gradient(120deg,rgba(192,132,252,.16),transparent,rgba(240,171,252,.14));background-size:200% 200%;animation:heroShift 14s ease infinite;border-radius:0 0 24px 24px}
-body[data-theme="ocean"] .hero{background:linear-gradient(120deg,rgba(45,212,191,.15),transparent,rgba(94,234,212,.13));background-size:200% 200%;animation:heroShift 14s ease infinite;border-radius:0 0 24px 24px}
-body[data-theme="rose"] .hero{background:linear-gradient(120deg,rgba(225,29,72,.10),transparent,rgba(251,113,133,.12));background-size:200% 200%;animation:heroShift 14s ease infinite;border-radius:0 0 24px 24px}
-@keyframes heroShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+/* v2.7.0 CALM MOTION: hero gradients are static tints (was a 14s shift). */
+body[data-theme="royal"] .hero{background:linear-gradient(120deg,rgba(192,132,252,.16),transparent,rgba(240,171,252,.14));border-radius:0 0 24px 24px}
+body[data-theme="ocean"] .hero{background:linear-gradient(120deg,rgba(45,212,191,.15),transparent,rgba(94,234,212,.13));border-radius:0 0 24px 24px}
+body[data-theme="rose"] .hero{background:linear-gradient(120deg,rgba(225,29,72,.10),transparent,rgba(251,113,133,.12));border-radius:0 0 24px 24px}
 body[data-theme="royal"] .pitara-lid{filter:drop-shadow(0 0 6px rgba(192,132,252,.8))}
 body[data-theme="ocean"] .pitara-lid{filter:drop-shadow(0 0 6px rgba(45,212,191,.8))}
 body[data-theme="rose"] .pitara-lid{filter:drop-shadow(0 0 6px rgba(225,29,72,.55))}
@@ -180,11 +178,11 @@ body[data-theme="rose"] .pagenav a.active{color:#fff}
 .banner-track.anim-prev .banner.active{animation:bannerInLeft .45s ease}
 @keyframes bannerInRight{from{opacity:0;transform:translateX(46px)}to{opacity:1;transform:none}}
 @keyframes bannerInLeft{from{opacity:0;transform:translateX(-46px)}to{opacity:1;transform:none}}
-.banner-deco{position:absolute;font-size:22px;opacity:.55;pointer-events:none;animation:decoFloat 3.2s ease-in-out infinite}
+/* v2.7.0 CALM MOTION: banner decorations are static (was a 3.2s float). */
+.banner-deco{position:absolute;font-size:22px;opacity:.55;pointer-events:none}
 .banner-deco.d1{top:10px;left:14px}
-.banner-deco.d2{bottom:12px;right:16px;animation-delay:.8s;font-size:19px}
-.banner-deco.d3{top:12px;right:52px;animation-delay:1.6s;font-size:16px}
-@keyframes decoFloat{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-9px) rotate(8deg)}}
+.banner-deco.d2{bottom:12px;right:16px;font-size:19px}
+.banner-deco.d3{top:12px;right:52px;font-size:16px}
 .banner-cta{position:relative;z-index:1}
 .banner-progress{height:4px;background:var(--surface2);border-radius:2px;overflow:hidden;margin-top:12px}
 .banner-progress i{display:block;height:100%;width:0;background:var(--accent);animation:bannerProg linear forwards}
@@ -202,3 +200,23 @@ body[data-theme="rose"] .pagenav a.active{color:#fff}
 .ext-help-pop ol{margin:0 0 10px;padding-left:20px;font-size:14px;line-height:1.5}
 .ext-help-pop li{margin:4px 0}
 .ext-row{display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap}
+
+/* ---- v2.7.0: search + chips, How It Works, helper answers, workbench polish ---- */
+.searchbar-wrap{max-width:1100px;margin:14px auto 0;padding:0 16px}
+#toolSearch{width:100%;padding:12px 14px;font-size:16px;border-radius:12px}
+.chip-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:20px;padding:8px 14px;font-size:14px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip.active{background:var(--accent);color:#111;border-color:var(--accent);font-weight:700}
+body[data-theme="rose"] .chip.active{color:#fff}
+#searchEmpty{text-align:center;margin:10px 0}
+.privacy-line{text-align:center;color:var(--muted);font-size:14px;max-width:640px;margin:10px auto 0}
+.howto{max-width:1100px;margin:8px auto 0;padding:0 16px 20px}
+.howto h2{font-size:19px;text-align:center}
+.howto>p{max-width:760px;margin:12px auto 0;text-align:center;line-height:1.6}
+.how-steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.how-steps li{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;font-size:14px;line-height:1.6}
+.ai-answer{border-left:3px solid var(--accent);background:var(--surface2);border-radius:8px;padding:10px;margin:8px 0}
+.ai-answer p{margin:0 0 8px;font-size:14px;line-height:1.6}
+#copyBtn,#tryAnotherBtn{margin-top:8px}
+@media (prefers-reduced-motion: reduce){.tool-card{animation:none!important}.banner,.banner-track.anim-next .banner.active,.banner-track.anim-prev .banner.active{animation:none!important}}

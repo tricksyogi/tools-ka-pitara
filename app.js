@@ -19,12 +19,12 @@ function pdfLibMissing(){ return !PDFDocument||!pdfjsLib; }
 /* Language codes: en/hi/hing/ur/pa are real languages. 'fr' is NOT French —
    it is the Friends (dost-style Hinglish) voice, reusing the 'fr' slot. */
 const I18N={
-en:{tagline:'All tools, one pitara — free, fast, private',login:'Login',gatePrefix:'Please login first — ',loginBenefit:'Free — takes 30 seconds. Your 3 free downloads and favourites stay saved on this device.',fileNote:'Any file you upload is never saved with us — it is deleted after use.',freeline:'3 free downloads every day. Resets at midnight.',hero:'All your PDF and photo work, in one place — without uploading',herosub:'Your files never leave your device. Merge, compress, OCR, form photos — all in your browser.',start:'See tools ↓',extnote:'Free manual install, no Web Store fee.',mostused:'Most used',pdftools:'PDF Tools',phototools:'Photo Tools',indiaspecial:'Exam & India Special',moretools:'More Tools',drop:'Tap to choose a file, or drop it here',exthelpTitle:'How to install the extension?',exthelpClose:'Close'},
-hi:{tagline:'सब टूल्स, एक पिटारा — फ्री, तेज़, प्राइवेट',login:'लॉगिन',gatePrefix:'Pehle login karo — ',loginBenefit:'फ्री है — सिर्फ 30 सेकंड लगते हैं। आपके 3 फ्री डाउनलोड और favourites इसी डिवाइस पर सेव रहेंगे।',fileNote:'Aap jo bhi file upload karte ho, wo hamare paas save nahi rehti — use ke baad delete ho jati hai.',freeline:'रोज़ 3 फ्री डाउनलोड। रात 12 बजे रीसेट।',hero:'PDF और फोटो के सारे काम, एक जगह — बिना अपलोड के',herosub:'फाइलें आपके डिवाइस से कभी बाहर नहीं जातीं। Merge, compress, OCR, form photo — सब ब्राउज़र में।',start:'टूल्स देखो ↓',extnote:'फ्री मैनुअल इंस्टॉल, कोई Web Store फीस नहीं।',mostused:'सबसे ज़्यादा इस्तेमाल होने वाले',pdftools:'PDF टूल्स',phototools:'फोटो टूल्स',indiaspecial:'एग्ज़ाम और इंडिया स्पेशल',moretools:'और टूल्स',drop:'फाइल चुनने के लिए टैप करें, या यहाँ छोड़ें',exthelpTitle:'Extension kaise install karein?',exthelpClose:'Band karo'},
-hing:{tagline:'Sab tools, ek pitara — free, fast, private',login:'Login',gatePrefix:'Pehle login kar bhai — ',loginBenefit:'Free hai — sirf 30 second lagte hain. Aapke 3 free downloads aur favourites isi device par save rahenge.',fileNote:'Jo bhi file upload karoge, wo hamare paas save nahi rehti — use ke baad delete ho jati hai.',freeline:'Roz 3 free download. Raat 12 baje reset.',hero:'PDF aur Photo ke saare kaam, ek jagah — bina upload ke',herosub:'Files aapke device se kabhi bahar nahi jaati. Merge, compress, OCR, form photo — sab browser me.',start:'Tools dekho ↓',extnote:'Free manual install, no Web Store fee.',mostused:'Sabse zyada use hone wale',pdftools:'PDF Tools',phototools:'Photo Tools',indiaspecial:'Exam & India Special',moretools:'More Tools',drop:'Tap to choose a file, or drop it here',exthelpTitle:'Extension kaise install karein?',exthelpClose:'Band karo'},
-ur:{tagline:'سب ٹولز، ایک پٹارا — مفت، تیز، پرائیویٹ',login:'لاگ ان',gatePrefix:'پہلے لاگ ان کریں — ',loginBenefit:'مفت ہے — صرف 30 سیکنڈ لگتے ہیں۔ آپ کے 3 مفت ڈاؤن لوڈ اور پسندیدہ اسی ڈیوائس پر محفوظ رہیں گے۔',fileNote:'آپ جو بھی فائل اپ لوڈ کرتے ہیں، وہ ہمارے پاس محفوظ نہیں رہتی — استعمال کے بعد ڈیلیٹ ہو جاتی ہے۔',freeline:'روز 3 مفت ڈاؤن لوڈ۔ رات 12 بجے ری سیٹ۔',hero:'PDF اور فوٹو کے سارے کام، ایک جگہ — بغیر اپ لوڈ کے',herosub:'فائلیں آپ کے ڈیوائس سے کبھی باہر نہیں جاتیں۔ Merge, compress, OCR, form photo — سب براؤزر میں۔',start:'ٹولز دیکھیں ↓',extnote:'مفت مینوئل انسٹال، کوئی Web Store فیس نہیں۔',mostused:'سب سے زیادہ استعمال ہونے والے',pdftools:'PDF ٹولز',phototools:'فوٹو ٹولز',indiaspecial:'امتحان اور انڈیا اسپیشل',moretools:'مزید ٹولز',drop:'فائل منتخب کرنے کے لیے ٹیپ کریں',exthelpTitle:'Extension kaise install karen?',exthelpClose:'Band karen'},
-pa:{tagline:'ਸਭ ਟੂਲ, ਇੱਕ ਪਿਟਾਰਾ — ਫ੍ਰੀ, ਤੇਜ਼, ਪ੍ਰਾਈਵੇਟ',login:'ਲੌਗਿਨ',gatePrefix:'ਪਹਿਲਾਂ ਲੌਗਿਨ ਕਰੋ — ',loginBenefit:'ਮੁਫ਼ਤ ਹੈ — ਸਿਰਫ਼ 30 ਸਕਿੰਟ ਲੱਗਦੇ ਹਨ। ਤੁਹਾਡੇ 3 ਮੁਫ਼ਤ ਡਾਊਨਲੋਡ ਅਤੇ favourites ਇਸੇ ਡਿਵਾਈਸ ’ਤੇ ਸੇਵ ਰਹਿਣਗੇ।',fileNote:'ਤੁਸੀਂ ਜੋ ਵੀ ਫ਼ਾਈਲ ਅੱਪਲੋਡ ਕਰਦੇ ਹੋ, ਉਹ ਸਾਡੇ ਕੋਲ ਸੇਵ ਨਹੀਂ ਰਹਿੰਦੀ — ਵਰਤੋਂ ਤੋਂ ਬਾਅਦ ਡਿਲੀਟ ਹੋ ਜਾਂਦੀ ਹੈ।',freeline:'ਰੋਜ਼ 3 ਮੁਫ਼ਤ ਡਾਊਨਲੋਡ। ਰਾਤ 12 ਵਜੇ ਰੀਸੈਟ।',hero:'PDF ਅਤੇ ਫੋਟੋ ਦੇ ਸਾਰੇ ਕੰਮ, ਇੱਕ ਜਗ੍ਹਾ — ਬਿਨਾਂ ਅਪਲੋਡ ਦੇ',herosub:'ਫਾਈਲਾਂ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਤੋਂ ਕਦੇ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦੀਆਂ। Merge, compress, OCR, form photo — ਸਭ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ।',start:'ਟੂਲ ਵੇਖੋ ↓',extnote:'ਫ੍ਰੀ ਮੈਨੂਅਲ ਇੰਸਟਾਲ, ਕੋਈ Web Store ਫੀਸ ਨਹੀਂ।',mostused:'ਸਭ ਤੋਂ ਵੱਧ ਵਰਤੇ ਜਾਣ ਵਾਲੇ',pdftools:'PDF ਟੂਲ',phototools:'ਫੋਟੋ ਟੂਲ',indiaspecial:'ਇਮਤਿਹਾਨ ਅਤੇ ਇੰਡੀਆ ਸਪੈਸ਼ਲ',moretools:'ਹੋਰ ਟੂਲ',drop:'ਫਾਈਲ ਚੁਣਨ ਲਈ ਟੈਪ ਕਰੋ',exthelpTitle:'Extension kivein install kariye?',exthelpClose:'Band karo'},
-fr:{tagline:'Sab tools, ek pitara — free, fast, private, dost!',login:'Login',gatePrefix:'Pehle login kar bhai — ',loginBenefit:'Free hai, dost — sirf 30 second. Tere 3 free downloads aur favourites isi device par save rahenge.',fileNote:'Dost, jo bhi file upload karoge wo hamare paas save nahi rehti — kaam ho jaate hi delete ho jati hai. Bilkul fikar mat karo!',freeline:'Roz 3 free download, dost. Raat 12 baje reset.',hero:'PDF aur photo ke saare kaam, ek jagah — bina upload ke, dost!',herosub:'Teri files device se bahar kabhi nahi jaati. Merge, compress, OCR, form photo — sab browser me.',start:'Tools dekho ↓',extnote:'Free manual install, dost — koi Web Store fee nahi.',mostused:'Sabse zyada use hone wale',pdftools:'PDF Tools',phototools:'Photo Tools',indiaspecial:'Exam & India Special',moretools:'More Tools',drop:'File chunne ke liye tap karo, ya yahan chhod do',exthelpTitle:'Extension kaise install karein, dost?',exthelpClose:'Band karo'},
+en:{tagline:'All tools, one pitara — free, fast, private',login:'Login',gatePrefix:'Please login first — ',loginBenefit:'Free — takes 30 seconds. Your 3 free downloads and favourites stay saved on this device.',fileNote:'Any file you upload is never saved with us — it is deleted after use.',freeline:'3 free downloads every day. Resets at midnight.',hero:'All your PDF and photo work, in one place — without uploading',herosub:'Your files never leave your device. Merge, compress, OCR, form photos — all in your browser.',start:'See tools ↓',extnote:'Free manual install, no Web Store fee.',mostused:'Most used',privacyline:'Your files are never saved with us — deleted after use. Everything runs in your browser.',searchPh:'Search tools — try “pdf to word”, “passport”, “compress”, “qr”, “aadhaar”…',howTitle:'How it works — 3 simple steps',howStep1:'1. Pick a tool, or ask the 🤖 Tool Helper what you need.',howStep2:'2. Add your file and options, then press Process.',howStep3:'3. Download your file — 3 free downloads a day, resets at midnight.',howNotes:'Good to know: OCR reads printed text only — handwriting does not work reliably. Unlock needs the correct password — we never guess passwords. Office files convert to simplified text-based PDFs.',recentlyused:'Recently used',copyBtn:'📋 Copy text',copiedBtn:'✓ Copied!',tryAnother:'🔄 Try Another File',noResults:'No tool matches that search — try “merge”, “passport photo”, “compress” or “qr”.',pdftools:'PDF Tools',phototools:'Photo Tools',indiaspecial:'Exam & India Special',moretools:'More Tools',drop:'Tap to choose a file, or drop it here',exthelpTitle:'How to install the extension?',exthelpClose:'Close'},
+hi:{tagline:'सब टूल्स, एक पिटारा — फ्री, तेज़, प्राइवेट',login:'लॉगिन',gatePrefix:'Pehle login karo — ',loginBenefit:'फ्री है — सिर्फ 30 सेकंड लगते हैं। आपके 3 फ्री डाउनलोड और favourites इसी डिवाइस पर सेव रहेंगे।',fileNote:'Aap jo bhi file upload karte ho, wo hamare paas save nahi rehti — use ke baad delete ho jati hai.',freeline:'रोज़ 3 फ्री डाउनलोड। रात 12 बजे रीसेट।',hero:'PDF और फोटो के सारे काम, एक जगह — बिना अपलोड के',herosub:'फाइलें आपके डिवाइस से कभी बाहर नहीं जातीं। Merge, compress, OCR, form photo — सब ब्राउज़र में।',start:'टूल्स देखो ↓',extnote:'फ्री मैनुअल इंस्टॉल, कोई Web Store फीस नहीं।',mostused:'सबसे ज़्यादा इस्तेमाल होने वाले',privacyline:'Aapki file hamare paas kabhi save nahi hoti — use ke baad delete ho jati hai. Sab kuch aapke browser me hota hai.',searchPh:'Tool dhoondho — “pdf to word”, “passport”, “compress”, “qr”, “aadhaar” try karo…',howTitle:'Kaise kaam karta hai — 3 aasan steps',howStep1:'1. Tool chuno, ya 🤖 Tool Helper se poochho ki kya karna hai.',howStep2:'2. File aur options daalo, phir Process dabao.',howStep3:'3. File download karo — roz 3 free download, raat 12 baje reset.',howNotes:'Yaad rakho: OCR sirf printed text padhta hai — handwriting theek se nahi padhta. Unlock ke liye sahi password chahiye — hum password guess nahi karte. Office files simplified text-based PDF me convert hoti hain.',recentlyused:'Haal me use kiye gaye',copyBtn:'📋 Text copy karo',copiedBtn:'✓ Copy ho gaya!',tryAnother:'🔄 Dusri file try karo',noResults:'Is search se koi tool nahi mila — “merge”, “passport photo”, “compress” ya “qr” try karo.',pdftools:'PDF टूल्स',phototools:'फोटो टूल्स',indiaspecial:'एग्ज़ाम और इंडिया स्पेशल',moretools:'और टूल्स',drop:'फाइल चुनने के लिए टैप करें, या यहाँ छोड़ें',exthelpTitle:'Extension kaise install karein?',exthelpClose:'Band karo'},
+hing:{tagline:'Sab tools, ek pitara — free, fast, private',login:'Login',gatePrefix:'Pehle login kar bhai — ',loginBenefit:'Free hai — sirf 30 second lagte hain. Aapke 3 free downloads aur favourites isi device par save rahenge.',fileNote:'Jo bhi file upload karoge, wo hamare paas save nahi rehti — use ke baad delete ho jati hai.',freeline:'Roz 3 free download. Raat 12 baje reset.',hero:'PDF aur Photo ke saare kaam, ek jagah — bina upload ke',herosub:'Files aapke device se kabhi bahar nahi jaati. Merge, compress, OCR, form photo — sab browser me.',start:'Tools dekho ↓',extnote:'Free manual install, no Web Store fee.',mostused:'Sabse zyada use hone wale',privacyline:'Tumhari file hamare paas save nahi hoti — use ke baad delete ho jati hai. Sab kuch browser me hota hai.',searchPh:'Tool dhoondho — “pdf to word”, “passport”, “compress”, “qr”, “aadhaar” try karo…',howTitle:'Kaise kaam karta hai — 3 aasan steps',howStep1:'1. Tool chuno, ya 🤖 Tool Helper se poochho kya karna hai.',howStep2:'2. File aur options daalo, phir Process dabao.',howStep3:'3. File download karo — roz 3 free download, raat 12 baje reset.',howNotes:'Yaad rakho: OCR sirf printed text padhta hai — handwriting theek se nahi padhta. Unlock ke liye sahi password chahiye — hum password guess nahi karte. Office files simplified text-based PDF me convert hoti hain.',recentlyused:'Recently use kiye',copyBtn:'📋 Text copy karo',copiedBtn:'✓ Copy ho gaya!',tryAnother:'🔄 Dusri file try karo',noResults:'Is search se koi tool nahi mila — “merge”, “passport photo”, “compress” ya “qr” try karo.',pdftools:'PDF Tools',phototools:'Photo Tools',indiaspecial:'Exam & India Special',moretools:'More Tools',drop:'Tap to choose a file, or drop it here',exthelpTitle:'Extension kaise install karein?',exthelpClose:'Band karo'},
+ur:{tagline:'سب ٹولز، ایک پٹارا — مفت، تیز، پرائیویٹ',login:'لاگ ان',gatePrefix:'پہلے لاگ ان کریں — ',loginBenefit:'مفت ہے — صرف 30 سیکنڈ لگتے ہیں۔ آپ کے 3 مفت ڈاؤن لوڈ اور پسندیدہ اسی ڈیوائس پر محفوظ رہیں گے۔',fileNote:'آپ جو بھی فائل اپ لوڈ کرتے ہیں، وہ ہمارے پاس محفوظ نہیں رہتی — استعمال کے بعد ڈیلیٹ ہو جاتی ہے۔',freeline:'روز 3 مفت ڈاؤن لوڈ۔ رات 12 بجے ری سیٹ۔',hero:'PDF اور فوٹو کے سارے کام، ایک جگہ — بغیر اپ لوڈ کے',herosub:'فائلیں آپ کے ڈیوائس سے کبھی باہر نہیں جاتیں۔ Merge, compress, OCR, form photo — سب براؤزر میں۔',start:'ٹولز دیکھیں ↓',extnote:'مفت مینوئل انسٹال، کوئی Web Store فیس نہیں۔',mostused:'سب سے زیادہ استعمال ہونے والے',privacyline:'Aap ki file hamare paas kabhi save nahi hoti — istemal ke baad delete ho jati hai. Sab kuch aap ke browser mein hota hai.',searchPh:'Tool dhoondhen — “pdf to word”, “passport”, “compress”, “qr”, “aadhaar” try karen…',howTitle:'Ye kaise kaam karta hai — 3 aasan steps',howStep1:'1. Tool chunen, ya 🤖 Tool Helper se poochhen kya karna hai.',howStep2:'2. File aur options daalen, phir Process dabayen.',howStep3:'3. File download karen — roz 3 muft download, raat 12 baje reset.',howNotes:'Yaad rakhen: OCR sirf printed text padhta hai — handwriting theek se nahi padhta. Unlock ke liye sahi password chahiye — hum password guess nahi karte. Office files simplified text-based PDF mein convert hoti hain.',recentlyused:'Haal hi mein istemal kiye gaye',copyBtn:'📋 Text copy karen',copiedBtn:'✓ Copy ho gaya!',tryAnother:'🔄 Dusri file try karen',noResults:'Is search se koi tool nahi mila — “merge”, “passport photo”, “compress” ya “qr” try karen.',pdftools:'PDF ٹولز',phototools:'فوٹو ٹولز',indiaspecial:'امتحان اور انڈیا اسپیشل',moretools:'مزید ٹولز',drop:'فائل منتخب کرنے کے لیے ٹیپ کریں',exthelpTitle:'Extension kaise install karen?',exthelpClose:'Band karen'},
+pa:{tagline:'ਸਭ ਟੂਲ, ਇੱਕ ਪਿਟਾਰਾ — ਫ੍ਰੀ, ਤੇਜ਼, ਪ੍ਰਾਈਵੇਟ',login:'ਲੌਗਿਨ',gatePrefix:'ਪਹਿਲਾਂ ਲੌਗਿਨ ਕਰੋ — ',loginBenefit:'ਮੁਫ਼ਤ ਹੈ — ਸਿਰਫ਼ 30 ਸਕਿੰਟ ਲੱਗਦੇ ਹਨ। ਤੁਹਾਡੇ 3 ਮੁਫ਼ਤ ਡਾਊਨਲੋਡ ਅਤੇ favourites ਇਸੇ ਡਿਵਾਈਸ ’ਤੇ ਸੇਵ ਰਹਿਣਗੇ।',fileNote:'ਤੁਸੀਂ ਜੋ ਵੀ ਫ਼ਾਈਲ ਅੱਪਲੋਡ ਕਰਦੇ ਹੋ, ਉਹ ਸਾਡੇ ਕੋਲ ਸੇਵ ਨਹੀਂ ਰਹਿੰਦੀ — ਵਰਤੋਂ ਤੋਂ ਬਾਅਦ ਡਿਲੀਟ ਹੋ ਜਾਂਦੀ ਹੈ।',freeline:'ਰੋਜ਼ 3 ਮੁਫ਼ਤ ਡਾਊਨਲੋਡ। ਰਾਤ 12 ਵਜੇ ਰੀਸੈਟ।',hero:'PDF ਅਤੇ ਫੋਟੋ ਦੇ ਸਾਰੇ ਕੰਮ, ਇੱਕ ਜਗ੍ਹਾ — ਬਿਨਾਂ ਅਪਲੋਡ ਦੇ',herosub:'ਫਾਈਲਾਂ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਤੋਂ ਕਦੇ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦੀਆਂ। Merge, compress, OCR, form photo — ਸਭ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ।',start:'ਟੂਲ ਵੇਖੋ ↓',extnote:'ਫ੍ਰੀ ਮੈਨੂਅਲ ਇੰਸਟਾਲ, ਕੋਈ Web Store ਫੀਸ ਨਹੀਂ।',mostused:'ਸਭ ਤੋਂ ਵੱਧ ਵਰਤੇ ਜਾਣ ਵਾਲੇ',privacyline:'Tuhadi file sade kol kade save nahi hundi — varton ton baad delete ho jandi hai. Sab kujh tuhade browser vich hunda hai.',searchPh:'Tool labho — “pdf to word”, “passport”, “compress”, “qr”, “aadhaar” try karo…',howTitle:'Eh kivein kamm karda hai — 3 sokhe steps',howStep1:'1. Tool chuno, jaan 🤖 Tool Helper ton puchho ki karna hai.',howStep2:'2. File ate options pao, phir Process dabao.',howStep3:'3. File download karo — roz 3 muft download, raat 12 baje reset.',howNotes:'Yaad rakho: OCR sirf printed text padhda hai — handwriting theek tarah nahi padhda. Unlock layi sahi password chahida hai — assi password guess nahi karde. Office files simplified text-based PDF vich convert hundiyan han.',recentlyused:'Haal vich varte gaye',copyBtn:'📋 Text copy karo',copiedBtn:'✓ Copy ho gaya!',tryAnother:'🔄 Hor file try karo',noResults:'Is search naal koi tool nahi milya — “merge”, “passport photo”, “compress” jaan “qr” try karo.',pdftools:'PDF ਟੂਲ',phototools:'ਫੋਟੋ ਟੂਲ',indiaspecial:'ਇਮਤਿਹਾਨ ਅਤੇ ਇੰਡੀਆ ਸਪੈਸ਼ਲ',moretools:'ਹੋਰ ਟੂਲ',drop:'ਫਾਈਲ ਚੁਣਨ ਲਈ ਟੈਪ ਕਰੋ',exthelpTitle:'Extension kivein install kariye?',exthelpClose:'Band karo'},
+fr:{tagline:'Sab tools, ek pitara — free, fast, private, dost!',login:'Login',gatePrefix:'Pehle login kar bhai — ',loginBenefit:'Free hai, dost — sirf 30 second. Tere 3 free downloads aur favourites isi device par save rahenge.',fileNote:'Dost, jo bhi file upload karoge wo hamare paas save nahi rehti — kaam ho jaate hi delete ho jati hai. Bilkul fikar mat karo!',freeline:'Roz 3 free download, dost. Raat 12 baje reset.',hero:'PDF aur photo ke saare kaam, ek jagah — bina upload ke, dost!',herosub:'Teri files device se bahar kabhi nahi jaati. Merge, compress, OCR, form photo — sab browser me.',start:'Tools dekho ↓',extnote:'Free manual install, dost — koi Web Store fee nahi.',mostused:'Sabse zyada use hone wale',pdftools:'PDF Tools',phototools:'Photo Tools',indiaspecial:'Exam & India Special',moretools:'More Tools',drop:'File chunne ke liye tap karo, ya yahan chhod do',privacyline:'Dost, teri file hamare paas save nahi hoti — kaam hote hi delete ho jati hai. Sab kuch browser me hota hai.',searchPh:'Tool dhoondh, dost — “pdf to word”, “passport”, “compress”, “qr”, “aadhaar” try kar…',howTitle:'Kaise kaam karta hai, dost — 3 aasan steps',howStep1:'1. Tool chun, dost, ya 🤖 Tool Helper se poochh kya karna hai.',howStep2:'2. File aur options daal, phir Process daba, dost.',howStep3:'3. File download kar, dost — roz 3 free download, raat 12 baje reset.',howNotes:'Yaad rakh, dost: OCR sirf printed text padhta hai — handwriting theek se nahi padhta. Unlock ke liye sahi password chahiye — hum password guess nahi karte. Office files simplified text-based PDF me convert hoti hain.',recentlyused:'Abhi-abhi use kiye, dost',copyBtn:'📋 Text copy kar, dost',copiedBtn:'✓ Copy ho gaya, dost!',tryAnother:'🔄 Dusri file try kar, dost',noResults:'Is search se koi tool nahi mila, dost — “merge”, “passport photo”, “compress” ya “qr” try kar.',exthelpTitle:'Extension kaise install karein, dost?',exthelpClose:'Band karo'},
 };
 const FREELINE={en:n=>n+' free downloads every day. Resets at midnight.',
 hi:n=>'रोज़ '+n+' फ्री डाउनलोड। रात 12 बजे रीसेट।',
@@ -58,7 +58,11 @@ function renderExtHelp(){
 }
 function applyLang(l){const d=I18N[l]||I18N.en;const htmlLang={en:'en',hi:'hi',hing:'en',ur:'ur',pa:'pa',fr:'en'}[l]||'en';document.documentElement.lang=htmlLang;document.documentElement.dir=l==='ur'?'rtl':'ltr';$$('[data-i18n]').forEach(e=>{const k=e.dataset.i18n;const v=d[k]||I18N.en[k];if(v)e.textContent=v;});
   const fl=document.querySelector('[data-i18n=freeline]');if(fl)fl.textContent=freelineText(l);
-  localStorage.setItem('tkp-lang',l);renderFree();renderExtHelp(); /* keeps footer/extnote on CONFIG.freePerDay after a language switch */}
+  localStorage.setItem('tkp-lang',l);renderFree();renderExtHelp(); /* keeps footer/extnote on CONFIG.freePerDay after a language switch */
+  renderGrids(); /* v2.7.0: card descriptions follow the language (DESC_I18N) */
+  const ts=$('#toolSearch');if(ts)ts.placeholder=(d.searchPh||I18N.en.searchPh);
+  const cb=$('#copyBtn');if(cb&&!cb.classList.contains('hidden'))cb.textContent=(d.copyBtn||I18N.en.copyBtn);
+  const tb=$('#tryAnotherBtn');if(tb)tb.textContent=(d.tryAnother||I18N.en.tryAnother);}
 function applyTheme(t){document.body.dataset.theme=t;localStorage.setItem('tkp-theme',t);}
 
 /* ---------- site config: plans / prices / banners live in config.json ----------
@@ -339,8 +343,8 @@ const TOOLS=[
 {id:'watermark',ic:'💧',cat:'pdf',name:'Watermark PDF',desc:'Add text watermark'},
 {id:'pdftophoto',ic:'🖼️',cat:'pdf',name:'PDF to Photo',desc:'Pages → JPG/PNG images'},
 {id:'pdftext',ic:'📝',cat:'pdf',name:'PDF to Text',desc:'Extract text from PDF'},
-{id:'pdfword',ic:'📘',cat:'pdf',name:'PDF to Word',desc:'PDF text → .doc file'},
-{id:'pdfexcel',ic:'📊',cat:'pdf',name:'PDF to Excel',desc:'PDF text → .xlsx / .csv'},
+{id:'pdfword',ic:'📘',cat:'pdf',name:'PDF to Word',desc:'PDF text → .doc (text only, no layout)'},
+{id:'pdfexcel',ic:'📊',cat:'pdf',name:'PDF to Excel',desc:'PDF text → .xlsx / .csv (text only)'},
 {id:'ocr',ic:'🔍',cat:'pdf',most:1,name:'OCR — Photo/PDF to Text',desc:'Scanned PDF & photo to text, Hindi + English'},
 {id:'protect',ic:'🔒',cat:'pdf',name:'Password Protect PDF',desc:'Lock PDF with a password'},
 {id:'unlock',ic:'🔓',cat:'pdf',name:'Unlock PDF',desc:'Unlock with the correct password only'},
@@ -348,7 +352,7 @@ const TOOLS=[
 {id:'redact',ic:'⬛',cat:'pdf',name:'Aadhaar Masking / Redact',desc:'Hide Aadhaar no. & sensitive text'},
 {id:'removemeta',ic:'🧹',cat:'pdf',name:'Remove Metadata',desc:'Remove ALL metadata incl. dates'},
 {id:'delpages',ic:'🗑️',cat:'pdf',name:'Delete / Reorder Pages',desc:'Remove or reorder PDF pages'},
-{id:'pdfeditor',ic:'🖊️',cat:'pdf',name:'PDF Editor',desc:'Edit text, highlight, add pages'},
+{id:'pdfeditor',ic:'🖊️',cat:'pdf',name:'PDF Editor',desc:'Annotate, white-out, highlight, add pages'},
 {id:'photopdf',ic:'📷',cat:'photo',most:1,name:'Photo to PDF',desc:'Images → one PDF'},
 {id:'scan',ic:'📠',cat:'photo',name:'Scan to PDF',desc:'Photo → clean, straight, bright PDF'},
 {id:'photocompress',ic:'🖼️',cat:'photo',name:'Photo Compress',desc:'Smaller JPG/PNG, keep quality'},
@@ -360,10 +364,84 @@ const TOOLS=[
 {id:'examphoto',ic:'🎓',cat:'india',name:'Exam Photo & Signature',desc:'UPSC / SSC / PAN / Passport sizes'},
 {id:'hindifont',ic:'🔤',cat:'india',name:'Hindi Font Fix',desc:'Kruti Dev → Unicode Hindi'},
 {id:'qr',ic:'🔳',cat:'more',name:'QR Maker',desc:'Text / link / UPI → QR code'},
-{id:'officepdf',ic:'📎',cat:'more',name:'Word / Excel / PPT to PDF',desc:'Office files → PDF'},
+{id:'officepdf',ic:'📎',cat:'more',name:'Word / Excel / PPT to PDF',desc:'Office files → PDF (simplified, text-based)'},
 {id:'resume',ic:'💼',cat:'india',name:'Resume — RoastMyResume',desc:'Opens roastmyresume.site (new tab)'},
 ];
-function card(t){const d=document.createElement('div');d.className='tool-card';d.innerHTML=`<span class="fav" data-fav="${t.id}">${favs.has(t.id)?'★':'☆'}</span><div class="ic">${t.ic}</div><h3>${t.name}</h3><p>${t.desc}</p>`;d.onclick=e=>{if(e.target.dataset.fav){toggleFav(t.id);return;}openTool(t.id);};return d;}
+/* ---------- v2.7.0: plain-language card descriptions in Hindi + Hinglish ----------
+   Every tool card tells the user what it solves, in English (TOOLS[].desc)
+   and in Hindi/Hinglish below. Other languages fall back to the English desc. */
+const DESC_I18N={
+merge:{hi:'Kai PDFs ko ek PDF banao',hing:'Kai PDFs ko ek PDF banao'},
+compress:{hi:'PDF chota karo, pages wahi',hing:'PDF chhota karo, pages wahi'},
+exactkb:{hi:'PDF ko exact KB size me lao',hing:'PDF ko exact KB size me lao'},
+split:{hi:'Ek PDF ko kai pages me todo',hing:'Ek PDF ko kai pages me todo'},
+rotate:{hi:'PDF pages ko 90/180/270° ghumao',hing:'PDF pages ko ghumao 90/180/270°'},
+watermark:{hi:'PDF par apna text watermark lagao',hing:'PDF par text watermark lagao'},
+pdftophoto:{hi:'PDF pages ko JPG/PNG photo banao',hing:'PDF pages ko JPG/PNG photo banao'},
+pdftext:{hi:'PDF se text nikaalo',hing:'PDF se text nikaalo'},
+pdfword:{hi:'PDF ka text Word (.doc) me — sirf text, layout nahi',hing:'PDF ka text Word file me — sirf text, layout nahi'},
+pdfexcel:{hi:'PDF ka text Excel (.xlsx) me — sirf text',hing:'PDF ka text Excel me — sirf text'},
+ocr:{hi:'Scan/photo se text padho — Hindi + English, printed text',hing:'Scan/photo se text padho — Hindi + English, printed text'},
+protect:{hi:'PDF par password lagao',hing:'PDF par password lagao'},
+unlock:{hi:'Sahi password se PDF kholo',hing:'Sahi password se PDF kholo'},
+sign:{hi:'PDF par signature ya text likho',hing:'PDF par signature ya text likho'},
+redact:{hi:'Aadhaar number aur sensitive text chhupao',hing:'Aadhaar number aur sensitive text chhupao'},
+removemeta:{hi:'PDF se saara metadata (dates samet) hatao',hing:'PDF se saara metadata hatao'},
+delpages:{hi:'PDF ke pages hatao ya order badlo',hing:'PDF ke pages hatao ya order badlo'},
+pdfeditor:{hi:'Annotate, white-out, highlight, page jodo',hing:'Annotate, white-out, highlight karo'},
+photopdf:{hi:'Photos ko ek PDF banao',hing:'Photos ko ek PDF banao'},
+scan:{hi:'Photo ko saaf, seedha, bright PDF banao',hing:'Photo ko saaf seedha PDF banao'},
+photocompress:{hi:'Photo choti karo, quality bachao',hing:'Photo chhoti karo, quality bachao'},
+photoconvert:{hi:'Photo JPG ↔ PNG ↔ WebP me badlo',hing:'Photo JPG ↔ PNG ↔ WebP me badlo'},
+photoresize:{hi:'Photo ko px ya % me resize karo',hing:'Photo ko px ya % me resize karo'},
+enhancer:{hi:'Dull photo ko bright aur sharp karo',hing:'Dull photo ko bright aur sharp karo'},
+heic:{hi:'iPhone ki HEIC photo ko JPG banao',hing:'iPhone HEIC photo ko JPG banao'},
+formphoto:{hi:'Form ke liye exact px / cm / KB wali photo',hing:'Form ke liye exact px / cm / KB wali photo'},
+examphoto:{hi:'UPSC / SSC / PAN / Passport photo aur signature',hing:'UPSC / SSC / PAN / Passport photo aur signature'},
+hindifont:{hi:'Kruti Dev Hindi ko Unicode Hindi me badlo',hing:'Kruti Dev Hindi ko Unicode me badlo'},
+qr:{hi:'Text / link / UPI se QR code banao',hing:'Text / link / UPI se QR code banao'},
+officepdf:{hi:'Word / Excel / PPT ko PDF banao — simplified text-based',hing:'Word / Excel / PPT ko PDF banao — simplified text-based'},
+resume:{hi:'RoastMyResume khulta hai (naye tab me)',hing:'RoastMyResume khulta hai (naye tab me)'}
+};
+function descFor(t){const l=localStorage.getItem('tkp-lang')||'en';const m=DESC_I18N[t.id];if(m&&m[l])return m[l];return t.desc;}
+/* ---------- v2.7.0: instant search keywords (English + Hindi/Hinglish) ----------
+   Search matches tool name + desc + these keywords, so "passport", "aadhaar",
+   "pdf to word", "compress", "qr" and Hinglish words like "chhota" all find
+   the right tool. */
+const SEARCH_KEYS={
+merge:'merge join combine jodna jodo ek saath milana pdf combine',
+compress:'compress smaller shrink reduce chota chhota kam size pdf compress',
+exactkb:'exact kb target limit 200kb 100kb size kb me',
+split:'split separate divide alag todna tukde pdf split',
+rotate:'rotate sideways ulta seedha ghumana rotation pdf rotate',
+watermark:'watermark paani nishan confidential',
+pdftophoto:'pdf to photo pdf to image pdf to jpg pdf se photo tasveer',
+pdftext:'pdf to text pdf se text extract nikalna likha',
+pdfword:'pdf to word pdf word doc docx pdf se word',
+pdfexcel:'pdf to excel pdf excel spreadsheet sheet xlsx csv hisab',
+ocr:'ocr scan handwriting text photo image likha padhna hastlikhit photo se text',
+protect:'protect password lock band secure pdf lock pdf password',
+unlock:'unlock locked kholo password forgot password pdf unlock',
+sign:'sign signature hastakshar dastakhat pdf sign',
+redact:'redact aadhaar aadhar mask hide chhupana number aadhaar mask',
+removemeta:'metadata meta remove delete pdf metadata',
+delpages:'delete remove page reorder hatana pdf pages',
+pdfeditor:'edit editor highlight badlo change pdf edit annotate white out',
+photopdf:'photo to pdf photo pdf images to pdf tasveer pdf',
+scan:'scan scanner scan to pdf document scan',
+photocompress:'photo compress image compress smaller chota chhota photo chota',
+photoconvert:'photo convert jpg png webp convert badlo image convert',
+photoresize:'photo resize resize size px pixel chota bada photo size',
+enhancer:'enhancer enhance brighten bright dull saaf clear improve quality photo enhance',
+heic:'heic iphone apple heic to jpg iphone photo',
+formphoto:'passport photo form upsc ssc pan size form photo passport size photo kb',
+examphoto:'exam photo signature upsc ssc passport exam form photo sign',
+hindifont:'hindi font kruti krutidev unicode hindi font',
+qr:'qr upi code payment qr code upi qr',
+officepdf:'word excel ppt office docx xlsx word to pdf excel to pdf',
+resume:'resume cv naukri job roast resume banwana'
+};
+function card(t){const d=document.createElement('div');d.className='tool-card';d.innerHTML=`<span class="fav" data-fav="${t.id}">${favs.has(t.id)?'★':'☆'}</span><div class="ic">${t.ic}</div><h3>${t.name}</h3><p>${descFor(t)}</p>`;d.onclick=e=>{if(e.target.dataset.fav){toggleFav(t.id);return;}openTool(t.id);};return d;}
 function toggleFav(id){const adding=!favs.has(id);favs.has(id)?favs.delete(id):favs.add(id);if(adding)track('fav',id);localStorage.setItem('tkp-fav',JSON.stringify([...favs]));renderGrids();
   if(sbActive()){sbToggleFavourite(sbUser.id,id,adding).catch(()=>{});}}
 function renderGrids(){
@@ -377,7 +455,56 @@ function renderGrids(){
   const fe=$('#favEmpty');if(fe)fe.style.display=f.length?'none':'block';
   const fc=$('#favCount');if(fc)fc.textContent=f.length?'('+f.length+')':'';
   const r=recents.map(id=>TOOLS.find(t=>t.id===id)).filter(Boolean);put('#recentGrid',r);
+  const rs=$('#secRecent');if(rs)rs.classList.toggle('hidden',!recents.length); // v2.7.0: Recently Used row shows only when there is history
   renderForYou();
+}
+/* ---------- v2.7.0: instant search + category chips ----------
+   Search matches name + desc + SEARCH_KEYS, word by word, so multi-word
+   queries ("pdf to word", "passport photo kb") work. A search overrides the
+   tab filter and shows every section with a match; clearing it restores the
+   current tab view. Chips filter to one section on Home, and jump to the
+   right page from anywhere else — never a dead end. */
+function toolSearchText(t){return (t.name+' '+t.desc+' '+(SEARCH_KEYS[t.id]||'')).toLowerCase();}
+function unhideCards(){$$('#tools .tool-card.hidden').forEach(c=>c.classList.remove('hidden'));}
+function applySearch(q){
+  q=(q||'').trim().toLowerCase();
+  const empty=$('#searchEmpty');
+  if(!q){ if(empty)empty.classList.add('hidden'); unhideCards(); showTab(currentTab,true); return 0; }
+  const words=q.split(/\s+/);
+  let visible=0;
+  $$('#tools .tool-sec').forEach(sec=>{
+    let secVisible=0;
+    sec.querySelectorAll('.tool-card').forEach(c=>{
+      const h=c.querySelector('h3');
+      const t=h?TOOLS.find(x=>x.name===h.textContent):null;
+      const hay=t?toolSearchText(t):(c.textContent||'').toLowerCase();
+      const match=words.every(w=>hay.includes(w));
+      c.classList.toggle('hidden',!match);
+      if(match)secVisible++;
+    });
+    sec.classList.toggle('hidden',secVisible===0);
+    visible+=secVisible;
+  });
+  if(empty)empty.classList.toggle('hidden',visible!==0);
+  return visible;
+}
+const CHIP_PAGES={pdf:'pdf-tools.html',photo:'photo-tools.html',india:'exam-india.html',more:'index.html'};
+function applyChip(cat){
+  $$('.chip').forEach(c=>c.classList.toggle('active',c.dataset.chip===cat));
+  const s=$('#toolSearch');if(s)s.value='';
+  const empty=$('#searchEmpty');if(empty)empty.classList.add('hidden');
+  unhideCards(); /* a chip must also undo a previous search's per-card hiding */
+  const page=document.body.dataset.page||'home';
+  if(cat==='all'){if(page==='home'){showTab('all',true);}else{location.href='index.html';}return;}
+  if(page==='home'){
+    $$('#tools .tool-sec').forEach(sec=>{sec.classList.toggle('hidden',sec.dataset.cat!==cat);});
+    const map={pdf:'#secPdf',photo:'#secPhoto',india:'#secIndia',more:'#secMore'};
+    const el=$(map[cat]);if(el)el.scrollIntoView();
+    return;
+  }
+  const pageCat={pdf:'pdf',photo:'photo',exam:'india'}[page];
+  if(cat===pageCat){applySearch('');return;}
+  location.href=CHIP_PAGES[cat]||'index.html';
 }
 /* ---------- multi-page (v2.6): one app.js, separate .html per section ----------
    index.html = Home · pdf-tools.html = PDF · photo-tools.html = Photo ·
@@ -385,6 +512,43 @@ function renderGrids(){
    Each page renders only its own grids (renderGrids skips missing ones). */
 const TOOL_PAGES={pdf:'pdf-tools.html',photo:'photo-tools.html',india:'exam-india.html',more:'index.html'};
 function pageForTool(id){const t=TOOLS.find(x=>x.id===id);if(!t)return 'index.html';return TOOL_PAGES[t.cat]||'index.html';}
+/* ---------- v2.7.0: workbench input hints + accepted file types ----------
+   Every tool tells the user what file it takes before they choose one.
+   Text-driven tools (qr, hindifont) need no file at all — the drop zone is
+   hidden for them instead of showing dead file-drop clutter. */
+const WB_HINT={
+merge:{hint:'Choose 2 or more PDF files (.pdf). They merge in the order you pick them.',accept:'.pdf,application/pdf'},
+compress:{hint:'Choose one PDF file (.pdf).',accept:'.pdf,application/pdf'},
+exactkb:{hint:'Choose one PDF file (.pdf), then type your target size in KB.',accept:'.pdf,application/pdf'},
+split:{hint:'Choose one PDF file (.pdf).',accept:'.pdf,application/pdf'},
+rotate:{hint:'Choose one PDF file (.pdf).',accept:'.pdf,application/pdf'},
+watermark:{hint:'Choose one PDF file (.pdf).',accept:'.pdf,application/pdf'},
+pdftophoto:{hint:'Choose one PDF file (.pdf) — each page becomes a JPG/PNG image.',accept:'.pdf,application/pdf'},
+pdftext:{hint:'Choose one PDF file (.pdf) — its text is extracted.',accept:'.pdf,application/pdf'},
+pdfword:{hint:'Choose one PDF file (.pdf). Text is extracted into a .doc file — layout and images are not kept.',accept:'.pdf,application/pdf'},
+pdfexcel:{hint:'Choose one PDF file (.pdf). Text is extracted into a .xlsx file — tables and layout are not kept.',accept:'.pdf,application/pdf'},
+ocr:{hint:'Choose a photo or scanned PDF (JPG/PNG/PDF). Printed text only — handwriting does not work reliably.',accept:'image/*,.pdf,application/pdf'},
+protect:{hint:'Choose one PDF file (.pdf), then set a password.',accept:'.pdf,application/pdf'},
+unlock:{hint:'Choose a locked PDF file (.pdf). You need the correct password — we never guess passwords.',accept:'.pdf,application/pdf'},
+sign:{hint:'Choose one PDF file (.pdf).',accept:'.pdf,application/pdf'},
+redact:{hint:'Choose one PDF file (.pdf), then type the text or Aadhaar number to hide.',accept:'.pdf,application/pdf'},
+removemeta:{hint:'Choose one PDF file (.pdf).',accept:'.pdf,application/pdf'},
+delpages:{hint:'Choose one PDF file (.pdf).',accept:'.pdf,application/pdf'},
+pdfeditor:{hint:'Choose one PDF file (.pdf). Annotate on page 1 — for full permanent removal use Redact.',accept:'.pdf,application/pdf'},
+photopdf:{hint:'Choose one or more photos (JPG/PNG/WebP) — they become one PDF.',accept:'image/*'},
+scan:{hint:'Choose a photo of a document (JPG/PNG). It is cleaned, straightened and brightened into a PDF.',accept:'image/*'},
+photocompress:{hint:'Choose a photo (JPG/PNG/WebP).',accept:'image/*'},
+photoconvert:{hint:'Choose a photo (JPG/PNG/WebP).',accept:'image/*'},
+photoresize:{hint:'Choose a photo (JPG/PNG/WebP), then set width/height.',accept:'image/*'},
+enhancer:{hint:'Choose a dull photo (JPG/PNG/WebP) to brighten and sharpen.',accept:'image/*'},
+heic:{hint:'Choose an iPhone HEIC photo (.heic).',accept:'.heic,image/heic,image/*'},
+formphoto:{hint:'Choose your photo (JPG/PNG), pick the exam preset, and it is resized to the exact px and KB.',accept:'image/*'},
+examphoto:{hint:'Choose your photo or signature image (JPG/PNG), pick the preset.',accept:'image/*'},
+hindifont:{hint:'No file needed — paste Kruti Dev text below and press Process.',accept:''},
+qr:{hint:'No file needed — type text, a link or a UPI ID below and press Process.',accept:''},
+officepdf:{hint:'Choose a Word, Excel or PowerPoint file (.docx/.xlsx/.pptx). Simplified text-based conversion — complex formatting is not kept.',accept:'.docx,.xlsx,.pptx'},
+resume:{hint:'Opens roastmyresume.site in a new tab — no file needed here.',accept:''}
+};
 /* Tools that need pdf-lib / pdf.js — used for the CDN-failure warning. */
 const PDF_TOOLS=new Set(['merge','compress','exactkb','split','rotate','watermark','pdftophoto','pdftext','pdfword','pdfexcel','ocr','protect','unlock','sign','redact','removemeta','delpages','pdfeditor','photopdf','scan','officepdf']);
 function openTool(id){
@@ -403,9 +567,18 @@ function openTool(id){
   if(id==='pdfeditor'){note.classList.remove('hidden');note.textContent='Replace-text uses a white patch over the old line — old text remains under the patch. Use Redact for full removal.';}
   if(id==='unlock'){note.classList.remove('hidden');note.textContent='Correct password only. No password-cracking / brute-force feature.';}
   if(id==='protect'){note.classList.remove('hidden');note.textContent='Standard PDF encryption (40-bit RC4, PDF 1.4). Protected file opens in any PDF reader with the password.';}
+  if(id==='pdfword'){note.classList.remove('hidden');note.textContent='Text-based conversion: extracts the PDF text into a .doc file. Layout, tables and images are not preserved.';}
+  if(id==='pdfexcel'){note.classList.remove('hidden');note.textContent='Text-based conversion: extracts the PDF text into a .xlsx / .csv file. Tables and layout are not preserved.';}
+  if(id==='officepdf'){note.classList.remove('hidden');note.textContent='Simplified text-based conversion: the text comes through, complex formatting, tables and images are not preserved.';}
   /* v2.6.1 blank-guard: a PDF tool with a failed PDF CDN warns instead of
      crashing — photo tools that need no PDF library are unaffected. */
   if(pdfLibMissing()&&PDF_TOOLS.has(id)){note.classList.remove('hidden');note.textContent=(note.textContent?note.textContent+' ':'')+'⚠️ PDF library did not load (internet / CDN issue) — reload the page and try again.';}
+  /* v2.7.0: input hint + file-type guidance; hide the drop zone entirely for
+     text-driven tools (qr, hindifont) — no dead file-drop clutter. */
+  const wh=$('#wbHint');const hint=WB_HINT[id];
+  if(wh){if(hint&&hint.hint){wh.textContent=hint.hint;wh.classList.remove('hidden');}else{wh.textContent='';wh.classList.add('hidden');}}
+  const dz=$('#dropZone');if(dz)dz.classList.toggle('hidden',!!(currentTool&&NO_FILE_TOOLS.has(id)));
+  const fi=$('#fileInput');if(fi){if(hint&&hint.accept)fi.setAttribute('accept',hint.accept);else fi.removeAttribute('accept');}
   buildOptions(id);window.scrollTo(0,0);
 }
 function buildOptions(id){
@@ -441,6 +614,9 @@ function setResult(blob,name,text,imgUrl){
   $('#resultText').textContent=text||('Ready: '+name);
   const ta=$('#resultArea');if(text){ta.classList.remove('hidden');ta.value=text;}else ta.classList.add('hidden');
   const im=$('#resultImg');if(imgUrl){im.classList.remove('hidden');im.src=imgUrl;}else im.classList.add('hidden');
+  /* v2.7.0: Copy button shows only when there is text to copy (OCR / text
+     results); its label follows the current language. */
+  const cb=$('#copyBtn');if(cb){const hasText=!!(text&&String(text).trim());cb.classList.toggle('hidden',!hasText);const l=localStorage.getItem('tkp-lang')||'en';cb.textContent=((I18N[l]||I18N.en).copyBtn||'📋 Copy text');}
   $('#dlNote').textContent='Download uses 1 free (today: '+freeLeft()+' left).';
   renderFree(); // v2.6.4: refresh limit note + Download disabled state for this result
 }
@@ -477,6 +653,35 @@ async function downloadResult(){
     track('download',currentTool&&currentTool.id);useFree();
     const a=document.createElement('a');a.href=URL.createObjectURL(resultBlob);a.download=resultName;a.click();
   }finally{dlBusy=false;renderFree(); /* v2.6.4: renderFree() — not a blind re-enable — restores the button only if downloads remain */}
+}
+/* ---------- v2.7.0: Copy result text + Try Another File ----------
+   Copy uses the Clipboard API with a textarea+execCommand fallback (older
+   browsers / non-secure contexts). Try Another File resets the workbench
+   for a new file without leaving the tool. */
+async function copyResult(){
+  const ta=$('#resultArea');
+  const text=(ta&&!ta.classList.contains('hidden')&&ta.value)?ta.value:(resultText||'');
+  const btn=$('#copyBtn');
+  const l=localStorage.getItem('tkp-lang')||'en';const d=I18N[l]||I18N.en;
+  if(!text)return;
+  let ok=false;
+  try{await navigator.clipboard.writeText(text);ok=true;}
+  catch(e){
+    try{if(ta){ta.classList.remove('hidden');ta.focus();ta.select();ok=document.execCommand('copy');}}catch(e2){}
+  }
+  if(btn){btn.textContent=ok?(d.copiedBtn||'✓ Copied!'):(d.copyBtn||'📋 Copy text');
+    if(ok)setTimeout(()=>{btn.textContent=(d.copyBtn||'📋 Copy text');},2000);}
+}
+function resetWorkbench(){
+  files=[];resultBlob=null;resultText='';
+  const fi=$('#fileInput');if(fi)fi.value='';
+  const fl=$('#fileList');if(fl)fl.innerHTML='';
+  const r=$('#result');if(r)r.classList.add('hidden');
+  const p=$('#progress');if(p)p.classList.add('hidden');
+  const ta=$('#resultArea');if(ta)ta.value='';
+  renderFree();
+  const dz=$('#dropZone');if(dz&&!dz.classList.contains('hidden'))dz.scrollIntoView();
+  const o=$('#wbOptions');if(o)o.scrollIntoView();
 }
 function progress(p,t){$('#progress').classList.remove('hidden');$('#barFill').style.width=(p*100)+'%';$('#progText').textContent=t||'';}
 function doneProgress(){$('#progress').classList.add('hidden');}
@@ -1040,7 +1245,7 @@ function showView(v){
   const b=$('#viewBlog');if(b)b.classList.toggle('hidden',v!=='blog');
   const m=$('#viewMySpace');if(m)m.classList.toggle('hidden',v!=='myspace');
 }
-function showTab(tab){
+function showTab(tab,noScroll){
   currentTab=tab;
   $$('#tabBar .tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
   const blog=tab==='blog', space=tab==='myspace';
@@ -1059,7 +1264,7 @@ function showTab(tab){
     });
     if(tab==='fav'){const f=TOOLS.filter(t=>favs.has(t.id));if(!f.length){/* empty state text shows */}}
   }
-  window.scrollTo(0,0);
+  if(!noScroll)window.scrollTo(0,0);
 }
 /* ---------- banners: from config.json, fallback defaults ---------- */
 const DEFAULT_BANNERS=[
@@ -1110,7 +1315,28 @@ function renderBlog(){
 }
 function openBlog(i){const b=BLOGS[i];if(!b)return;$('#blogGrid').classList.add('hidden');const a=$('#blogArticle');a.classList.remove('hidden');$('#blogTitle').textContent=b.title;$('#blogTag').textContent=b.tag;$('#blogBody').innerHTML=b.body;a.scrollIntoView({behavior:'smooth'});}
 /* ---------- AI helper (offline keyword matching — no server, no API key) ---------- */
-const AI_CHIPS=['Merge PDFs','Passport photo','Compress a photo','Scan to text (OCR)','Make a QR code','Protect PDF with password'];
+/* v2.7.0 quick prompt chips (owner spec): tapping one fills the question
+   and answers it — wired in init() via renderAiResults(). */
+const AI_CHIPS=['PDF to Word','Passport / Exam photo KB','Merge or compress PDF','Make QR code','Safe & free?'];
+/* ---------- v2.7.0: honest capability answers (Tool Helper) ----------
+   These questions get a plain-words honest answer FIRST, plus a direct
+   clickable button that opens the closest working tool. Never claim
+   handwriting OCR, never claim password-cracking, never claim full Office
+   formatting. en = English, hing = Hindi/Hinglish/Friends voice. */
+const AI_ANSWERS=[
+{re:/handwrit|hastlikhit|हस्तलिखित|haath se likha|hand written/i,tool:'ocr',
+ en:'OCR reads printed text only — handwriting does not work reliably. Use a clear photo of printed text and it will read it.',
+ hing:'OCR sirf printed text padhta hai — handwriting theek se nahi padhta. Printed text ki saaf photo use karo, wo padh lega.'},
+{re:/crack|bina password|without password|bhool gaya password|forgot.*password|password.*bhool/i,tool:'unlock',
+ en:'We cannot crack or guess a password — Unlock works only with the correct password. If you forgot the password, the file cannot be opened here.',
+ hing:'Hum password crack ya guess nahi karte — Unlock sirf sahi password se khulta hai. Password bhool gaye to file yahan nahi khul payegi.'},
+{re:/format|layout|table|complex|design|formatting/i,tool:'officepdf',
+ en:'Office conversion here is simplified and text-based — complex formatting, tables and images are not preserved. The text comes through; the layout does not.',
+ hing:'Office conversion yahan simplified text-based hai — complex formatting, tables aur images save nahi rehte. Text aa jata hai, layout nahi.'},
+{re:/safe|free|surakshit|muft|paise|charge|cost|price/i,tool:'merge',
+ en:'Yes — free and safe: 3 free downloads a day, and your files are never saved with us — deleted after use. Everything runs in your browser.',
+ hing:'Haan — free aur safe hai: roz 3 free download, aur aapki file hamare paas save nahi hoti — use ke baad delete ho jati hai. Sab kuch browser me hota hai.'}
+];
 function aiSuggest(q){
   const toks=((q||'').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu)||[]).filter(w=>w.length>1);
   if(!toks.length)return [];
@@ -1165,8 +1391,16 @@ function aiSuggest(q){
 }
 function renderAiResults(q){
   const r=$('#aiResults');const hits=aiSuggest(q);
-  if(!hits.length){r.innerHTML='<p class="muted">I could not match that. Try words like “merge PDF”, “passport photo”, “compress photo” or “OCR”.</p>';return;}
-  r.innerHTML='<p><b>Best match for you:</b></p>'+hits.map((h,i)=>`<div class="ai-hit"><b>${i===0?'⭐ ':''}${h.t.ic} ${h.t.name}</b><p class="muted">${h.t.desc}</p><button class="btn small" data-tool="${h.t.id}">Open this tool →</button></div>`).join('');
+  /* v2.7.0: an honest answer (if the question matches one) sits ABOVE the
+     tool hits, with a direct clickable button that opens that exact tool. */
+  const lang=(localStorage.getItem('tkp-lang')||'en');
+  const useHing=(lang==='hi'||lang==='hing'||lang==='fr');
+  const ans=AI_ANSWERS.find(a=>a.re.test(q||''));
+  let html='';
+  if(ans){const t=TOOLS.find(x=>x.id===ans.tool);
+    html+=`<div class="ai-answer"><p>${useHing?ans.hing:ans.en}</p><button class="btn small ai-open" data-tool="${ans.tool}">Open ${t?t.name:ans.tool} →</button></div>`;}
+  if(!hits.length&&!ans){r.innerHTML='<p class="muted">I could not match that. Try words like “merge PDF”, “passport photo”, “compress photo” or “OCR”.</p>';return;}
+  r.innerHTML=html+(hits.length?'<p><b>Best match for you:</b></p>'+hits.map((h,i)=>`<div class="ai-hit"><b>${i===0?'⭐ ':''}${h.t.ic} ${h.t.name}</b><p class="muted">${descFor(h.t)}</p><button class="btn small" data-tool="${h.t.id}">Open this tool →</button></div>`).join(''):'');
   $$('#aiResults [data-tool]').forEach(b=>b.onclick=()=>{closeAi();openTool(b.dataset.tool);});
 }
 function closeAi(){$('#aiPanel').classList.add('hidden');}
@@ -1328,5 +1562,10 @@ async function init(){
   $$('#ocrExtra [data-rot]').forEach(b=>b.onclick=()=>{ocrRot=+b.dataset.rot;alert('Rotation set to '+ocrRot+'° — press Process to OCR the rotated image.');});
   click('#processBtn',processTool);
   click('#downloadBtn',downloadResult);
+  /* v2.7.0: instant search, category chips, Copy + Try Another File */
+  on('#toolSearch','input',e=>applySearch(e.target.value));
+  $$('.chip').forEach(c=>c.onclick=()=>applyChip(c.dataset.chip));
+  click('#copyBtn',copyResult);
+  click('#tryAnotherBtn',resetWorkbench);
 }
 document.addEventListener('DOMContentLoaded',init);

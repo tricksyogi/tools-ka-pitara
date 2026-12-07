@@ -75,6 +75,17 @@
 </section>
 </main>
 
+
+<button id="aiFab" title="Tool Helper — which tool do I need?">🤖 Tool Helper</button>
+<div id="aiPanel" class="hidden" role="dialog" aria-label="AI tool helper">
+  <div class="ai-head"><strong>🤖 Tool Helper</strong><button class="btn small" id="aiClose">✕</button></div>
+  <p class="muted">Tell me what you need to do — I'll suggest the exact tool.</p>
+  <div class="ai-chips" id="aiChips"></div>
+  <input id="aiInput" placeholder="e.g. I need a passport photo in 20 KB…">
+  <button class="btn primary" id="aiAsk">Suggest a tool</button>
+  <div id="aiResults"></div>
+</div>
+
 <div id="settingsModal" class="hidden modal-backdrop">
   <div class="modal">
     <div class="ai-head"><h3>⚙️ Settings — My Space</h3><button class="btn small" id="settingsClose">✕</button></div>
@@ -124,7 +135,7 @@
     <button class="btn small hidden" id="logoutBtn">Logout</button>
     <p id="loginMsg"></p>
     <div class="login-themes">
-      <span class="muted">Login look — pick your favourite (it keeps moving):</span>
+      <span class="muted">Login look — pick your favourite:</span>
       <button class="btn small" data-login-theme="tilt">🎲 3D Tilt</button>
       <button class="btn small" data-login-theme="neon">🌈 Neon Glass</button>
       <button class="btn small" data-login-theme="pitara">🧺 Pitara Pop</button>

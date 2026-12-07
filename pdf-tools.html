@@ -66,6 +66,19 @@
   <a href="myspace.html" data-nav="myspace">👤 My Space</a>
 </nav>
 
+<div class="searchbar-wrap">
+  <input id="toolSearch" type="search" placeholder="Search tools — try “pdf to word”, “passport”, “compress”, “qr”, “aadhaar”…" aria-label="Search tools">
+  <div class="chip-row" id="chipRow" role="group" aria-label="Filter tools">
+    <button class="chip active" data-chip="all">All Tools</button>
+    <button class="chip" data-chip="pdf">PDF</button>
+    <button class="chip" data-chip="photo">Photo &amp; Scan</button>
+    <button class="chip" data-chip="india">Exam &amp; India</button>
+    <button class="chip" data-chip="more">More</button>
+  </div>
+  <p class="muted hidden" id="searchEmpty" data-i18n="noResults">No tool matches that search — try “merge”, “passport photo”, “compress” or “qr”.</p>
+</div>
+
+
 <main id="tools">
   <section class="tool-sec" data-cat="pdf" id="secPdf"><h2 class="section-title">📄 <span data-i18n="pdftools">PDF Tools</span></h2><div class="tool-grid" id="pdfGrid">
     <!-- v2.6.2 static fallback: if app.js or a CDN fails entirely, these 4 cards still show. renderGrids() clears innerHTML first, so no duplicates when JS runs. -->
@@ -81,6 +94,7 @@
   <h2 id="wbTitle"></h2>
   <p id="wbDesc" class="muted"></p>
   <p id="wbNote" class="note hidden"></p>
+  <p id="wbHint" class="note hidden"></p>
   <div id="wbOptions"></div>
   <div class="drop" id="dropZone">
     <div class="cam">📷</div>
@@ -119,6 +133,8 @@
     <textarea id="resultArea" class="hidden" rows="10"></textarea>
     <img id="resultImg" class="hidden preview" alt="result preview">
     <br><button class="btn primary" id="downloadBtn">⬇ Download</button>
+    <button class="btn hidden" id="copyBtn">📋 Copy text</button>
+    <button class="btn" id="tryAnotherBtn">🔄 Try Another File</button>
     <p class="limit-note hidden" id="limitNote"></p>
     <p class="muted" id="dlNote"></p>
   </div>
@@ -185,7 +201,7 @@
     <button class="btn small hidden" id="logoutBtn">Logout</button>
     <p id="loginMsg"></p>
     <div class="login-themes">
-      <span class="muted">Login look — pick your favourite (it keeps moving):</span>
+      <span class="muted">Login look — pick your favourite:</span>
       <button class="btn small" data-login-theme="tilt">🎲 3D Tilt</button>
       <button class="btn small" data-login-theme="neon">🌈 Neon Glass</button>
       <button class="btn small" data-login-theme="pitara">🧺 Pitara Pop</button>

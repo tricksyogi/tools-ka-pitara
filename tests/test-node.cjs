@@ -108,6 +108,141 @@ eval(helpers); // defines loadPdf, pdfText, textToPdf, stripMetadata, md5hex, rc
     /sb\.auth\.signUp\(\{ email, password, options: \{ emailRedirectTo: dir \} \}\)/.test(CLIENT);
   check('v2.6.4 confirm: sbSignUp passes emailRedirectTo = page directory', redirectOk, 'signUp({ email, password, options: { emailRedirectTo: dir } })');
 
+  // 11. v2.7.0 — instant search: Hindi/Hinglish + multi-word queries find the right tool
+  const CSS = fs.readFileSync('/home/hatch/workspace/tools-ka-pitara/style.css', 'utf8');
+  const HTML = {};
+  for (const f of ['index.html', 'pdf-tools.html', 'photo-tools.html', 'exam-india.html', 'blog.html', 'myspace.html'])
+    HTML[f] = fs.readFileSync('/home/hatch/workspace/tools-ka-pitara/' + f, 'utf8');
+  function extractLiteral(src, startMarker, endMarker) {
+    const s = src.slice(src.indexOf(startMarker));
+    const lit = s.slice(0, s.indexOf(endMarker) + endMarker.length);
+    // wrap in parens: eval('{...}') would parse the brace as a block, not an object literal
+    return eval('(' + lit.replace(/^const \w+\s*=\s*/, '').replace(/;\s*$/, '') + ')');
+  }
+  const TOOLS270 = extractLiteral(APP, 'const TOOLS=[', '];');
+  const KEYS270 = extractLiteral(APP, 'const SEARCH_KEYS={', '};');
+  const DESC270 = extractLiteral(APP, 'const DESC_I18N={', '};');
+  const HINT270 = extractLiteral(APP, 'const WB_HINT={', '};');
+  const ANSWERS270 = extractLiteral(APP, 'const AI_ANSWERS=[', '];');
+  const search270 = q => TOOLS270.filter(t => {
+    const hay = (t.name + ' ' + t.desc + ' ' + (KEYS270[t.id] || '')).toLowerCase();
+    return q.toLowerCase().split(/\s+/).every(w => hay.includes(w));
+  }).map(t => t.id);
+  const searchCases = [
+    ['pdf to word', 'pdfword'], ['passport', 'formphoto'], ['compress', 'compress'],
+    ['qr', 'qr'], ['aadhaar', 'redact'], ['chhota', 'photocompress'],
+    ['passport photo kb', 'formphoto'], ['kruti dev', 'hindifont'],
+  ];
+  const searchOk = searchCases.every(([q, want]) => search270(q).includes(want));
+  check('v2.7.0 search: en + Hindi/Hinglish queries find the right tool', searchOk,
+    searchCases.map(([q, w]) => q + '->' + search270(q).slice(0, 3).join(',')).join(' | '));
+  const allHaveKeys = TOOLS270.every(t => (KEYS270[t.id] || '').length > 3);
+  check('v2.7.0 search: every tool has search keywords', allHaveKeys, TOOLS270.length + ' tools');
+  check('v2.7.0 search: clearing search / tapping a chip un-hides cards hidden by a previous search',
+    /function unhideCards\(\)\{/.test(APP) && /if\(!q\)\{[^}]*unhideCards\(\); showTab\(currentTab,true\)/.test(APP)
+    && /function applyChip\(cat\)\{[\s\S]*?unhideCards\(\);/.test(APP), 'unhideCards() in applySearch("") + applyChip');
+
+  // 12. v2.7.0 — Tool Helper: honest answers link to REAL tools; quick chips match a tool
+  const toolIds270 = new Set(TOOLS270.map(t => t.id));
+  const answersOk = ANSWERS270.length >= 4 && ANSWERS270.every(a => toolIds270.has(a.tool) && a.en && a.hing);
+  check('v2.7.0 helper: honest answers (handwriting / crack / formatting / safe) link to real tools', answersOk,
+    ANSWERS270.map(a => a.tool).join(','));
+  const chips270 = ['PDF to Word', 'Passport / Exam photo KB', 'Merge or compress PDF', 'Make QR code', 'Safe & free?'];
+  // chips feed the HELPER (aiSuggest = bag-of-words scoring, any token counts),
+  // not the search box (applySearch = every word must match) — so resolve
+  // them with OR matching here, mirroring aiSuggest.
+  const searchOr270 = q => TOOLS270.filter(t => {
+    const hay = (t.name + ' ' + t.desc + ' ' + (KEYS270[t.id] || '')).toLowerCase();
+    return q.toLowerCase().split(/\s+/).some(w => hay.includes(w));
+  }).map(t => t.id);
+  const chipsOk = chips270.every(c => APP.includes("'" + c + "'")) && searchOr270('pdf to word').includes('pdfword')
+    && searchOr270('passport exam photo kb').includes('formphoto') && searchOr270('qr code').includes('qr')
+    && searchOr270('merge compress pdf').includes('merge');
+  check('v2.7.0 helper: all 5 spec quick chips present and resolvable to a tool', chipsOk, chips270.join(' | '));
+  check('v2.7.0 helper: renderAiResults renders a direct Open-tool button for the answer', /class="ai-answer"[\s\S]*?data-tool="\$\{ans\.tool\}"/.test(APP) && /Open \$\{t\?t\.name:ans\.tool\} →/.test(APP), 'ai-answer block + Open <tool> button');
+
+  // 13. v2.7.0 — workbench: Copy (clipboard + fallback) + Try Another File, on all workbench pages
+  const wbPages = ['index.html', 'pdf-tools.html', 'photo-tools.html', 'exam-india.html', 'myspace.html'];
+  const wbHtmlOk = wbPages.every(f => HTML[f].includes('id="copyBtn"') && HTML[f].includes('id="tryAnotherBtn"') && HTML[f].includes('id="wbHint"'));
+  const copyOk = /navigator\.clipboard\.writeText\(text\)/.test(APP) && /document\.execCommand\('copy'\)/.test(APP)
+    && /cb\.classList\.toggle\('hidden',!hasText\)/.test(APP);
+  const tryOk = /function resetWorkbench\(\)\{[\s\S]*?files=\[\];resultBlob=null;resultText='';/.test(APP)
+    && /click\('#tryAnotherBtn',resetWorkbench\)/.test(APP) && /click\('#copyBtn',copyResult\)/.test(APP);
+  check('v2.7.0 workbench: Copy (clipboard + fallback) + Try Another File wired, on all 5 workbench pages', wbHtmlOk && copyOk && tryOk,
+    wbHtmlOk ? '5 pages + copyResult/resetWorkbench' : 'missing button/element somewhere');
+
+  // 14. v2.7.0 — themes: all 8 kept (incl. Sunset), spec's 7 present, contrast >= 4.5:1
+  function lum270(hex) {
+    hex = hex.replace('#', ''); if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
+    const v = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(x => x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4));
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+  }
+  function ratio270(a, b) { const x = lum270(a), y = lum270(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  const themes270 = {};
+  for (const m of CSS.matchAll(/body\[data-theme="(\w+)"\]\{--bg:(#[0-9a-f]+);--surface:(#[0-9a-f]+);--surface2:(#[0-9a-f]+);--text:(#[0-9a-f]+);--muted:(#[0-9a-f]+);--border:(#[0-9a-f]+);--accent:(#[0-9a-f]+);--accent2:(#[0-9a-f]+)\}/g))
+    themes270[m[1]] = { bg: m[2], surface: m[3], text: m[5], muted: m[6], accent: m[8] };
+  const themeNames = Object.keys(themes270);
+  const spec7 = ['dark', 'light', 'midnight', 'forest', 'royal', 'ocean', 'rose'];
+  const contrastOk = themeNames.every(t => ratio270(themes270[t].text, themes270[t].bg) >= 4.5
+    && ratio270(themes270[t].muted, themes270[t].bg) >= 4.5 && ratio270(themes270[t].accent, themes270[t].bg) >= 4.5);
+  check('v2.7.0 themes: 8 themes kept (Sunset retained), spec 7 present, text/muted/accent contrast >= 4.5:1',
+    themeNames.length === 8 && spec7.every(t => themeNames.includes(t)) && contrastOk,
+    themeNames.join(',') + ' | worst accent ' + Math.min(...themeNames.map(t => ratio270(themes270[t].accent, themes270[t].bg))).toFixed(2) + ':1');
+  const pickerOk = ['dark', 'light', 'midnight', 'forest', 'sunset', 'royal', 'ocean', 'rose']
+    .every(t => HTML['index.html'].includes('value="' + t + '"'));
+  check('v2.7.0 themes: picker lists all 8 themes', pickerOk, 'themeSel options');
+
+  // 15. v2.7.0 — calm motion: no continuous animation anywhere; reduced-motion kills hover lift
+  const cssNoComments = CSS.replace(/\/\*[\s\S]*?\*\//g, '');
+  const noInfinite = !/animation:[^;]*infinite/.test(cssNoComments) && !/infinite/.test(cssNoComments);
+  const noOldKeys = ['iconFloat', 'iconPop', 'iconWiggle', 'bob', 'openlid', 'floattools', 'blobFloat', 'orbDrift', 'cubeSpin', 'loginGradient', 'heroShift', 'pitaraBounce', 'decoFloat']
+    .every(k => !new RegExp('@keyframes ' + k + '\\b').test(cssNoComments) && !new RegExp('animation:[^;]*' + k).test(cssNoComments));
+  const reducedOk = /\.tool-card:hover\{transform:none!important/.test(cssNoComments);
+  check('v2.7.0 calm motion: no infinite animation, old float/wiggle/bob keyframes gone', noInfinite && noOldKeys,
+    noInfinite ? '0 infinite animations' : 'infinite animation remains');
+  check('v2.7.0 calm motion: prefers-reduced-motion kills hover lift', reducedOk, '.tool-card:hover{transform:none!important}');
+  check('v2.7.0 calm motion: hover is subtle lift + border only (no scale/pop)', /\.tool-card:hover\{transform:translateY\(-3px\);border-color:var\(--accent\)/.test(cssNoComments), 'translateY(-3px) + border-color');
+
+  // 16. v2.7.0 — privacy line in all 6 languages; every tool card has a description
+  const i18nBlock = APP.slice(APP.indexOf('const I18N={'), APP.indexOf('};', APP.indexOf('const I18N={')));
+  const privOk = ['en', 'hi', 'hing', 'ur', 'pa', 'fr'].every(l => new RegExp('^' + l + ':\\{[^}]*privacyline:', 'm').test(i18nBlock));
+  check('v2.7.0 privacy: file-deletion line in all 6 languages (I18N privacyline)', privOk && HTML['index.html'].includes('data-i18n="privacyline"'), 'privacyline x6 + hero line');
+  const descOk = TOOLS270.every(t => t.desc && t.desc.trim().length > 3)
+    && TOOLS270.every(t => DESC270[t.id] && DESC270[t.id].hi && DESC270[t.id].hing);
+  check('v2.7.0 cards: every tool has an English desc + Hindi/Hinglish desc', descOk, TOOLS270.length + ' tools x3');
+  const honestOk = /pdfword[\s\S]{0,120}text only/.test(APP) && /pdfexcel[\s\S]{0,120}text only/.test(APP)
+    && /officepdf[\s\S]{0,140}simplified/.test(APP) && /pdfeditor[\s\S]{0,120}white-out/.test(APP);
+  check('v2.7.0 honesty: PDF→Word/Excel + Office badges state text-only/simplified scope', honestOk, 'pdfword/pdfexcel/officepdf/pdfeditor descs');
+
+  // 17. v2.7.0 — workbench hints + drop zone hidden for text-driven tools
+  const hintOk = HINT270.qr && /No file needed/.test(HINT270.qr.hint) && HINT270.hindifont && /No file needed/.test(HINT270.hindifont.hint)
+    && TOOLS270.every(t => HINT270[t.id] && HINT270[t.id].hint);
+  const dropOk = /dz\.classList\.toggle\('hidden',!!\(currentTool&&NO_FILE_TOOLS\.has\(id\)\)\)/.test(APP);
+  check('v2.7.0 workbench: every tool has an input hint; QR + Hindi Font Fix hide the drop zone', hintOk && dropOk, 'WB_HINT x' + Object.keys(HINT270).length + ' + drop toggle');
+
+  // 18. v2.7.0 — structure: search + chips + sections + How It Works + helper on Blog
+  const structOk = ['index.html', 'pdf-tools.html', 'photo-tools.html', 'exam-india.html']
+    .every(f => HTML[f].includes('id="toolSearch"') && HTML[f].includes('data-chip="all"') && HTML[f].includes('data-chip="pdf"')
+      && HTML[f].includes('data-chip="photo"') && HTML[f].includes('data-chip="india"') && HTML[f].includes('data-chip="more"')
+      && HTML[f].includes('id="searchEmpty"'));
+  const sectionsOk = HTML['index.html'].includes('id="secPdf"') && HTML['index.html'].includes('id="secPhoto"')
+    && HTML['index.html'].includes('id="secIndia"') && HTML['index.html'].includes('id="secRecent"')
+    && HTML['index.html'].includes('id="howto"') && HTML['index.html'].includes('id="secMost"');
+  check('v2.7.0 structure: search + 5 chips + empty state on Home and all 3 tool pages', structOk, '4 pages');
+  check('v2.7.0 structure: Home has PDF / Photo / Exam & India / Recent sections + How It Works', sectionsOk, 'secPdf/secPhoto/secIndia/secRecent/howto');
+  check('v2.7.0 structure: Tool Helper panel exists on Blog too (was missing)', HTML['blog.html'].includes('id="aiFab"') && HTML['blog.html'].includes('id="aiPanel"'), 'blog.html aiFab/aiPanel');
+
+  // 19. v2.7.0 — must-not-regress: fail-closed login gate + v2.6.4 fixes still in place
+  const gateOk = /let sbProbeDone=false/.test(APP) && /if\(!sbProbeDone\) return false/.test(APP)
+    && /if\(sbProbeUnknown\) return false/.test(APP)
+    && /function requireLogin\(\)/.test(APP) && /if\(!requireLogin\(\)\)return;/.test(APP);
+  const v264Ok = /NO_FILE_TOOLS\s*=\s*new Set\(\[.*'qr'.*'hindifont'.*\]\)/.test(APP)
+    && /emailRedirectTo:\s*dir/.test(CLIENT) && /disabled=\(left===0\)\|\|dlBusy/.test(APP);
+  check('v2.7.0 no-regress: fail-closed login gate (sbProbeDone) + requireLogin on tool actions', gateOk, 'sbProbeDone/isLoggedIn/requireLogin');
+  check('v2.7.0 no-regress: v2.6.4 QR exemption + confirm redirect + limit disable still present', v264Ok, 'NO_FILE_TOOLS/emailRedirectTo/disabled');
+  check('v2.7.0 no-regress: free limit still 3/day, Pro prices still null in config', JSON.parse(fs.readFileSync('/home/hatch/workspace/tools-ka-pitara/config.json', 'utf8')).freePerDay === 3
+    && JSON.parse(fs.readFileSync('/home/hatch/workspace/tools-ka-pitara/config.json', 'utf8')).plans.proMonthly.price === null, 'config.json freePerDay=3, proMonthly.price=null');
+
   console.log('\n' + results.filter(r => r.ok).length + '/' + results.length + ' node tests passed');
   fs.writeFileSync('/tmp/tkp-test/node-results.json', JSON.stringify(results, null, 2));
 })().catch(e => { console.error('HARNESS ERROR', e); process.exit(1); });

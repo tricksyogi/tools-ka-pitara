@@ -79,6 +79,7 @@
 <section class="hero">
   <h2 data-i18n="hero">All your PDF and photo work, in one place — without uploading</h2>
   <p data-i18n="herosub">Your files never leave your device. Merge, compress, OCR, form photos — all in your browser.</p>
+  <p class="privacy-line" data-i18n="privacyline">Your files are never saved with us — deleted after use. Everything runs in your browser.</p>
   <div class="hero-cta">
     <a class="btn primary" href="#tools" data-i18n="start">See tools ↓</a>
     <button class="btn" id="heroLoginBtn">🔐 Login / Sign up</button>
@@ -86,6 +87,18 @@
   </div>
   <p class="ext-note" data-i18n="extnote">Free manual install, no Web Store fee.</p>
 </section>
+
+<div class="searchbar-wrap">
+  <input id="toolSearch" type="search" placeholder="Search tools — try “pdf to word”, “passport”, “compress”, “qr”, “aadhaar”…" aria-label="Search tools">
+  <div class="chip-row" id="chipRow" role="group" aria-label="Filter tools">
+    <button class="chip active" data-chip="all">All Tools</button>
+    <button class="chip" data-chip="pdf">PDF</button>
+    <button class="chip" data-chip="photo">Photo &amp; Scan</button>
+    <button class="chip" data-chip="india">Exam &amp; India</button>
+    <button class="chip" data-chip="more">More</button>
+  </div>
+  <p class="muted hidden" id="searchEmpty" data-i18n="noResults">No tool matches that search — try “merge”, “passport photo”, “compress” or “qr”.</p>
+</div>
 
 <main id="tools">
   <section class="tool-sec hidden" data-cat="foryou" id="secForYou"><h2 class="section-title">✨ For You — based on your Settings</h2><div class="tool-grid" id="forYouGrid"></div><p class="muted">Set your profession &amp; daily needs in ⚙️ Settings to personalise this row.</p></section>
@@ -98,8 +111,27 @@
     <div class="tool-card" onclick="openTool('formphoto')"><span class="fav" data-fav="formphoto">☆</span><div class="ic">🪪</div><h3>Form Photo Size</h3><p>Exact px / cm / KB for forms</p></div>
   </div></section>
 
+  <section class="tool-sec hidden" data-cat="recent" id="secRecent"><h2 class="section-title">🕐 <span data-i18n="recentlyused">Recently used</span></h2><div class="tool-grid" id="recentGrid"></div></section>
+
+  <section class="tool-sec" data-cat="pdf" id="secPdf"><h2 class="section-title">📄 <span data-i18n="pdftools">PDF Tools</span></h2><div class="tool-grid" id="pdfGrid"></div></section>
+
+  <section class="tool-sec" data-cat="photo" id="secPhoto"><h2 class="section-title">🖼️ <span data-i18n="phototools">Photo Tools</span></h2><div class="tool-grid" id="photoGrid"></div></section>
+
+  <section class="tool-sec" data-cat="india" id="secIndia"><h2 class="section-title">🇮🇳 <span data-i18n="indiaspecial">Exam & India Special</span></h2><div class="tool-grid" id="indiaGrid"></div></section>
+
   <section class="tool-sec" data-cat="more" id="secMore"><h2 class="section-title">🔧 <span data-i18n="moretools">More Tools</span></h2><div class="tool-grid" id="moreGrid"></div></section>
 </main>
+
+<!-- How It Works (v2.7.0): 3 steps + honest notes, in all 6 languages via data-i18n. -->
+<section class="howto" id="howto">
+  <h2 data-i18n="howTitle">How it works — 3 simple steps</h2>
+  <ol class="how-steps">
+    <li data-i18n="howStep1">1. Pick a tool, or ask the 🤖 Tool Helper what you need.</li>
+    <li data-i18n="howStep2">2. Add your file and options, then press Process.</li>
+    <li data-i18n="howStep3">3. Download your file — 3 free downloads a day, resets at midnight.</li>
+  </ol>
+  <p class="muted" data-i18n="howNotes">Good to know: OCR reads printed text only — handwriting does not work reliably. Unlock needs the correct password — we never guess passwords. Office files convert to simplified text-based PDFs.</p>
+</section>
 
 <!-- Plans (v2.6.1, F5): single honest line BELOW the tools — Pro has no price yet, so no benefit cards. -->
 <section class="plans" id="plansSection">
@@ -112,6 +144,7 @@
   <h2 id="wbTitle"></h2>
   <p id="wbDesc" class="muted"></p>
   <p id="wbNote" class="note hidden"></p>
+  <p id="wbHint" class="note hidden"></p>
   <div id="wbOptions"></div>
   <div class="drop" id="dropZone">
     <div class="cam">📷</div>
@@ -150,6 +183,8 @@
     <textarea id="resultArea" class="hidden" rows="10"></textarea>
     <img id="resultImg" class="hidden preview" alt="result preview">
     <br><button class="btn primary" id="downloadBtn">⬇ Download</button>
+    <button class="btn hidden" id="copyBtn">📋 Copy text</button>
+    <button class="btn" id="tryAnotherBtn">🔄 Try Another File</button>
     <p class="limit-note hidden" id="limitNote"></p>
     <p class="muted" id="dlNote"></p>
   </div>
@@ -219,7 +254,7 @@
     <button class="btn small hidden" id="logoutBtn">Logout</button>
     <p id="loginMsg"></p>
     <div class="login-themes">
-      <span class="muted">Login look — pick your favourite (it keeps moving):</span>
+      <span class="muted">Login look — pick your favourite:</span>
       <button class="btn small" data-login-theme="tilt">🎲 3D Tilt</button>
       <button class="btn small" data-login-theme="neon">🌈 Neon Glass</button>
       <button class="btn small" data-login-theme="pitara">🧺 Pitara Pop</button>
