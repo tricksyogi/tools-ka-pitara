@@ -232,7 +232,9 @@ Re-run after the probe fixes: **74/74 pass.**
   content is verified correct on main. Once the served `app.js` is
   158,863 B with "Text to Handwriting" present, re-run the §5 byte-match
   (all 11 files) and the hard-refresh desktop + mobile check.
-- **Push 2 (this report, SHA filled) SHA:** _pending — to be filled after the report-only push_
+- **Push 2 (this report, SHA filled) SHA:** `7540497e1ff0f92fea971934670421e7672f4676`
+  — https://github.com/tricksyogi/tools-ka-pitara/commit/7540497e1ff0f92fea971934670421e7672f4676
+  (report-only: fills push-1 SHA + Pages deploy status above)
 
 ## §9 Honest limits / open items
 
