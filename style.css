@@ -220,3 +220,12 @@ body[data-theme="rose"] .chip.active{color:#fff}
 .ai-answer p{margin:0 0 8px;font-size:14px;line-height:1.6}
 #copyBtn,#tryAnotherBtn{margin-top:8px}
 @media (prefers-reduced-motion: reduce){.tool-card{animation:none!important}.banner,.banner-track.anim-next .banner.active,.banner-track.anim-prev .banner.active{animation:none!important}}
+
+/* ---- v2.7.1: Text to Handwriting ---- */
+.hw-opts label{display:block;margin:10px 0;font-size:14px}
+.hw-opts input,.hw-opts select,.hw-opts textarea{width:100%;margin-top:4px}
+.hw-opts textarea{resize:vertical;min-height:120px}
+.hw-preview{background:#fffdf5;border:1px solid var(--border);border-radius:6px;padding:12px 14px 12px 54px;min-height:220px;max-height:480px;overflow-y:auto;margin-top:12px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.hw-preview-text{white-space:pre-wrap;word-break:break-word}
+#hwPdfBtn,#hwPrintBtn{margin-top:8px}
+@media(max-width:600px){.hw-preview{padding-left:44px}}

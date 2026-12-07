@@ -270,12 +270,16 @@ eval(helpers); // defines loadPdf, pdfText, textToPdf, stripMetadata, md5hex, rc
   const howAll = ['hi', 'hing', 'ur', 'pa', 'fr'].every(l => new RegExp('^' + l + ':\\{[^}]*howNotes:', 'm').test(i18nBlock));
   check('OCR honesty: How It Works notes (all 6 langs) say handwriting does not work + numbers can misread', howEn && howAll,
     'howNotes en + 6 langs');
-  const handAnsOk = ANSWERS270.some(a => /handwrit/.test(a.re.source) && a.en.includes('handwriting does not work')
+  // v2.7.1: the handwriting answer now links to the REAL Text to Handwriting
+  // tool (typed notes -> handwriting-style font) AND still states that OCR
+  // cannot READ handwriting from a photo (printed text only).
+  const handAnsOk = ANSWERS270.some(a => /handwrit/.test(a.re.source) && a.tool === 'handwrite'
+    && a.en.includes('Text to Handwriting') && a.en.includes('printed text only')
     && a.hing.includes('kaam nahi karta'));
   const numAnsOk = ANSWERS270.some(a => /number|digit/.test(a.re.source) && a.en.includes('English only')
     && a.en.includes('12500'));
-  check('OCR honesty: helper handwriting answer says "does not work"; helper has a numbers-misread answer (English-only fix)', handAnsOk && numAnsOk,
-    'AI_ANSWERS handwriting + numbers');
+  check('OCR honesty: helper handwriting answer links to Text to Handwriting, still says OCR reads printed text only; helper has a numbers-misread answer (English-only fix)', handAnsOk && numAnsOk,
+    'AI_ANSWERS handwriting -> handwrite + numbers');
   const digitRes = JSON.parse(fs.readFileSync('/home/hatch/workspace/tools-ka-pitara/tests/ocr-digit-test/digit-test-results.json', 'utf8'));
   const engOk = digitRes['inv-en.png|eng'].found === '8/8' && digitRes['digits.png|eng'].found === '12/12'
     && digitRes['inv-en-pre.png|eng'].found === '8/8' && digitRes['digits-pre.png|eng'].found === '12/12';
@@ -290,6 +294,50 @@ eval(helpers); // defines loadPdf, pdfText, textToPdf, stripMetadata, md5hex, rc
     && /Handwriting will not work at all/.test(readmeOcr) && /12500→2500/.test(readmeOcr);
   check('OCR honesty: README states English-only default, handwriting will not work at all, digits warning', readmeOk,
     'README OCR bullet + known limits');
+
+  // 21. v2.7.1 — Text to Handwriting (new tool 'handwrite')
+  const hw = TOOLS270.find(t => t.id === 'handwrite');
+  check('v2.7.1 handwrite: tool registered in Exam & India section', !!hw && hw.cat === 'india' && hw.name === 'Text to Handwriting', hw ? hw.cat + ' / ' + hw.name : 'missing');
+  const hwSearchCases = [['handwriting', 'handwrite'], ['hastlikhit', 'handwrite'], ['notes', 'handwrite'], ['likhawat', 'handwrite'], ['assignment', 'handwrite'], ['handwriting me likho', 'handwrite'], ['notes print', 'handwrite']];
+  const hwSearchOk = hwSearchCases.every(([q, want]) => search270(q).includes(want));
+  check('v2.7.1 handwrite: searchable with handwriting/hastlikhit/notes/likhawat/assignment/"handwriting me likho"/"notes print"', hwSearchOk,
+    hwSearchCases.map(([q]) => q + '->' + search270(q).slice(0, 3).join(',')).join(' | '));
+  const hwStyles = ['Patrick Hand', 'Caveat', 'Shadows Into Light', 'Indie Flower', 'Kalam'];
+  const stylesOk = hwStyles.every(s => APP.includes("'" + s + "'")) && /const HW_STYLES=\[/.test(APP) && (APP.match(/id:'(neat|cursive|scribble|round|devanagari)'/g) || []).length === 5;
+  check('v2.7.1 handwrite: 5 distinct styles present (Patrick Hand, Caveat, Shadows Into Light, Indie Flower, Kalam)', stylesOk, hwStyles.join(', '));
+  check('v2.7.1 handwrite: Hindi-capable font present (Kalam covers Devanagari)', APP.includes("'Kalam'") && APP.includes('Devanagari'), 'Kalam in HW_STYLES');
+  const hwNoFile = /NO_FILE_TOOLS\s*=\s*new Set\(\[.*'handwrite'.*\]\)/.test(APP);
+  const hwHintOk = HINT270.handwrite && /No file needed/.test(HINT270.handwrite.hint) && /not a real person/.test(HINT270.handwrite.hint);
+  check('v2.7.1 handwrite: no-file tool (drop zone hidden) + hint states font-render honesty', hwNoFile && hwHintOk, hwNoFile ? 'NO_FILE_TOOLS + hint' : 'missing');
+  const hwDescOk = DESC270.handwrite && ['hi', 'hing', 'ur', 'pa', 'fr'].every(l => DESC270.handwrite[l] && /font render/.test(DESC270.handwrite[l]));
+  const hwHonestBlock = APP.slice(APP.indexOf('const HW_HONEST={'), APP.indexOf('};', APP.indexOf('const HW_HONEST={')));
+  const hwHonestOk = ['en', 'hi', 'hing', 'ur', 'pa', 'fr'].every(l => new RegExp('^' + l + ':', 'm').test(hwHonestBlock)) && /NOT a real/.test(hwHonestBlock);
+  check('v2.7.1 handwrite: card desc + workbench honesty note in all 6 languages', hwDescOk && hwHonestOk, 'DESC_I18N x5 + HW_HONEST x6');
+  const hwAnsOk = ANSWERS270.some(a => /handwrit/.test(a.re.source) && a.tool === 'handwrite' && a.en.includes('Text to Handwriting') && a.en.includes('not a real') && a.en.includes('printed text only'));
+  const hwChipOk = APP.includes("'Handwriting notes'") && searchOr270('handwriting notes').includes('handwrite');
+  check('v2.7.1 handwrite: helper handwriting answer links to Text to Handwriting AND still says OCR reads printed text only', hwAnsOk, 'AI_ANSWERS handwriting -> handwrite');
+  check('v2.7.1 handwrite: "Handwriting notes" quick chip present and resolvable', hwChipOk, 'chip + aiSuggest');
+  const hwFontsOk = ['index.html', 'pdf-tools.html', 'photo-tools.html', 'exam-india.html', 'myspace.html']
+    .every(f => HTML[f].includes('fonts.googleapis.com/css2') && HTML[f].includes('Caveat') && HTML[f].includes('Kalam'));
+  const hwBtnsOk = ['index.html', 'pdf-tools.html', 'photo-tools.html', 'exam-india.html', 'myspace.html']
+    .every(f => HTML[f].includes('id="hwPdfBtn"') && HTML[f].includes('id="hwPrintBtn"'));
+  check('v2.7.1 handwrite: Google Fonts handwriting faces linked on all 5 workbench pages', hwFontsOk, 'fonts css2 link x5');
+  check('v2.7.1 handwrite: PDF (A4) + Print buttons on all 5 workbench pages', hwBtnsOk, 'hwPdfBtn + hwPrintBtn x5');
+  // Pure layout functions: extract the handwrite block and verify pagination
+  const hwBlock = APP.slice(APP.indexOf('function hwLayoutLines'), APP.indexOf('async function runHandwrite'));
+  eval(hwBlock); // defines hwLayoutLines, hwPaginate, hwDrawPage (canvas-dependent, not called here)
+  const fakeMeasure = s => s.length * 10; // 10px per char
+  const longText = Array.from({ length: 120 }, (_, i) => 'Line number ' + (i + 1) + ' of the assignment notes').join('\n');
+  const hwLines = hwLayoutLines(longText, fakeMeasure, 500);
+  const hwPagesT = hwPaginate(hwLines, 27);
+  check('v2.7.1 handwrite: long note wraps + paginates (120 lines -> 5 pages of 27, no line over width)', hwPagesT.length === 5 && hwLines.every(l => fakeMeasure(l) <= 500) && hwLines.length >= 120, hwLines.length + ' lines -> ' + hwPagesT.length + ' pages');
+  const blankKept = hwLayoutLines('para one\n\npara two', fakeMeasure, 500);
+  check('v2.7.1 handwrite: blank lines + paragraphs preserved by the wrapper', blankKept[1] === '' && blankKept[0] === 'para one' && blankKept[2] === 'para two', JSON.stringify(blankKept));
+  const hwLimitOk = /async function downloadHandwritePdf\(\)\{[\s\S]*?sbCountDownload[\s\S]*?canDownload\(\)/.test(APP) && /renderFree\(\)\{[\s\S]*?#hwPdfBtn[\s\S]*?disabled=\(left===0\)\|\|dlBusy/.test(APP);
+  check('v2.7.1 handwrite: PDF download counts toward the 3/day limit (SB + local paths) and its button disables at 0', hwLimitOk, 'downloadHandwritePdf + renderFree hwPdfBtn');
+  const hwNoRegress = /if\(id==='ocr'\)\{[^}]*Printed text only — handwriting will not work/.test(APP) && /howNotes:'Good to know: OCR reads printed text only — handwriting does not work/.test(APP)
+    && JSON.parse(fs.readFileSync('/home/hatch/workspace/tools-ka-pitara/config.json', 'utf8')).freePerDay === 3;
+  check('v2.7.1 handwrite: OCR honesty notes untouched + free limit still 3/day', hwNoRegress, 'ocr note + howNotes + config');
 
   console.log('\n' + results.filter(r => r.ok).length + '/' + results.length + ' node tests passed');
   fs.writeFileSync('/tmp/tkp-test/node-results.json', JSON.stringify(results, null, 2));

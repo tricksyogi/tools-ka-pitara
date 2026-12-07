@@ -301,7 +301,8 @@ function renderFree(){const fc=$('#freeCount');if(fc)fc.textContent=freeLeft();c
      and break the double-click guard in downloadResult(). */
   const left=freeLeft();
   const ln=$('#limitNote');if(ln){if(left===0){ln.textContent=limitMsg();ln.classList.remove('hidden');}else{ln.textContent='';ln.classList.add('hidden');}}
-  const db=$('#downloadBtn');if(db)db.disabled=(left===0)||dlBusy;}
+  const db=$('#downloadBtn');if(db)db.disabled=(left===0)||dlBusy;
+  const hb=$('#hwPdfBtn');if(hb)hb.disabled=(left===0)||dlBusy; /* v2.7.1: PDF download obeys the same limit */}
 /* Pro exists only once the owner actually prices it (config.json). Until
    then the limit message must not sell a product that does not exist. */
 function proAvailable(){const p=CONFIG.plans||{};return [p.proMonthly&&p.proMonthly.price,p.proYearly&&p.proYearly.price].some(v=>v!==null&&v!==undefined&&v!=='');}
@@ -363,6 +364,7 @@ const TOOLS=[
 {id:'formphoto',ic:'🪪',cat:'india',most:1,name:'Form Photo Size',desc:'Exact px / cm / KB for forms'},
 {id:'examphoto',ic:'🎓',cat:'india',name:'Exam Photo & Signature',desc:'UPSC / SSC / PAN / Passport sizes'},
 {id:'hindifont',ic:'🔤',cat:'india',name:'Hindi Font Fix',desc:'Kruti Dev → Unicode Hindi'},
+{id:'handwrite',ic:'✒️',cat:'india',name:'Text to Handwriting',desc:'Typed notes → handwriting-style pages (font render, not real handwriting)'},
 {id:'qr',ic:'🔳',cat:'more',name:'QR Maker',desc:'Text / link / UPI → QR code'},
 {id:'officepdf',ic:'📎',cat:'more',name:'Word / Excel / PPT to PDF',desc:'Office files → PDF (simplified, text-based)'},
 {id:'resume',ic:'💼',cat:'india',name:'Resume — RoastMyResume',desc:'Opens roastmyresume.site (new tab)'},
@@ -399,6 +401,7 @@ heic:{hi:'iPhone ki HEIC photo ko JPG banao',hing:'iPhone HEIC photo ko JPG bana
 formphoto:{hi:'Form ke liye exact px / cm / KB wali photo',hing:'Form ke liye exact px / cm / KB wali photo'},
 examphoto:{hi:'UPSC / SSC / PAN / Passport photo aur signature',hing:'UPSC / SSC / PAN / Passport photo aur signature'},
 hindifont:{hi:'Kruti Dev Hindi ko Unicode Hindi me badlo',hing:'Kruti Dev Hindi ko Unicode me badlo'},
+handwrite:{hi:'Typed notes ko handwriting-style me badlo — font render, asli handwriting nahi',hing:'Typed notes ko handwriting style me likho — font render hai, asli handwriting nahi',ur:'Typed notes ko handwriting style mein badlein — font render hai, asli handwriting nahi',pa:'Typed notes nu handwriting style vich badlo — font render hai, asli handwriting nahi',fr:'Typed notes ko handwriting style me likh, dost — font render hai, asli handwriting nahi'},
 qr:{hi:'Text / link / UPI se QR code banao',hing:'Text / link / UPI se QR code banao'},
 officepdf:{hi:'Word / Excel / PPT ko PDF banao — simplified text-based',hing:'Word / Excel / PPT ko PDF banao — simplified text-based'},
 resume:{hi:'RoastMyResume khulta hai (naye tab me)',hing:'RoastMyResume khulta hai (naye tab me)'}
@@ -437,6 +440,7 @@ heic:'heic iphone apple heic to jpg iphone photo',
 formphoto:'passport photo form upsc ssc pan size form photo passport size photo kb',
 examphoto:'exam photo signature upsc ssc passport exam form photo sign',
 hindifont:'hindi font kruti krutidev unicode hindi font',
+handwrite:'handwriting hastlikhit notes likhawat assignment handwriting me likho notes print typed notes ko handwriting handwritten likho hastlikhit notes',
 qr:'qr upi code payment qr code upi qr',
 officepdf:'word excel ppt office docx xlsx word to pdf excel to pdf',
 resume:'resume cv naukri job roast resume banwana'
@@ -545,6 +549,7 @@ heic:{hint:'Choose an iPhone HEIC photo (.heic).',accept:'.heic,image/heic,image
 formphoto:{hint:'Choose your photo (JPG/PNG), pick the exam preset, and it is resized to the exact px and KB.',accept:'image/*'},
 examphoto:{hint:'Choose your photo or signature image (JPG/PNG), pick the preset.',accept:'image/*'},
 hindifont:{hint:'No file needed — paste Kruti Dev text below and press Process.',accept:''},
+handwrite:{hint:'No file needed — type or paste your notes below, pick a handwriting style, and press Process. This is a handwriting-style font render, not a real person\u2019s handwriting.',accept:''},
 qr:{hint:'No file needed — type text, a link or a UPI ID below and press Process.',accept:''},
 officepdf:{hint:'Choose a Word, Excel or PowerPoint file (.docx/.xlsx/.pptx). Simplified text-based conversion — complex formatting is not kept.',accept:'.docx,.xlsx,.pptx'},
 resume:{hint:'Opens roastmyresume.site in a new tab — no file needed here.',accept:''}
@@ -575,6 +580,12 @@ function openTool(id){
   if(id==='pdfword'){note.classList.remove('hidden');note.textContent='Text-based conversion: extracts the PDF text into a .doc file. Layout, tables and images are not preserved.';}
   if(id==='pdfexcel'){note.classList.remove('hidden');note.textContent='Text-based conversion: extracts the PDF text into a .xlsx / .csv file. Tables and layout are not preserved.';}
   if(id==='officepdf'){note.classList.remove('hidden');note.textContent='Simplified text-based conversion: the text comes through, complex formatting, tables and images are not preserved.';}
+  /* v2.7.1: handwriting honesty — a font render, not a real person's
+     handwriting — in the user's language (HW_HONEST, all 6). */
+  if(id==='handwrite'){const l=localStorage.getItem('tkp-lang')||'en';note.classList.remove('hidden');note.textContent=(HW_HONEST[l]||HW_HONEST.en);}
+  const hpb=$('#hwPdfBtn');if(hpb)hpb.classList.toggle('hidden',id!=='handwrite');
+  const hpr=$('#hwPrintBtn');if(hpr)hpr.classList.toggle('hidden',id!=='handwrite');
+  const pb=$('#processBtn');if(pb)pb.textContent=id==='handwrite'?'✒️ Generate handwriting':'Process';
   /* v2.6.1 blank-guard: a PDF tool with a failed PDF CDN warns instead of
      crashing — photo tools that need no PDF library are unaffected. */
   if(pdfLibMissing()&&PDF_TOOLS.has(id)){note.classList.remove('hidden');note.textContent=(note.textContent?note.textContent+' ':'')+'⚠️ PDF library did not load (internet / CDN issue) — reload the page and try again.';}
@@ -607,6 +618,21 @@ function buildOptions(id){
   if(id==='qr')add('<label>Text / link / UPI ID <input id="optQr" placeholder="https://example.com or upi id"></label>');
   if(id==='pdfeditor')add('<label>Old text to replace <input id="optOld" placeholder="old text"></label><label>New text <input id="optNew" placeholder="new text"></label><label>Highlight word <input id="optHl" placeholder="word to highlight"></label><label>Add note (sticky) <input id="optNote" placeholder="note text"></label>');
   if(id==='hindifont')add('<label>Paste Kruti Dev text <textarea id="optKruti" rows="4" placeholder="kruti dev text yahan paste karo"></textarea></label>');
+  /* v2.7.1: Text to Handwriting — textarea + style/ink/paper/size/spacing
+     + live notebook-page preview (updateHwPreview on every input). */
+  if(id==='handwrite'){
+    add('<div class="hw-opts"><label>Your notes — type or paste (English + Hindi) <textarea id="optNotes" rows="6" placeholder="Type your notes here… English ya Hindi, dono chalega."></textarea></label>'
+    +'<label>Handwriting style <select id="optHwStyle">'
+    +HW_STYLES.map(s=>'<option value="'+s.id+'"'+(s.id==='cursive'?' selected':'')+'>'+s.label+' ('+s.font+')</option>').join('')
+    +'</select></label>'
+    +'<label>Ink colour <select id="optHwInk"><option value="blue">Blue ink</option><option value="black">Black ink</option><option value="darkblue">Dark blue ink</option></select></label>'
+    +'<label>Paper <select id="optHwPaper"><option value="ruled">Ruled lines (notebook)</option><option value="blank">Blank</option><option value="grid">Grid</option></select></label>'
+    +'<label>Font size <select id="optHwSize"><option value="30">Small</option><option value="38" selected>Medium</option><option value="48">Large</option></select></label>'
+    +'<label>Line spacing <select id="optHwSpace"><option value="1.25">Tight</option><option value="1.5" selected>Normal</option><option value="1.9">Wide</option></select></label>'
+    +'<div id="hwPreview" class="hw-preview"><div class="hw-preview-text"></div></div></div>');
+    ['optNotes','optHwStyle','optHwInk','optHwPaper','optHwSize','optHwSpace'].forEach(i=>{const el=document.getElementById(i);if(el)el.addEventListener('input',updateHwPreview);});
+    updateHwPreview();
+  }
   if(id==='pdftext'||id==='pdfword'||id==='pdfexcel')add('<p class="muted">PDF se text nikaal kar '+(id==='pdftext'?'.txt':id==='pdfword'?'.doc (Word)':'.xlsx / .csv')+' file banegi.</p>');
 }
 
@@ -683,6 +709,9 @@ function resetWorkbench(){
   const fl=$('#fileList');if(fl)fl.innerHTML='';
   const r=$('#result');if(r)r.classList.add('hidden');
   const p=$('#progress');if(p)p.classList.add('hidden');
+  const hpb=$('#hwPdfBtn');if(hpb)hpb.classList.add('hidden');
+  const hpr=$('#hwPrintBtn');if(hpr)hpr.classList.add('hidden');
+  hwPdfBlob=null;hwPages=[];hwCanvases=[]; /* v2.7.1: a fresh handwriting run starts clean */
   const ta=$('#resultArea');if(ta)ta.value='';
   renderFree();
   const dz=$('#dropZone');if(dz&&!dz.classList.contains('hidden'))dz.scrollIntoView();
@@ -881,7 +910,7 @@ async function protectPdf(bytes,password){
    Font Fix converts pasted text. The file guard below used to block both:
    QR's Process did nothing (just the "choose a file" alert) even though
    its branch never touches files. */
-const NO_FILE_TOOLS=new Set(['qr','hindifont']);
+const NO_FILE_TOOLS=new Set(['qr','hindifont','handwrite']);
 async function processTool(){
   if(!requireLogin())return; // soft gate: no processing without login
   if(!files.length&&!(currentTool&&NO_FILE_TOOLS.has(currentTool.id))){alert('Pehle file choose karo.');return;}
@@ -1027,6 +1056,7 @@ async function processTool(){
       setResult(new Blob([out],{type:'text/plain'}),'hindi-unicode.txt','Kruti Dev → Unicode (expanded mapping: common letters + Devanagari digits). Full Kruti ligature conversion still needs the complete table.\n\n'+out.slice(0,2000),null);
       $('#resultArea').value=out;
     }
+    else if(id==='handwrite'){await runHandwrite();}
     else{alert('Ye tool is static build me abhi ready nahi hai.');}
   }catch(e){console.error(e);alert('Error: '+e.message);}
   doneProgress();
@@ -1046,6 +1076,200 @@ async function runImageTool(id){
   const cmW=$('#optCmW')?.value,cmH=$('#optCmH')?.value;
   setResult(blob,'form-photo.jpg','Form photo ready: '+w+'×'+h+' px'+(cmW?' ('+cmW+'×'+cmH+' cm)':'')+', '+(blob.size/1024).toFixed(1)+' KB (max '+maxKb+' KB), preset: '+preset+'.',c.toDataURL('image/jpeg',q));
 }
+/* ---------- Text to Handwriting (v2.7.1) ----------
+   Typed notes -> handwriting-STYLE pages. This is a font render (free
+   Google Fonts handwriting faces), NOT a real person's handwriting — the
+   card, the workbench note (HW_HONEST, all 6 languages) and the Helper
+   answer all say so plainly. If the font CDN is unreachable the tool
+   still works: canvas + preview fall back to generic cursive, never a
+   blank page. PNG = page 1 (or a ZIP of all pages); PDF = A4 pages built
+   with pdf-lib from the rendered page images (paginated, never cut off);
+   Print opens the pages in a new window and prints them. Both downloads
+   count toward the 3/day free limit, like every other tool. */
+const HW_HONEST={
+en:'This renders your typed notes in a handwriting-style font — it looks like handwriting, but it is NOT a real person\u2019s handwriting.',
+hi:'Ye aapke typed notes ko handwriting-style font me dikhata hai — ye asli haath ki likhawat nahi hai, sirf ek font hai.',
+hing:'Ye tumhare typed notes ko handwriting-style font me render karta hai — ye kisi real insaan ki handwriting nahi hai, sirf ek font hai.',
+ur:'Ye aap ke typed notes ko handwriting-style font mein dikhata hai — ye kisi asli shakhs ki handwriting nahi hai, sirf aik font hai.',
+pa:'Eh tuhade typed notes nu handwriting-style font vich dikhaunda hai — eh kise asli bande di handwriting nahi hai, sirf ik font hai.',
+fr:'Dost, ye tere typed notes ko handwriting-style font me render karta hai — ye kisi real insaan ki handwriting nahi hai, sirf ek font hai.'};
+const HW_STYLES=[
+ {id:'neat',label:'Neat Print',font:'Patrick Hand',family:"'Patrick Hand', cursive"},
+ {id:'cursive',label:'Casual Cursive',font:'Caveat',family:"'Caveat', cursive"},
+ {id:'scribble',label:'Fast Scribble',font:'Shadows Into Light',family:"'Shadows Into Light', cursive"},
+ {id:'round',label:'Round / Bubbly',font:'Indie Flower',family:"'Indie Flower', cursive"},
+ {id:'devanagari',label:'Devanagari (Hindi)',font:'Kalam',family:"'Kalam', cursive"}];
+const HW_INKS={blue:'#1e40d8',black:'#222222',darkblue:'#0a2a7a'};
+const HW_PAGE={w:1240,h:1754,ml:90,mr:90,mt:110,mb:100}; // A4 @150dpi + margins
+let hwPdfBlob=null, hwPages=[], hwCanvases=[];
+/* Pure line-wrap: paragraphs split on \n (blank lines kept), words wrapped
+   by the caller's measure() so the node test can verify pagination with a
+   fake measurer. A single word longer than maxWidth is hard-split. */
+function hwLayoutLines(text,measure,maxWidth){
+  const out=[];
+  for(const para of String(text).split('\n')){
+    if(!para.trim()){out.push('');continue;}
+    const words=para.split(/\s+/);
+    let line='';
+    for(const w of words){
+      if(measure(w)>maxWidth){ // hard-split one over-long word
+        if(line){out.push(line);line='';}
+        let rest=w;
+        while(measure(rest)>maxWidth){let k=1;while(k<rest.length&&measure(rest.slice(0,k+1))<=maxWidth)k++;out.push(rest.slice(0,k));rest=rest.slice(k);}
+        line=rest;continue;
+      }
+      const trial=line?line+' '+w:w;
+      if(measure(trial)<=maxWidth)line=trial;
+      else{out.push(line);line=w;}
+    }
+    if(line)out.push(line);
+  }
+  return out;
+}
+function hwPaginate(lines,perPage){const pages=[];for(let i=0;i<lines.length;i+=perPage)pages.push(lines.slice(i,i+perPage));return pages.length?pages:[[]];}
+function hwDrawPage(lines,o){
+  const W=HW_PAGE.w,H=HW_PAGE.h,ML=HW_PAGE.ml,MR=HW_PAGE.mr,MT=HW_PAGE.mt,MB=HW_PAGE.mb;
+  const c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d');
+  x.fillStyle='#fffdf5';x.fillRect(0,0,W,H);
+  const lh=Math.round(o.size*o.spacing);
+  const perPage=Math.max(1,Math.floor((H-MT-MB)/lh));
+  if(o.paper==='ruled'){
+    x.strokeStyle='#a9c8e8';x.lineWidth=1.5;
+    for(let i=0;i<=perPage;i++){const y=MT+i*lh+o.size*0.8+10;x.beginPath();x.moveTo(ML,y);x.lineTo(W-MR,y);x.stroke();}
+    x.strokeStyle='#f2a0a0';x.lineWidth=2;
+    x.beginPath();x.moveTo(ML-28,MT-30);x.lineTo(ML-28,H-MB+20);x.stroke();
+  }else if(o.paper==='grid'){
+    x.strokeStyle='#cfe0ee';x.lineWidth=1;
+    for(let gx=ML;gx<=W-MR;gx+=36){x.beginPath();x.moveTo(gx,MT);x.lineTo(gx,H-MB);x.stroke();}
+    for(let gy=MT;gy<=H-MB;gy+=36){x.beginPath();x.moveTo(ML,gy);x.lineTo(W-MR,gy);x.stroke();}
+  }
+  x.fillStyle=o.ink;x.font=o.size+'px '+o.family;x.textBaseline='alphabetic';
+  lines.forEach((ln,i)=>{
+    const y=MT+i*lh+o.size*0.8;
+    // deterministic micro-jitter (same input -> same page): a slight
+    // natural feel without breaking layout or pagination.
+    const j1=(((i+1)*2654435761)%1000)/1000-0.5, j2=(((i+1)*40503)%1000)/1000-0.5;
+    x.save();x.translate(ML,y+j1*1.6);x.rotate(j2*0.006);x.fillText(ln,0,0);x.restore();
+  });
+  return c;
+}
+async function hwEnsureFonts(){
+  if(!document.fonts||!document.fonts.load)return false;
+  try{
+    await Promise.race([
+      Promise.all(HW_STYLES.map(s=>document.fonts.load('38px "'+s.font+'"'))),
+      new Promise(r=>setTimeout(r,2500))
+    ]);
+  }catch(e){/* blocked CDN -> cursive fallback, never blank */}
+  try{return HW_STYLES.every(s=>document.fonts.check('16px "'+s.font+'"'));}catch(e){return false;}
+}
+function hwOptions(){
+  const style=HW_STYLES.find(s=>s.id===($('#optHwStyle')?.value||'cursive'))||HW_STYLES[1];
+  return {style,ink:HW_INKS[$('#optHwInk')?.value||'blue']||HW_INKS.blue,paper:$('#optHwPaper')?.value||'ruled',
+    size:+($('#optHwSize')?.value||38),spacing:+($('#optHwSpace')?.value||1.5)};
+}
+function updateHwPreview(){
+  const pv=$('#hwPreview');if(!pv)return;
+  const o=hwOptions();
+  const sizePx={30:20,38:24,48:30}[o.size]||24;
+  const lh=Math.round(sizePx*o.spacing);
+  pv.style.fontFamily=o.style.family;pv.style.color=o.ink;
+  pv.style.fontSize=sizePx+'px';pv.style.lineHeight=lh+'px';
+  if(o.paper==='ruled'){
+    pv.style.backgroundImage='linear-gradient(90deg, transparent 0, transparent 42px, rgba(242,160,160,.7) 42px, rgba(242,160,160,.7) 43px, transparent 43px), repeating-linear-gradient(transparent 0, transparent '+(lh-1)+'px, #a9c8e8 '+(lh-1)+'px, #a9c8e8 '+lh+'px)';
+  }else if(o.paper==='grid'){
+    pv.style.backgroundImage='repeating-linear-gradient(0deg, transparent 0, transparent 27px, #d4e4f2 27px, #d4e4f2 28px), repeating-linear-gradient(90deg, transparent 0, transparent 27px, #d4e4f2 27px, #d4e4f2 28px)';
+  }else pv.style.backgroundImage='none';
+  const body=pv.querySelector('.hw-preview-text');
+  const text=($('#optNotes')?.value||'');
+  if(body)body.textContent=text||'Yahan aapke notes handwriting style me dikhenge…';
+}
+async function runHandwrite(){
+  const text=($('#optNotes')?.value||'');
+  if(!text.trim()){alert('Pehle notes likho — textarea khaali hai.');return;}
+  const o=hwOptions();
+  progress(0.15,'Handwriting bana rahe hain…');
+  await hwEnsureFonts(); // blocked CDN -> falls through with cursive fallback, never blank
+  const mc=document.createElement('canvas').getContext('2d');
+  mc.font=o.size+'px '+o.style.family;
+  const maxW=HW_PAGE.w-HW_PAGE.ml-HW_PAGE.mr;
+  const lines=hwLayoutLines(text,s=>mc.measureText(s).width,maxW);
+  const lh=Math.round(o.size*o.spacing);
+  const perPage=Math.max(1,Math.floor((HW_PAGE.h-HW_PAGE.mt-HW_PAGE.mb)/lh));
+  const pages=hwPaginate(lines,perPage);
+  hwPages=[];hwCanvases=[];hwPdfBlob=null;
+  for(let p=0;p<pages.length;p++){
+    progress(0.15+0.6*(p/pages.length),'Page '+(p+1)+' / '+pages.length+'…');
+    const c=hwDrawPage(pages[p],{family:o.style.family,font:o.style.font,size:o.size,spacing:o.spacing,ink:o.ink,paper:o.paper});
+    hwCanvases.push(c);hwPages.push(c.toDataURL('image/png'));
+  }
+  progress(0.8,'Files bana rahe hain…');
+  let blob,name;
+  if(hwCanvases.length===1){
+    blob=await new Promise(r=>hwCanvases[0].toBlob(r,'image/png'));name='handwriting.png';
+  }else{
+    const zip=new JSZip();
+    for(let i=0;i<hwCanvases.length;i++)zip.file('handwriting-page-'+(i+1)+'.png',await new Promise(r=>hwCanvases[i].toBlob(r,'image/png')));
+    blob=await zip.generateAsync({type:'blob'});name='handwriting-pages.zip';
+  }
+  if(PDFDocument){
+    try{
+      const doc=await PDFDocument.create();
+      for(const c of hwCanvases){
+        const jpg=await doc.embedJpg(c.toDataURL('image/jpeg',0.92));
+        const pg=doc.addPage([595,842]);pg.drawImage(jpg,{x:0,y:0,width:595,height:842});
+      }
+      hwPdfBlob=new Blob([await doc.save()],{type:'application/pdf'});
+    }catch(e){hwPdfBlob=null;} // PDF fails -> PNG + Print still work; the PDF button explains
+  }
+  const summary='Handwriting ready — '+pages.length+' A4 page(s), style: '+o.style.label+', ink: '+($('#optHwInk')?.value||'blue')+', paper: '+o.paper+'. '+(hwPdfBlob?'Download PNG, Download PDF (A4), ya Print dabao.':'PDF library load nahi hui — PNG download aur Print abhi bhi kaam karenge.');
+  setResult(blob,name,summary,hwPages[0]);
+  const hpb=$('#hwPdfBtn');if(hpb)hpb.classList.remove('hidden');
+  const hpr=$('#hwPrintBtn');if(hpr)hpr.classList.remove('hidden');
+  renderFree();
+}
+async function downloadHandwritePdf(){
+  if(!requireLogin())return;
+  if(!hwPdfBlob){
+    if(pdfLibMissing()){alert('PDF library did not load (internet / CDN issue). Reload the page and try again — PNG download abhi bhi kaam karega.');}
+    else alert('Pehle Process dabao — phir PDF download hogi.');
+    return;
+  }
+  const btn=$('#hwPdfBtn');if(btn)btn.disabled=true;
+  dlBusy=true;
+  try{
+    /* Same counting as downloadResult(): Supabase users count in the DB
+       (fails closed on any other DB error); local mode uses the 3/day
+       local counter. A PDF download costs 1 free, like a PNG download. */
+    if(sbActive()){
+      try{
+        const left=await sbCountDownload(sbUser.id,CONFIG.freePerDay||3);
+        sbFreeLeft=left;syncLocalFree((CONFIG.freePerDay||3)-left);renderFree();
+        track('download','handwrite');
+        const a=document.createElement('a');a.href=URL.createObjectURL(hwPdfBlob);a.download='handwriting.pdf';a.click();
+        return;
+      }catch(e){
+        if(/free daily limit/i.test(e.message||'')){sbFreeLeft=0;renderFree();alert(limitMsg());return;}
+        alert('Download count save nahi ho paya — dobara try karo. (Download block kar diya gaya hai, free download waste nahi hua.)');
+        return;
+      }
+    }
+    if(!canDownload())return;
+    track('download','handwrite');useFree();
+    const a=document.createElement('a');a.href=URL.createObjectURL(hwPdfBlob);a.download='handwriting.pdf';a.click();
+  }finally{dlBusy=false;renderFree();}
+}
+function printHandwrite(){
+  if(!requireLogin())return;
+  if(!hwPages.length){alert('Pehle Process dabao — phir Print hoga.');return;}
+  const w=window.open('','_blank');
+  if(!w){alert('Print window block ho gayi — browser me popups allow karo, phir Print dabao.');return;}
+  w.document.write('<!DOCTYPE html><html><head><title>Handwriting — Tools Ka Pitara</title><style>body{margin:0}img{display:block;width:210mm;height:297mm;page-break-after:always}img:last-child{page-break-after:auto}</style></head><body>'+hwPages.map(u=>'<img src="'+u+'">').join('')+'</body></html>');
+  w.document.close();w.focus();
+  setTimeout(()=>{try{w.print();}catch(e){}},300);
+}
+
 /* ---------- OCR ---------- */
 let ocrRot=0;
 async function runOcr(){
@@ -1226,8 +1450,8 @@ const NEEDS=[
  {id:'pdf',label:'PDF work (merge/compress)'},{id:'photo',label:'Photo editing / compress'},
  {id:'exam',label:'Exam forms & photos'},{id:'office',label:'Office docs (Word/Excel)'},
  {id:'sign',label:'Sign / protect PDFs'},{id:'scan',label:'Scanning & OCR'}];
-const NEED_TOOLS={pdf:['merge','compress','exactkb','split'],photo:['photocompress','photoconvert','enhancer','photopdf'],exam:['formphoto','examphoto','hindifont'],office:['officepdf','pdfword','pdfexcel'],sign:['sign','protect','unlock','redact'],scan:['scan','ocr','pdftext']};
-const PROF_TOOLS={'Student':['merge','compress','formphoto','photopdf'],'Govt exam aspirant':['formphoto','examphoto','merge','compress'],'Job / Office work':['merge','pdfword','pdfexcel','sign'],'Business / Shop':['qr','photopdf','sign','merge'],'Teacher':['merge','scan','ocr','photopdf'],'Photographer / Studio':['photocompress','enhancer','heic','formphoto'],'CA / Accountant':['scan','ocr','pdfexcel','protect'],'Other':['merge','compress','photopdf']};
+const NEED_TOOLS={pdf:['merge','compress','exactkb','split'],photo:['photocompress','photoconvert','enhancer','photopdf'],exam:['formphoto','examphoto','hindifont','handwrite'],office:['officepdf','pdfword','pdfexcel'],sign:['sign','protect','unlock','redact'],scan:['scan','ocr','pdftext']};
+const PROF_TOOLS={'Student':['merge','compress','formphoto','photopdf','handwrite'],'Govt exam aspirant':['formphoto','examphoto','merge','compress'],'Job / Office work':['merge','pdfword','pdfexcel','sign'],'Business / Shop':['qr','photopdf','sign','merge'],'Teacher':['merge','scan','ocr','photopdf','handwrite'],'Photographer / Studio':['photocompress','enhancer','heic','formphoto'],'CA / Accountant':['scan','ocr','pdfexcel','protect'],'Other':['merge','compress','photopdf']};
 function getProfile(){try{return JSON.parse(localStorage.getItem('tkp-profile')||'{}');}catch(e){return {};}}
 function saveProfile(p){localStorage.setItem('tkp-profile',JSON.stringify(p));}
 function renderForYou(){
@@ -1322,16 +1546,19 @@ function openBlog(i){const b=BLOGS[i];if(!b)return;$('#blogGrid').classList.add(
 /* ---------- AI helper (offline keyword matching — no server, no API key) ---------- */
 /* v2.7.0 quick prompt chips (owner spec): tapping one fills the question
    and answers it — wired in init() via renderAiResults(). */
-const AI_CHIPS=['PDF to Word','Passport / Exam photo KB','Merge or compress PDF','Make QR code','Safe & free?'];
+const AI_CHIPS=['PDF to Word','Passport / Exam photo KB','Merge or compress PDF','Make QR code','Safe & free?','Handwriting notes'];
 /* ---------- v2.7.0: honest capability answers (Tool Helper) ----------
    These questions get a plain-words honest answer FIRST, plus a direct
    clickable button that opens the closest working tool. Never claim
    handwriting OCR, never claim password-cracking, never claim full Office
    formatting. en = English, hing = Hindi/Hinglish/Friends voice. */
 const AI_ANSWERS=[
-{re:/handwrit|hastlikhit|हस्तलिखित|haath se likha|hand written/i,tool:'ocr',
- en:'OCR reads printed text only — handwriting does not work. Use a clear photo of printed text and it will read it.',
- hing:'OCR sirf printed text padhta hai — handwriting kaam nahi karta. Printed text ki saaf photo use karo, wo padh lega.'},
+/* v2.7.1: typed notes -> handwriting is a REAL tool now (Text to
+   Handwriting, a handwriting-style font render). Reading handwriting
+   FROM a photo is still impossible for OCR — the answer says both. */
+{re:/handwrit|hastlikhit|हस्तलिखित|haath se likha|hand written/i,tool:'handwrite',
+ en:'To turn typed notes into handwriting-style writing, use Text to Handwriting — it renders your notes in a handwriting-style font (not a real person\u2019s handwriting). To READ handwriting from a photo, OCR still cannot do that — it reads printed text only.',
+ hing:'Typed notes ko handwriting style me likhne ke liye Text to Handwriting use karo — ye notes ko handwriting-style font me render karta hai (kisi real insaan ki handwriting nahi hai). Photo se handwriting PADHNE ke liye OCR abhi bhi kaam nahi karta — wo sirf printed text padhta hai.'},
 {re:/number|digit|amount|date.*wrong|galat.*number|1.*gayab|missing.*1/i,tool:'ocr',
  en:'Numbers and dates can be misread in Hindi + English OCR mode — it drops Latin "1"s (12500 becomes 2500). Switch the OCR language to English only for number-heavy pages, and always check numbers before copying.',
  hing:'Hindi + English OCR mode me numbers/dates galat padhe ja sakte hain — Latin "1" gayab ho jata hai (12500 ka 2500 ban jata hai). Number wale pages ke liye OCR language English only karo, aur copy karne se pehle numbers check karo.'},
@@ -1378,6 +1605,7 @@ function aiSuggest(q){
    formphoto:['passport','photo','form','upsc','ssc','pan','size','फोटो','पासपोर्ट'],
    examphoto:['exam','photo','signature','upsc','ssc','passport','फोटो'],
    hindifont:['hindi','font','kruti','krutidev','unicode','हिंदी'],
+   handwrite:['handwriting','hastlikhit','likhawat','notes','assignment','likho','handwritten','print'],
    qr:['qr','upi','code','payment'],
    officepdf:['word','excel','ppt','office','docx','xlsx'],
    resume:['resume','cv','naukri','job']};
@@ -1573,6 +1801,8 @@ async function init(){
   $$('#ocrExtra [data-rot]').forEach(b=>b.onclick=()=>{ocrRot=+b.dataset.rot;const n=$('#ocrRotNote');if(n)n.textContent='Rotation set to '+ocrRot+'° — press Process to OCR the rotated image.';});
   click('#processBtn',processTool);
   click('#downloadBtn',downloadResult);
+  click('#hwPdfBtn',downloadHandwritePdf);
+  click('#hwPrintBtn',printHandwrite);
   /* v2.7.0: instant search, category chips, Copy + Try Another File */
   on('#toolSearch','input',e=>applySearch(e.target.value));
   $$('.chip').forEach(c=>c.onclick=()=>applyChip(c.dataset.chip));

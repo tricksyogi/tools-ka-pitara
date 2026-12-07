@@ -17,6 +17,7 @@
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <script src="supabase/client.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Indie+Flower&family=Kalam:wght@300;400;700&family=Patrick+Hand&family=Shadows+Into+Light&display=swap">
 
 </head>
 <body data-theme="dark" data-page="exam">
@@ -134,6 +135,8 @@
     <textarea id="resultArea" class="hidden" rows="10"></textarea>
     <img id="resultImg" class="hidden preview" alt="result preview">
     <br><button class="btn primary" id="downloadBtn">⬇ Download</button>
+    <button class="btn hidden" id="hwPdfBtn">⬇ Download PDF (A4)</button>
+    <button class="btn hidden" id="hwPrintBtn">🖨️ Print</button>
     <button class="btn hidden" id="copyBtn">📋 Copy text</button>
     <button class="btn" id="tryAnotherBtn">🔄 Try Another File</button>
     <p class="limit-note hidden" id="limitNote"></p>
