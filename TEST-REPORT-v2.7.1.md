@@ -213,28 +213,30 @@ Re-run after the probe fixes: **74/74 pass.**
   `exam-india.html`, `README.md`, `tests/test-node.cjs`,
   `tests/cdp-v271.mjs`, `TEST-REPORT-v2.7.1.md`; live raw `app.js`
   contains "Text to Handwriting" (5×).
-- **⚠️ LIVE PAGES VERIFICATION — BLOCKED, deploy has not landed:**
-  the Pages site (https://tricksyogi.github.io/tools-ka-pitara/) still
-  serves the v2.7.0 build as of ~01:13 IST 2026-12-08, ~21 minutes after
-  the push — checked 4× with cache-busting query strings
-  (`?cb=<timestamp>`): served `app.js` is still 143,412 B,
-  `Last-Modified: Mon, 07 Dec 2026 18:18:54 GMT` (the 7f483a68 commit),
-  0 occurrences of "Text to Handwriting", 0 of `hwPdfBtn` in served
-  `index.html`. The `Cache-Control: max-age=600` + low `Age` on a fresh
-  fetch shows this is the Pages origin serving old content, not a stale
-  CDN copy. Unauthenticated GitHub API checks for the Pages build status
-  are rate-limited from this sandbox IP, and the GitHub connector exposes
-  no Pages/deployment read tool, so the build's state could not be read
-  directly. **What unblocks it:** the GitHub Pages build for commit
-  `f2aa0871` completing — check repo → Actions → "pages build and
-  deployment" runs (or Settings → Pages). If that run failed, re-run it;
-  if it is still queued, wait — no code change is needed, the commit
-  content is verified correct on main. Once the served `app.js` is
-  158,863 B with "Text to Handwriting" present, re-run the §5 byte-match
-  (all 11 files) and the hard-refresh desktop + mobile check.
-- **Push 2 (this report, SHA filled) SHA:** `7540497e1ff0f92fea971934670421e7672f4676`
+- **✅ LIVE VERIFICATION (completed ~01:20 IST 2026-12-08):** after ~28
+  minutes the Pages deploy landed — served `app.js` is now 158,863 B,
+  `Last-Modified: Mon, 07 Dec 2026 19:46:24 GMT`, with "Text to
+  Handwriting" present (5×). All 11 pushed files byte-match local on the
+  live Pages site (sha256, cache-busted): `app.js`, `index.html`,
+  `style.css`, `exam-india.html`, `pdf-tools.html`, `photo-tools.html`,
+  `myspace.html`, `README.md`, `TEST-REPORT-v2.7.1.md`,
+  `tests/test-node.cjs`, `tests/cdp-v271.mjs`. Live site HTTP 200.
+  Served `index.html` contains `hwPdfBtn` (1×) and the Google Fonts
+  handwriting link (1×); served `app.js` contains `HW_STYLES` (5×).
+  (History: the deploy took ~28 min — four cache-busted checks between
+  ~00:59 and ~01:13 IST still served the v2.7.0 build (143,412 B,
+  Last-Modified Dec 7 18:18:54 GMT). No code change was needed; the
+  commit content was verified correct on main throughout. A live-browser
+  hard-refresh check on desktop + mobile widths is still owed by the
+  parent/coordinator — the served-files byte-match above is the
+  curl-level verification.)
+- **Push 2 (report, fills push-1 SHA + deploy status) SHA:**
+  `7540497e1ff0f92fea971934670421e7672f4676`
   — https://github.com/tricksyogi/tools-ka-pitara/commit/7540497e1ff0f92fea971934670421e7672f4676
-  (report-only: fills push-1 SHA + Pages deploy status above)
+- **Push 3 (report, fills push-2 SHA) SHA:**
+  `1ad650125a62d3da6106b20e9b79845c18db0a86`
+  — https://github.com/tricksyogi/tools-ka-pitara/commit/1ad650125a62d3da6106b20e9b79845c18db0a86
+- **Push 4 (this report, live verification) SHA:** _pending — to be filled after the report-only push_
 
 ## §9 Honest limits / open items
 
