@@ -201,9 +201,38 @@ Re-run after the probe fixes: **74/74 pass.**
 
 ## §8 Commit + live verification
 
-- **Push 1 (v2.7.1) SHA:** _pending — to be filled after the snapshot push_
-- **Live verification:** _pending — hard refresh, desktop + mobile, served
-  files byte-match local (sha256), after Pages deploy_
+- **Push 1 (v2.7.1) SHA:** `f2aa087173acf52551d0fca82984b2ceb005705d`
+  — https://github.com/tricksyogi/tools-ka-pitara/commit/f2aa087173acf52551d0fca82984b2ceb005705d
+  (11 files: README.md, app.js, index.html, exam-india.html, pdf-tools.html,
+  photo-tools.html, myspace.html, style.css, TEST-REPORT-v2.7.1.md,
+  tests/test-node.cjs, tests/cdp-v271.mjs; pushed ~00:52 IST 2026-12-08 via
+  the GitHub connector snapshot push; sync record updated, 24 entries)
+- **Commit content verified on main:** branch head confirmed
+  `f2aa0871` via API; all 8 checked files byte-match local on
+  raw.githubusercontent.com (sha256): `app.js`, `index.html`, `style.css`,
+  `exam-india.html`, `README.md`, `tests/test-node.cjs`,
+  `tests/cdp-v271.mjs`, `TEST-REPORT-v2.7.1.md`; live raw `app.js`
+  contains "Text to Handwriting" (5×).
+- **⚠️ LIVE PAGES VERIFICATION — BLOCKED, deploy has not landed:**
+  the Pages site (https://tricksyogi.github.io/tools-ka-pitara/) still
+  serves the v2.7.0 build as of ~01:13 IST 2026-12-08, ~21 minutes after
+  the push — checked 4× with cache-busting query strings
+  (`?cb=<timestamp>`): served `app.js` is still 143,412 B,
+  `Last-Modified: Mon, 07 Dec 2026 18:18:54 GMT` (the 7f483a68 commit),
+  0 occurrences of "Text to Handwriting", 0 of `hwPdfBtn` in served
+  `index.html`. The `Cache-Control: max-age=600` + low `Age` on a fresh
+  fetch shows this is the Pages origin serving old content, not a stale
+  CDN copy. Unauthenticated GitHub API checks for the Pages build status
+  are rate-limited from this sandbox IP, and the GitHub connector exposes
+  no Pages/deployment read tool, so the build's state could not be read
+  directly. **What unblocks it:** the GitHub Pages build for commit
+  `f2aa0871` completing — check repo → Actions → "pages build and
+  deployment" runs (or Settings → Pages). If that run failed, re-run it;
+  if it is still queued, wait — no code change is needed, the commit
+  content is verified correct on main. Once the served `app.js` is
+  158,863 B with "Text to Handwriting" present, re-run the §5 byte-match
+  (all 11 files) and the hard-refresh desktop + mobile check.
+- **Push 2 (this report, SHA filled) SHA:** _pending — to be filled after the report-only push_
 
 ## §9 Honest limits / open items
 
