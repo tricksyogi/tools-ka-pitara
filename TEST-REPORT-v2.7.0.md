@@ -303,7 +303,19 @@ PARTIAL, 2 FAIL.**
   — live-verified after deploy (all 8 served files byte-matched local
   v2.7.0; live site HTTP 200). `TEST-REPORT-OCR-10.md` had NOT landed
   yet at that point, so it is not in this commit.
-- **Push 2 (OCR addendum) SHA:** (to be filled after push)
-- **Live verification of push 2 (desktop + mobile, hard refresh):** (to
-  be filled after Pages deploy — same checklist as the headless suite,
-  against https://tricksyogi.github.io/tools-ka-pitara/)
+- **Push 2 (OCR addendum) SHA:** `718de2b4587082b33fa7a1d9d1192f8a12ad3796`
+  — https://github.com/tricksyogi/tools-ka-pitara/commit/718de2b4587082b33fa7a1d9d1192f8a12ad3796
+- **Live verification of push 2 (2026-12-07 ~23:50 IST, curl against
+  raw.githubusercontent.com + the Pages site):** live site HTTP 200.
+  All 11 served files byte-match local exactly (sha256): `app.js`
+  05546162… (143,412 B), `index.html` 2b36ef5c…, `pdf-tools.html`
+  28924aec…, `photo-tools.html` 60a5fdcf…, `exam-india.html`
+  3b338586…, `myspace.html` dca7f7b4…, `README.md` d421a25f…,
+  `TEST-REPORT-OCR-10.md` da05977a… (14,197 B, untouched),
+  `TEST-REPORT-v2.7.0.md` b5acafe0…, `tests/test-node.cjs`
+  62d2b04a…, `tests/cdp-v270.mjs` 283274cb…,
+  `tests/ocr-digit-test/digit-test-results.json` c8ab4475…. Live
+  served `index.html` confirms the OCR fixes in place: `value="eng"
+  selected` present (1×), `autoRotate` absent (0×), `ocrRotNote`
+  present (1×), "1s can misread" warning present (1×).
+- **Push 3 (this report, SHA filled):** (to be filled after push)
